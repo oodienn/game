@@ -87,12 +87,38 @@
         display: none !important;
       }
     }
+    /* Peringatan otomatis jika HP masih dalam posisi potret (tegak) saat bermain */
+    #portrait-warning {
+      display: none;
+    }
+    @media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+      #portrait-warning.active-warn {
+        display: flex;
+      }
+    }
   </style>
 </head>
 <body>
   <div id="game-container">
     <!-- 3D Canvas injected here -->
     <div id="canvas-wrapper" class="w-full h-full"></div>
+
+    <!-- Portrait Orientation Prompt for Mobile -->
+    <div id="portrait-warning" class="fixed inset-0 z-[60] bg-slate-950/92 backdrop-blur-md flex-col items-center justify-center p-6 text-center">
+      <div class="text-5xl mb-4 animate-bounce">📱🔄</div>
+      <h2 class="font-fantasy text-2xl font-bold text-amber-300 mb-2">Putar Layar HP ke Lanskap</h2>
+      <p class="text-slate-300 text-sm max-w-xs mb-5">
+        Miringkan HP kamu ke posisi horizontal (landscape) agar kontrol joystick dan pandangan 3D lebih luas dan nyaman dimainkan!
+      </p>
+      <div class="flex flex-col gap-2.5 w-full max-w-xs">
+        <button id="btn-force-landscape" type="button" class="fantasy-btn w-full py-3 rounded-xl text-slate-950 font-bold text-sm cursor-pointer">
+          🔄 Kunci Layar Fullscreen Lanskap
+        </button>
+        <button id="btn-dismiss-portrait" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 text-xs font-semibold cursor-pointer">
+          Tetap Main Potret
+        </button>
+      </div>
+    </div>
 
     <!-- Single Floating Back Button (Bottom-Left Corner) -->
     <a href="../index.html" title="Kembali ke Landing Page" class="fixed bottom-3 left-3 z-50 fantasy-panel hover:border-amber-300 rounded-xl px-3.5 py-2 text-amber-200 font-bold text-xs no-underline flex items-center gap-1.5 shadow-lg transition active:scale-95">
@@ -228,9 +254,12 @@
         </p>
 
         <!-- Account Sync Status Badge -->
-        <div id="game-auth-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-cyan-400/35 text-[11px] text-cyan-200 mb-3">
+        <div id="game-auth-badge" class="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/85 border border-cyan-400/40 text-[11px] text-cyan-200 mb-3">
           <span>👤</span>
-          <span id="game-auth-status">Mode Tamu (Login di Landing Page untuk simpan skor)</span>
+          <span id="game-auth-status">Mode Tamu</span>
+          <button id="btn-open-game-auth" type="button" class="px-2.5 py-0.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[10px] uppercase tracking-wider cursor-pointer transition">
+            Login / Daftar
+          </button>
         </div>
 
         <!-- Custom Face / Avatar Preview & Photo Uploader -->
@@ -315,32 +344,69 @@
         </button>
       </div>
     </div>
+
+    <!-- ==================== IN-GAME LOGIN / REGISTER POP-UP MODAL ==================== -->
+    <div id="game-auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+      <div class="fantasy-panel rounded-3xl max-w-md w-full p-6 text-left relative">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-cyan-300">Cloud Save Aetheria</span>
+            <h3 id="game-auth-title" class="font-fantasy text-xl font-bold text-amber-300">Masuk ke Akun</h3>
+          </div>
+          <button id="btn-close-game-auth" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900/90 border border-slate-700 rounded-xl mb-4">
+          <button id="game-tab-login" type="button" class="py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer transition">
+            Masuk
+          </button>
+          <button id="game-tab-register" type="button" class="py-1.5 rounded-lg text-slate-300 font-bold text-xs cursor-pointer transition">
+            Daftar Baru
+          </button>
+        </div>
+
+        <form id="game-auth-form" class="space-y-3">
+          <div id="game-auth-name-wrap" class="hidden">
+            <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Nama Petualang</label>
+            <input id="game-auth-name" type="text" placeholder="Contoh: Aether Knight" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Email</label>
+            <input id="game-auth-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Password</label>
+            <input id="game-auth-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-600 text-white text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div id="game-auth-error" class="hidden text-xs font-semibold text-rose-300 bg-rose-950/80 border border-rose-500/50 rounded-xl p-2.5"></div>
+          <button id="game-auth-submit" type="submit" class="fantasy-btn w-full py-2.5 rounded-xl text-slate-950 font-fantasy font-black text-sm uppercase tracking-wider cursor-pointer">
+            Masuk Sekarang
+          </button>
+        </form>
+
+        <div class="relative my-3.5 text-center">
+          <div class="border-t border-slate-700"></div>
+          <span class="bg-slate-900 px-2.5 text-[10px] font-bold text-slate-400 uppercase -top-2 relative">atau</span>
+        </div>
+
+        <button id="btn-game-google-login" type="button" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 transition">
+          <span>🌐</span>
+          <span>Lanjutkan dengan Google</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI FIREBASE (aetheria-4a824)
-    // =========================================================================
-    const defaultFirebaseConfig = {
-      apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
-      authDomain: "aetheria-4a824.firebaseapp.com",
-      projectId: "aetheria-4a824",
-      storageBucket: "aetheria-4a824.firebasestorage.app",
-      messagingSenderId: "446418389094",
-      appId: "1:446418389094:web:d167915d258facbbbac5a7"
-    };
-
-    const firebaseConfig = typeof __firebase_config !== 'undefined'
-      ? JSON.parse(__firebase_config)
-      : defaultFirebaseConfig;
-    const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'aetheria-web-portal';
-    const appId = String(rawAppId).split('/')[0] || 'aetheria-web-portal';
-
+// ... existing code ... -->
     let db = null;
+    let authInstance = null;
+    let authFns = null;
     let firestoreDocFn = null;
     let firestoreGetDocFn = null;
     let firestoreSetDocFn = null;
     let activeUser = null;
+    let isGameRegisterMode = false;
     let userCloudProfile = { name: 'Aether Knight', avatarDataUrl: '', aetheriaWins: 0, totalKills: 0 };
 
     function getUserProfileRef(uid) {
@@ -349,29 +415,37 @@
 
     async function initCloudSync() {
       try {
-        const [{ initializeApp }, { getAuth, onAuthStateChanged, signInWithCustomToken }, { getFirestore, doc, getDoc, setDoc }] = await Promise.all([
+        const [{ initializeApp }, authMod, { getFirestore, doc, getDoc, setDoc }] = await Promise.all([
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
         ]);
 
         const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
+        authInstance = authMod.getAuth(app);
+        authFns = authMod;
         db = getFirestore(app);
         firestoreDocFn = doc;
         firestoreGetDocFn = getDoc;
         firestoreSetDocFn = setDoc;
 
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+          authMod.signInWithCustomToken(authInstance, __initial_auth_token).catch(() => {});
         }
 
-        onAuthStateChanged(auth, async (user) => {
+        authMod.onAuthStateChanged(authInstance, async (user) => {
           activeUser = user;
           const statusEl = document.getElementById('game-auth-status');
+          const authBtnEl = document.getElementById('btn-open-game-auth');
           const heroNameEl = document.getElementById('hud-hero-name');
+
           if (!user || user.isAnonymous || !db) {
-            if (statusEl) statusEl.textContent = 'Mode Tamu (Login di Landing Page untuk simpan skor)';
+            if (statusEl) statusEl.textContent = 'Mode Tamu';
+            if (authBtnEl) {
+              authBtnEl.textContent = 'Login / Daftar';
+              authBtnEl.classList.remove('bg-rose-500', 'hover:bg-rose-400', 'text-white');
+              authBtnEl.classList.add('bg-cyan-500', 'hover:bg-cyan-400', 'text-slate-950');
+            }
             return;
           }
           try {
@@ -381,8 +455,19 @@
               userCloudProfile = { ...userCloudProfile, ...snap.data() };
             } else {
               userCloudProfile.name = user.displayName || (user.email ? user.email.split('@')[0] : 'Aether Knight');
+              await firestoreSetDocFn(userRef, {
+                name: userCloudProfile.name,
+                email: user.email || '',
+                avatarDataUrl: userCloudProfile.avatarDataUrl || '',
+                updatedAt: Date.now()
+              }, { merge: true });
             }
-            if (statusEl) statusEl.textContent = `☁️ Akun Aktif: ${userCloudProfile.name}`;
+            if (statusEl) statusEl.textContent = `☁️ ${userCloudProfile.name}`;
+            if (authBtnEl) {
+              authBtnEl.textContent = 'Keluar';
+              authBtnEl.classList.remove('bg-cyan-500', 'hover:bg-cyan-400', 'text-slate-950');
+              authBtnEl.classList.add('bg-rose-500', 'hover:bg-rose-400', 'text-white');
+            }
             if (heroNameEl) {
               heroNameEl.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span> ${userCloudProfile.name}`;
             }
@@ -402,6 +487,96 @@
       }
     }
 
+    // Pop-up Auth UI Handlers inside Game Page
+    const gameAuthModal = document.getElementById('game-auth-modal');
+    const gameAuthError = document.getElementById('game-auth-error');
+
+    function setGameAuthTab(registerMode) {
+      isGameRegisterMode = registerMode;
+      gameAuthError.classList.add('hidden');
+      const tabLogin = document.getElementById('game-tab-login');
+      const tabReg = document.getElementById('game-tab-register');
+      const nameWrap = document.getElementById('game-auth-name-wrap');
+      const titleEl = document.getElementById('game-auth-title');
+      const submitBtn = document.getElementById('game-auth-submit');
+
+      if (registerMode) {
+        tabReg.classList.add('bg-amber-500', 'text-slate-950');
+        tabReg.classList.remove('text-slate-300');
+        tabLogin.classList.remove('bg-amber-500', 'text-slate-950');
+        tabLogin.classList.add('text-slate-300');
+        nameWrap.classList.remove('hidden');
+        titleEl.textContent = 'Buat Akun Baru';
+        submitBtn.textContent = 'Daftar & Simpan';
+      } else {
+        tabLogin.classList.add('bg-amber-500', 'text-slate-950');
+        tabLogin.classList.remove('text-slate-300');
+        tabReg.classList.remove('bg-amber-500', 'text-slate-950');
+        tabReg.classList.add('text-slate-300');
+        nameWrap.classList.add('hidden');
+        titleEl.textContent = 'Masuk ke Akun';
+        submitBtn.textContent = 'Masuk Sekarang';
+      }
+    }
+
+    document.getElementById('btn-open-game-auth').addEventListener('click', async () => {
+      if (activeUser && !activeUser.isAnonymous && authInstance && authFns) {
+        await authFns.signOut(authInstance);
+        showBanner('👋 Berhasil keluar ke Mode Tamu.');
+        return;
+      }
+      setGameAuthTab(false);
+      gameAuthModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-game-auth').addEventListener('click', () => {
+      gameAuthModal.classList.add('hidden');
+    });
+
+    document.getElementById('game-tab-login').addEventListener('click', () => setGameAuthTab(false));
+    document.getElementById('game-tab-register').addEventListener('click', () => setGameAuthTab(true));
+
+    document.getElementById('game-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!authInstance || !authFns) return;
+      gameAuthError.classList.add('hidden');
+
+      const email = document.getElementById('game-auth-email').value.trim();
+      const password = document.getElementById('game-auth-password').value;
+      const customName = document.getElementById('game-auth-name').value.trim();
+
+      try {
+        if (isGameRegisterMode) {
+          const cred = await authFns.createUserWithEmailAndPassword(authInstance, email, password);
+          const finalName = customName || email.split('@')[0];
+          await authFns.updateProfile(cred.user, { displayName: finalName });
+          userCloudProfile.name = finalName;
+          showBanner(`🎉 Akun ${finalName} aktif!`);
+        } else {
+          await authFns.signInWithEmailAndPassword(authInstance, email, password);
+          showBanner('☁️ Berhasil masuk! Progresmu akan tersimpan otomatis.');
+        }
+        gameAuthModal.classList.add('hidden');
+      } catch (err) {
+        gameAuthError.textContent = err.message || 'Gagal autentikasi. Periksa kembali email & password.';
+        gameAuthError.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-game-google-login').addEventListener('click', async () => {
+      if (!authInstance || !authFns) return;
+      gameAuthError.classList.add('hidden');
+      try {
+        const provider = new authFns.GoogleAuthProvider();
+        await authFns.signInWithPopup(authInstance, provider);
+        gameAuthModal.classList.add('hidden');
+        showBanner('☁️ Berhasil masuk dengan Google!');
+      } catch (err) {
+        gameAuthError.textContent = err.message || 'Login Google dibatalkan atau domain belum diizinkan di Firebase.';
+        gameAuthError.classList.remove('hidden');
+      }
+    });
+
     async function saveGameProgressToCloud(isVictory, killsEarned) {
       if (!activeUser || activeUser.isAnonymous || !db || !firestoreSetDocFn) return;
       try {
@@ -418,14 +593,16 @@
         }, { merge: true });
       } catch (err) {
         if (err && err.code !== 'permission-denied') {
-          console.warn('Gagal menyimpan progres:', err.message);
+          console.warn('Info simpan skor cloud:', err.message);
         }
       }
     }
 
-    // --------------------------------------------------------------------------
+    initCloudSync();
+
+    // =========================================================================
     // 1. PROCEDURAL WEB AUDIO ENGINE
-    // --------------------------------------------------------------------------
+    // =========================================================================
     class SoundFX {
       constructor() {
         this.ctx = null;
@@ -433,15 +610,13 @@
       }
 
       init() {
-        try {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
-          }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
-          }
-        } catch (_) {}
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
       }
 
       toggleMute() {
@@ -454,25 +629,23 @@
         this.init();
         if (!this.ctx) return;
 
-        try {
-          const now = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          if (endFreq && endFreq !== freq) {
-            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
-          }
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
 
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(vol, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.02);
-        } catch (_) {}
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
       }
 
       playSlash() {
@@ -516,9 +689,9 @@
 
     const sfx = new SoundFX();
 
-    // --------------------------------------------------------------------------
+    // =========================================================================
     // 2. GAME STATE & CONFIGURATION
-    // --------------------------------------------------------------------------
+    // =========================================================================
     const WORLD_RADIUS = 135;
     const TOTAL_CRYSTALS = 5;
 
@@ -535,9 +708,9 @@
       hitstop: 0
     };
 
-    // --------------------------------------------------------------------------
+    // =========================================================================
     // 3. THREE.JS SCENE, RENDERER & LIGHTING SETUP
-    // --------------------------------------------------------------------------
+    // =========================================================================
     const container = document.getElementById('canvas-wrapper');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x7cc4fa);
@@ -546,7 +719,7 @@
     const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 380);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
@@ -557,8 +730,8 @@
     const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
     dirLight.position.set(55, 95, 45);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 1024;
-    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
     dirLight.shadow.camera.near = 10;
     dirLight.shadow.camera.far = 230;
     const d = 85;
@@ -570,9 +743,9 @@
     scene.add(dirLight);
     scene.add(dirLight.target);
 
-    // --------------------------------------------------------------------------
+    // =========================================================================
     // 4. PROCEDURAL OPEN WORLD TERRAIN & ENVIRONMENT
-    // --------------------------------------------------------------------------
+    // =========================================================================
     function getTerrainHeight(x, z) {
       const distFromCenter = Math.sqrt(x * x + z * z);
       if (distFromCenter < 14) {
@@ -589,7 +762,7 @@
 
     function buildTerrain() {
       const size = WORLD_RADIUS * 2.25;
-      const segments = 130;
+      const segments = 150;
       const geo = new THREE.PlaneGeometry(size, size, segments, segments);
       geo.rotateX(-Math.PI / 2);
 
@@ -685,7 +858,7 @@
       const leafColors = [0x15803d, 0x16a34a, 0x22c55e, 0x0d9488];
       const rockMat = new THREE.MeshStandardMaterial({ color: 0x64748b, flatShading: true, roughness: 0.9 });
 
-      for (let i = 0; i < 105; i++) {
+      for (let i = 0; i < 115; i++) {
         const angle = Math.random() * Math.PI * 2;
         const dist = 18 + Math.random() * (WORLD_RADIUS - 26);
         const x = Math.cos(angle) * dist;
@@ -723,7 +896,7 @@
         colliders.push({ x, z, radius: 0.75 * scale });
       }
 
-      for (let i = 0; i < 50; i++) {
+      for (let i = 0; i < 55; i++) {
         const angle = Math.random() * Math.PI * 2;
         const dist = 16 + Math.random() * (WORLD_RADIUS - 22);
         const x = Math.cos(angle) * dist;
@@ -753,7 +926,7 @@
       }
 
       const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 24; i++) {
         const cloud = new THREE.Group();
         const puffs = 3 + Math.floor(Math.random() * 3);
         for (let p = 0; p < puffs; p++) {
@@ -775,9 +948,9 @@
 
     populateEnvironment();
 
-    // --------------------------------------------------------------------------
+    // =========================================================================
     // 5. PLAYABLE HERO CHARACTER (FLORAL HIJAB KNIGHT + CUSTOM FACE TEXTURE)
-    // --------------------------------------------------------------------------
+    // =========================================================================
     const player = {
       mesh: new THREE.Group(),
       position: new THREE.Vector3(0, getTerrainHeight(0, 6), 6),
@@ -1152,6 +1325,7 @@
 
     buildHeroMesh();
 
+    // Photo File Uploader Handlers
     const facePhotoInput = document.getElementById('face-photo-input');
     facePhotoInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -1163,8 +1337,7 @@
           applyCharacterFaceTexture(img);
           try {
             const c = document.createElement('canvas');
-            c.width = 256;
-            c.height = 256;
+            c.width = 256; c.height = 256;
             c.getContext('2d').drawImage(img, 0, 0, 256, 256);
             userCloudProfile.avatarDataUrl = c.toDataURL('image/jpeg', 0.82);
             if (activeUser && !activeUser.isAnonymous && db && firestoreSetDocFn) {
@@ -1195,9 +1368,9 @@
       facePhotoInput.click();
     });
 
-    // --------------------------------------------------------------------------
+    // =========================================================================
     // 6. CRYSTALS, HEALING ORBS & ENEMY AI SYSTEM
-    // --------------------------------------------------------------------------
+    // =========================================================================
     const crystals = [];
     const healingOrbs = [];
     const enemies = [];
@@ -1425,16 +1598,16 @@
       healingOrbs.push({ mesh, position: mesh.position, phase: Math.random() * 6 });
     }
 
-    // --------------------------------------------------------------------------
-    // 7. INPUT HANDLING (KEYBOARD, ORBIT CAMERA MOUSE/MULTI-TOUCH, JOYSTICK)
-    // --------------------------------------------------------------------------
+    // =========================================================================
+    // 7. INPUT HANDLING (KEYBOARD, MULTI-TOUCH CAMERA, TOUCH JOYSTICK)
+    // =========================================================================
     const keys = {};
     let cameraYaw = 0;
     let cameraPitch = 0.42;
     let cameraDistance = 13.5;
     let isDraggingCamera = false;
+    let activeCamTouchId = null;
     let prevPointer = { x: 0, y: 0 };
-    let cameraTouchId = null;
 
     const joystickInput = { x: 0, y: 0, active: false, touchId: null };
 
@@ -1492,48 +1665,49 @@
       if (!gameState.started || gameState.paused) return;
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i];
-        if (cameraTouchId === null && t.identifier !== joystickInput.touchId) {
-          cameraTouchId = t.identifier;
+        if (activeCamTouchId === null && t.identifier !== joystickInput.touchId) {
+          activeCamTouchId = t.identifier;
           prevPointer = { x: t.clientX, y: t.clientY };
+          break;
         }
       }
     }, { passive: true });
 
     domElement.addEventListener('touchmove', (e) => {
-      if (cameraTouchId === null) return;
+      if (activeCamTouchId === null) return;
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i];
-        if (t.identifier === cameraTouchId) {
+        if (t.identifier === activeCamTouchId) {
           const dx = t.clientX - prevPointer.x;
           const dy = t.clientY - prevPointer.y;
           prevPointer = { x: t.clientX, y: t.clientY };
           cameraYaw -= dx * 0.0075;
-          cameraPitch = Math.max(0.16, Math.min(1.18, cameraPitch + dy * 0.006));
+          cameraPitch = Math.max(0.14, Math.min(1.18, cameraPitch + dy * 0.006));
         }
       }
     }, { passive: true });
 
-    const endCameraTouch = (e) => {
+    const endCamTouch = (e) => {
       for (let i = 0; i < e.changedTouches.length; i++) {
-        if (e.changedTouches[i].identifier === cameraTouchId) {
-          cameraTouchId = null;
+        if (e.changedTouches[i].identifier === activeCamTouchId) {
+          activeCamTouchId = null;
         }
       }
     };
-    domElement.addEventListener('touchend', endCameraTouch);
-    domElement.addEventListener('touchcancel', endCameraTouch);
+    domElement.addEventListener('touchend', endCamTouch);
+    domElement.addEventListener('touchcancel', endCamTouch);
 
     domElement.addEventListener('wheel', (e) => {
       e.preventDefault();
       cameraDistance = Math.max(7, Math.min(24, cameraDistance + e.deltaY * 0.01));
     }, { passive: false });
 
+    // Mobile Touch Joystick Setup
     const joyZone = document.getElementById('touch-joystick-zone');
     const joyKnob = document.getElementById('touch-joystick-knob');
 
     joyZone.addEventListener('touchstart', (e) => {
       e.preventDefault();
-      e.stopPropagation();
       const touch = e.changedTouches[0];
       joystickInput.active = true;
       joystickInput.touchId = touch.identifier;
@@ -1542,7 +1716,6 @@
 
     joyZone.addEventListener('touchmove', (e) => {
       e.preventDefault();
-      e.stopPropagation();
       for (let i = 0; i < e.changedTouches.length; i++) {
         if (e.changedTouches[i].identifier === joystickInput.touchId) {
           updateJoystick(e.changedTouches[i]);
@@ -1550,8 +1723,7 @@
       }
     }, { passive: false });
 
-    const resetJoystick = (e) => {
-      if (e) e.stopPropagation();
+    const resetJoystick = () => {
       joystickInput.active = false;
       joystickInput.x = 0;
       joystickInput.y = 0;
@@ -1578,13 +1750,13 @@
       joystickInput.y = dy / maxR;
     }
 
-    document.getElementById('btn-mobile-attack').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); triggerAttack(); }, { passive: false });
-    document.getElementById('btn-mobile-jump').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); triggerJump(); }, { passive: false });
-    document.getElementById('btn-mobile-dash').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); triggerDash(); }, { passive: false });
+    document.getElementById('btn-mobile-attack').addEventListener('touchstart', (e) => { e.preventDefault(); triggerAttack(); });
+    document.getElementById('btn-mobile-jump').addEventListener('touchstart', (e) => { e.preventDefault(); triggerJump(); });
+    document.getElementById('btn-mobile-dash').addEventListener('touchstart', (e) => { e.preventDefault(); triggerDash(); });
 
-    // --------------------------------------------------------------------------
+    // =========================================================================
     // 8. PLAYER COMBAT & MOVEMENT ACTIONS
-    // --------------------------------------------------------------------------
+    // =========================================================================
     function triggerJump() {
       if (player.onGround) {
         player.velocity.y = player.jumpForce;
@@ -1632,9 +1804,9 @@
       }
     }
 
-    // --------------------------------------------------------------------------
+    // =========================================================================
     // 9. UI & RADAR UPDATES
-    // --------------------------------------------------------------------------
+    // =========================================================================
     const radarCanvas = document.getElementById('radar-canvas');
     const radarCtx = radarCanvas.getContext('2d');
 
@@ -1733,9 +1905,9 @@
       radarCtx.fill();
     }
 
-    // --------------------------------------------------------------------------
-    // 10. MAIN GAME UPDATE LOOP
-    // --------------------------------------------------------------------------
+    // =========================================================================
+    // 10. MAIN GAME UPDATE LOOP (PHYSICS, AI, COMBAT, ANIMATION)
+    // =========================================================================
     function resolveWorldCollisions(pos, radius) {
       const dist = Math.hypot(pos.x, pos.z);
       const maxDist = WORLD_RADIUS - 6;
@@ -2050,9 +2222,53 @@
       dirLight.target.position.copy(player.position);
     }
 
-    // --------------------------------------------------------------------------
-    // 11. GAME LIFECYCLE (START, RESET, END, RESIZE)
-    // --------------------------------------------------------------------------
+    // =========================================================================
+    // 11. GAME LIFECYCLE, AUTO-LANDSCAPE & RENDER LOOP
+    // =========================================================================
+    async function requestLandscapeFullscreen() {
+      try {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement && docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        } else if (!document.webkitFullscreenElement && docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (_) {}
+    }
+
+    function checkMobileOrientation() {
+      const warnEl = document.getElementById('portrait-warning');
+      if (!warnEl) return;
+      const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+      if (isTouch && gameState.started && !warnEl.dataset.dismissed) {
+        warnEl.classList.add('active-warn');
+      } else {
+        warnEl.classList.remove('active-warn');
+      }
+    }
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        checkMobileOrientation();
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }, 200);
+    });
+
+    document.getElementById('btn-force-landscape').addEventListener('click', () => {
+      requestLandscapeFullscreen();
+    });
+
+    document.getElementById('btn-dismiss-portrait').addEventListener('click', () => {
+      const warnEl = document.getElementById('portrait-warning');
+      warnEl.dataset.dismissed = '1';
+      warnEl.classList.remove('active-warn');
+    });
+
     function resetGame() {
       gameState.gameOver = false;
       gameState.victory = false;
@@ -2109,7 +2325,6 @@
       document.getElementById('end-time').textContent = `${mins}:${secs}`;
 
       saveGameProgressToCloud(isVictory, gameState.kills);
-
       document.getElementById('end-modal').classList.remove('hidden');
     }
 
@@ -2118,6 +2333,8 @@
       gameState.started = true;
       document.getElementById('start-screen').classList.add('hidden');
       resetGame();
+      requestLandscapeFullscreen();
+      checkMobileOrientation();
     });
 
     document.getElementById('btn-restart').addEventListener('click', () => {
@@ -2147,7 +2364,6 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Main Animation Loop
     let lastTime = performance.now();
 
     function animate(now) {
@@ -2185,7 +2401,6 @@
     spawnAllEnemies();
     lastTime = performance.now();
     requestAnimationFrame(animate);
-    initCloudSync();
   </script>
 </body>
 </html>
