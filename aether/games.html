@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aetheria: Shards of the Realm — oodienn</title>
+  <title>Aetheria: Shards of the Realm | oodienn</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -37,7 +37,6 @@
       height: 100%;
       touch-action: none;
     }
-    /* Custom fantasy glass panels */
     .fantasy-panel {
       background: linear-gradient(145deg, rgba(15, 23, 42, 0.82), rgba(30, 41, 59, 0.72));
       backdrop-filter: blur(10px);
@@ -59,14 +58,12 @@
     .fantasy-btn:active {
       transform: translateY(1px) scale(0.98);
     }
-    /* Damage flash overlay */
     #damage-vignette {
       pointer-events: none;
       background: radial-gradient(circle, transparent 55%, rgba(220, 38, 38, 0.65) 100%);
       opacity: 0;
       transition: opacity 0.15s ease-out;
     }
-    /* Floating notification animation */
     @keyframes floatUpFade {
       0% { opacity: 0; transform: translate(-50%, 10px) scale(0.95); }
       15% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
@@ -76,9 +73,20 @@
     .toast-anim {
       animation: floatUpFade 2.6s forwards ease-out;
     }
-    /* Touch Joystick */
     #touch-joystick-zone {
       touch-action: none;
+    }
+    /* Show Virtual Joystick & Touch Buttons automatically on Mobile (Portrait & Landscape) */
+    .mobile-touch-control {
+      display: none;
+    }
+    @media (hover: none) and (pointer: coarse), (max-width: 768px) {
+      .mobile-touch-control {
+        display: flex;
+      }
+      .desktop-hint-bar {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -86,6 +94,12 @@
   <div id="game-container">
     <!-- 3D Canvas injected here -->
     <div id="canvas-wrapper" class="w-full h-full"></div>
+
+    <!-- Single Return Button at Bottom-Left Corner -->
+    <a href="../index.html" title="Kembali ke Landing Page" class="fixed bottom-3 left-3 z-40 pointer-events-auto fantasy-panel hover:border-amber-300 rounded-xl px-3.5 py-2 text-amber-200 font-bold text-xs no-underline tracking-wide transition shadow-lg flex items-center gap-1.5">
+      <span>←</span>
+      <span>Kembali</span>
+    </a>
 
     <!-- Red Vignette when taking damage -->
     <div id="damage-vignette" class="fixed inset-0 z-10"></div>
@@ -102,7 +116,6 @@
         <!-- Top-Left: Hero Portrait Avatar + HP & MP/Stamina Bars -->
         <div class="flex flex-col gap-2.5 max-w-[300px] sm:max-w-sm w-full">
           <div class="fantasy-panel rounded-2xl p-2.5 sm:p-3 pointer-events-auto flex items-center gap-3">
-            <!-- Circular Character Portrait (Click to upload/change face photo) -->
             <button id="hud-avatar-btn" title="Klik untuk ganti foto wajah karakter" class="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-full p-0.5 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 shadow-lg cursor-pointer group overflow-hidden">
               <img id="hud-avatar-img" alt="Hero Avatar" class="w-full h-full object-cover rounded-full bg-slate-800" />
               <div class="absolute inset-0 bg-slate-950/65 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-[10px] font-bold text-amber-200 rounded-full">
@@ -118,11 +131,9 @@
                 </span>
                 <span id="hp-text" class="text-[11px] font-bold text-slate-200">100 / 100</span>
               </div>
-              <!-- Health Bar (HP) -->
               <div class="w-full h-3 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/80 p-0.5 mb-1.5">
                 <div id="hp-bar" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-400 rounded-full transition-all duration-150" style="width: 100%;"></div>
               </div>
-              <!-- MP / Dash Stamina Bar -->
               <div class="flex items-center justify-between text-[10px] text-sky-200/90 mb-0.5">
                 <span>MP / Dash</span>
                 <span id="dash-status" class="text-sky-300 font-semibold">READY</span>
@@ -133,7 +144,6 @@
             </div>
           </div>
 
-          <!-- Active Quest Card -->
           <div class="fantasy-panel rounded-2xl px-3.5 py-2 text-xs sm:text-sm">
             <div class="text-[10px] uppercase tracking-widest text-amber-400/90 font-bold mb-0.5">Misi Aktif</div>
             <div id="quest-objective" class="text-slate-100 font-medium leading-snug">
@@ -145,7 +155,6 @@
         <!-- Top-Right: Crystal Counter, Kills, Radar & Controls Button -->
         <div class="flex flex-col items-end gap-2.5">
           <div class="flex items-center gap-2 pointer-events-auto">
-            <!-- Crystals -->
             <div class="fantasy-panel rounded-2xl px-3.5 py-2 flex items-center gap-2">
               <span class="text-lg">💎</span>
               <div>
@@ -154,7 +163,6 @@
               </div>
             </div>
 
-            <!-- Enemies Defeated -->
             <div class="fantasy-panel rounded-2xl px-3.5 py-2 flex items-center gap-2">
               <span class="text-lg">⚔️</span>
               <div>
@@ -163,7 +171,6 @@
               </div>
             </div>
 
-            <!-- Sound Toggle & Help -->
             <button id="btn-audio" title="Toggle Sound" class="fantasy-panel hover:border-amber-300 rounded-2xl p-2.5 text-amber-200 transition cursor-pointer">
               🔊
             </button>
@@ -180,15 +187,15 @@
         </div>
       </div>
 
-      <!-- Bottom Bar: Desktop Control Hints & Mobile Touch Controls -->
-      <div class="w-full flex items-end justify-between">
-        <!-- Mobile Virtual Joystick (Visible on touch / small screens) -->
-        <div id="touch-joystick-zone" class="pointer-events-auto sm:hidden relative w-28 h-28 rounded-full bg-slate-900/55 border-2 border-amber-400/40 backdrop-blur-sm flex items-center justify-center">
-          <div id="touch-joystick-knob" class="w-11 h-11 rounded-full bg-amber-400/80 border border-amber-200 shadow-lg transform translate-x-0 translate-y-0"></div>
+      <!-- Bottom Bar: Desktop Control Hints & Mobile Virtual Joystick + Action Buttons -->
+      <div class="w-full flex items-end justify-between pb-11 sm:pb-10">
+        <!-- Mobile Virtual Joystick (Positioned above the bottom-left Back button) -->
+        <div id="touch-joystick-zone" class="mobile-touch-control pointer-events-auto relative w-28 h-28 rounded-full bg-slate-900/65 border-2 border-amber-400/55 backdrop-blur-sm items-center justify-center shadow-xl">
+          <div id="touch-joystick-knob" class="w-12 h-12 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-amber-100 shadow-lg transform translate-x-0 translate-y-0"></div>
         </div>
 
         <!-- Desktop Subtle Controls Hint -->
-        <div class="hidden sm:flex mx-auto fantasy-panel rounded-full px-5 py-2 items-center gap-4 text-xs text-slate-200/90">
+        <div class="desktop-hint-bar hidden sm:flex mx-auto fantasy-panel rounded-full px-5 py-2 items-center gap-4 text-xs text-slate-200/90">
           <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">WASD</kbd> Gerak</span>
           <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">Mouse Drag</kbd> Kamera</span>
           <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">Klik Kiri / F</kbd> Serang</span>
@@ -196,11 +203,17 @@
           <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">Shift</kbd> Dash</span>
         </div>
 
-        <!-- Mobile Action Buttons -->
-        <div class="pointer-events-auto sm:hidden flex items-center gap-2.5">
-          <button id="btn-mobile-dash" class="w-12 h-12 rounded-full bg-sky-600/85 border border-sky-300 text-white font-bold text-xs shadow-lg active:scale-90">DASH</button>
-          <button id="btn-mobile-jump" class="w-12 h-12 rounded-full bg-emerald-600/85 border border-emerald-300 text-white font-bold text-xs shadow-lg active:scale-90">JUMP</button>
-          <button id="btn-mobile-attack" class="w-16 h-16 rounded-full bg-amber-500/90 border-2 border-amber-200 text-slate-950 font-black text-xs shadow-xl active:scale-90">SLASH</button>
+        <!-- Mobile Action Buttons (DASH, JUMP, SLASH) -->
+        <div class="mobile-touch-control pointer-events-auto items-end gap-2.5">
+          <button id="btn-mobile-dash" type="button" class="w-13 h-13 w-12 h-12 rounded-full bg-sky-600/90 border-2 border-sky-200 text-white font-extrabold text-[11px] shadow-lg active:scale-90 flex items-center justify-center">
+            DASH
+          </button>
+          <button id="btn-mobile-jump" type="button" class="w-13 h-13 w-12 h-12 rounded-full bg-emerald-600/90 border-2 border-emerald-200 text-white font-extrabold text-[11px] shadow-lg active:scale-90 flex items-center justify-center">
+            JUMP
+          </button>
+          <button id="btn-mobile-attack" type="button" class="w-16 h-16 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-100 text-slate-950 font-black text-xs shadow-xl active:scale-90 flex items-center justify-center">
+            SLASH
+          </button>
         </div>
       </div>
     </div>
@@ -218,7 +231,6 @@
           Shards of the Realm
         </p>
 
-        <!-- Custom Face / Avatar Preview & Photo Uploader -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4 bg-slate-900/75 border border-amber-400/30 rounded-2xl p-3.5 mb-5">
           <div class="relative w-20 h-20 rounded-full p-1 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 shadow-lg shrink-0">
             <img id="start-avatar-preview" alt="Preview Karakter" class="w-full h-full object-cover rounded-full bg-slate-800" />
@@ -242,10 +254,10 @@
         <input id="face-photo-input" type="file" accept="image/*" class="hidden" />
 
         <div class="grid grid-cols-2 gap-2 text-left text-xs text-slate-200 bg-slate-900/65 p-3 rounded-2xl border border-slate-700/70 mb-5">
-          <div><span class="text-amber-400 font-bold">WASD / Panah:</span> Berjalan & Lari</div>
-          <div><span class="text-amber-400 font-bold">Drag Mouse / Q-E:</span> Putar Kamera</div>
-          <div><span class="text-amber-400 font-bold">Klik Kiri / F:</span> Tebasan Pedang</div>
-          <div><span class="text-amber-400 font-bold">Space / Shift:</span> Lompat & Dash</div>
+          <div><span class="text-amber-400 font-bold">PC:</span> WASD Gerak, Drag Kamera</div>
+          <div><span class="text-amber-400 font-bold">HP:</span> Joystick Kiri & Geser Layar</div>
+          <div><span class="text-amber-400 font-bold">Serang:</span> Klik Kiri / F / Tombol SLASH</div>
+          <div><span class="text-amber-400 font-bold">Aksi:</span> Space / Shift / JUMP / DASH</div>
         </div>
 
         <button id="btn-start" class="fantasy-btn w-full py-3.5 px-6 rounded-2xl text-slate-950 font-fantasy font-black text-lg tracking-wider uppercase cursor-pointer">
@@ -259,11 +271,10 @@
       <div class="fantasy-panel rounded-3xl max-w-md w-full p-6 text-center">
         <h2 class="font-fantasy text-2xl font-bold text-amber-300 mb-3">Panduan Petualang</h2>
         <div class="space-y-2 text-left text-sm text-slate-200 bg-slate-900/70 p-4 rounded-2xl border border-slate-700 mb-5">
-          <p>• <strong class="text-amber-300">Bergerak:</strong> W, A, S, D atau Tombol Panah</p>
-          <p>• <strong class="text-amber-300">Kamera Orbit:</strong> Klik & geser mouse di layar (Scroll untuk zoom)</p>
-          <p>• <strong class="text-amber-300">Serang Pedang:</strong> Klik Kiri Mouse atau tombol <strong>F</strong> / <strong>J</strong></p>
-          <p>• <strong class="text-amber-300">Lompat & Dash:</strong> <strong>Space</strong> untuk lompat, <strong>Shift</strong> untuk menghindar cepat</p>
-          <p>• <strong class="text-cyan-300">Radar Kanan Atas:</strong> Titik biru menunjukkan lokasi kristal, titik merah adalah musuh, titik emas adalah Portal Utama.</p>
+          <p>• <strong class="text-amber-300">Bergerak (PC & HP):</strong> Gunakan <strong>WASD</strong> di PC atau <strong>Virtual Joystick</strong> di pojok kiri bawah HP.</p>
+          <p>• <strong class="text-amber-300">Kamera Orbit:</strong> Klik & geser mouse (PC) atau usap layar (HP) untuk memutar kamera.</p>
+          <p>• <strong class="text-amber-300">Serang & Aksi:</strong> Klik Kiri / <strong>F</strong> / tombol <strong>SLASH</strong> untuk menebas, <strong>JUMP</strong> untuk lompat, <strong>DASH</strong> untuk menghindar.</p>
+          <p>• <strong class="text-cyan-300">Radar Kanan Atas:</strong> Titik biru adalah lokasi kristal, titik merah adalah musuh, titik emas adalah Portal Utama.</p>
         </div>
         <button id="btn-close-help" class="fantasy-btn w-full py-3 rounded-xl text-slate-950 font-bold uppercase tracking-wider cursor-pointer">
           Lanjutkan Bermain
@@ -308,13 +319,10 @@
     /**
      * ============================================================================
      * AETHERIA: SHARDS OF THE REALM
-     * 3D Action-Adventure Open World Prototype (Three.js + Procedural Web Audio)
+     * 3D Action-Adventure Open World (Three.js + Procedural Web Audio + Mobile Touch)
      * ============================================================================
      */
 
-    // --------------------------------------------------------------------------
-    // 1. PROCEDURAL WEB AUDIO ENGINE (NO EXTERNAL AUDIO URLS NEEDED)
-    // --------------------------------------------------------------------------
     class SoundFX {
       constructor() {
         this.ctx = null;
@@ -401,9 +409,6 @@
 
     const sfx = new SoundFX();
 
-    // --------------------------------------------------------------------------
-    // 2. GAME STATE & CONFIGURATION
-    // --------------------------------------------------------------------------
     const WORLD_RADIUS = 135;
     const TOTAL_CRYSTALS = 5;
 
@@ -420,9 +425,6 @@
       hitstop: 0
     };
 
-    // --------------------------------------------------------------------------
-    // 3. THREE.JS SCENE, RENDERER & LIGHTING SETUP
-    // --------------------------------------------------------------------------
     const container = document.getElementById('canvas-wrapper');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x7cc4fa);
@@ -436,7 +438,6 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Hemisphere + Directional Sunlight with Shadows
     const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3f6212, 0.78);
     scene.add(hemiLight);
 
@@ -456,13 +457,8 @@
     scene.add(dirLight);
     scene.add(dirLight.target);
 
-    // --------------------------------------------------------------------------
-    // 4. PROCEDURAL OPEN WORLD TERRAIN & ENVIRONMENT
-    // --------------------------------------------------------------------------
-    // Deterministic height function so ground collision matches visual terrain perfectly
     function getTerrainHeight(x, z) {
       const distFromCenter = Math.sqrt(x * x + z * z);
-      // Flat central plaza around portal
       if (distFromCenter < 14) {
         return 0.4;
       }
@@ -471,12 +467,10 @@
         Math.sin(x * 0.045) * Math.cos(z * 0.045) * 4.2 +
         Math.sin(x * 0.11 + z * 0.08) * 1.4 +
         Math.cos(distFromCenter * 0.06) * 2.0;
-      // Outer rim rises smoothly into mountains
       const rim = Math.max(0, (distFromCenter - (WORLD_RADIUS - 18)) * 0.55);
       return (hills * blend) + rim;
     }
 
-    // Build Terrain Mesh with Vertex Colors (grass, dirt paths, stone peaks)
     function buildTerrain() {
       const size = WORLD_RADIUS * 2.25;
       const segments = 150;
@@ -494,15 +488,13 @@
         posAttr.setY(i, y);
 
         const dist = Math.sqrt(x * x + z * z);
-        // Stone plaza in center or high peaks
         if (dist < 13.5) {
           color.setHex(0x94a3b8);
         } else if (y > 6.5) {
-          color.setHex(0x64748b); // Rocky highlands
+          color.setHex(0x64748b);
         } else if (Math.abs(Math.sin(x * 0.04) + Math.cos(z * 0.04)) < 0.22 && dist < 95) {
-          color.setHex(0xb49468); // Winding dirt trails
+          color.setHex(0xb49468);
         } else {
-          // Lush stylized fantasy greens with slight variation
           const shade = 0.92 + Math.sin(x * 0.2) * 0.08;
           color.setRGB(0.24 * shade, 0.62 * shade, 0.26 * shade);
         }
@@ -526,12 +518,10 @@
 
     buildTerrain();
 
-    // Central Ancient Portal Altar
     const portalGroup = new THREE.Group();
     portalGroup.position.set(0, getTerrainHeight(0, 0), 0);
     scene.add(portalGroup);
 
-    // Stone Dais
     const daisMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(7.5, 8.8, 0.7, 12),
       new THREE.MeshStandardMaterial({ color: 0x64748b, flatShading: true, roughness: 0.8 })
@@ -541,7 +531,6 @@
     daisMesh.castShadow = true;
     portalGroup.add(daisMesh);
 
-    // Portal Archway Pillars
     const archMat = new THREE.MeshStandardMaterial({ color: 0x475569, flatShading: true, roughness: 0.7 });
     const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 7.5, 1.4), archMat);
     leftPillar.position.set(-3.4, 4.1, -2.5);
@@ -558,7 +547,6 @@
     topLintel.castShadow = true;
     portalGroup.add(topLintel);
 
-    // Portal Energy Core (Glows brighter as crystals are collected)
     const portalCoreMat = new THREE.MeshBasicMaterial({
       color: 0x0ea5e9,
       transparent: true,
@@ -573,15 +561,13 @@
     portalLight.position.set(0, 4.2, -1.5);
     portalGroup.add(portalLight);
 
-    // Decorative Trees, Rocks, Ruins & Clouds
-    const colliders = []; // { x, z, radius } for solid obstacles
+    const colliders = [];
 
     function populateEnvironment() {
       const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, flatShading: true });
       const leafColors = [0x15803d, 0x16a34a, 0x22c55e, 0x0d9488];
       const rockMat = new THREE.MeshStandardMaterial({ color: 0x64748b, flatShading: true, roughness: 0.9 });
 
-      // 1. Stylized Low-Poly Trees
       for (let i = 0; i < 115; i++) {
         const angle = Math.random() * Math.PI * 2;
         const dist = 18 + Math.random() * (WORLD_RADIUS - 26);
@@ -620,7 +606,6 @@
         colliders.push({ x, z, radius: 0.75 * scale });
       }
 
-      // 2. Boulders & Ancient Ruin Pillars
       for (let i = 0; i < 55; i++) {
         const angle = Math.random() * Math.PI * 2;
         const dist = 16 + Math.random() * (WORLD_RADIUS - 22);
@@ -629,7 +614,6 @@
         const y = getTerrainHeight(x, z);
 
         if (i % 4 === 0) {
-          // Ancient broken stone pillar
           const h = 2.5 + Math.random() * 3.5;
           const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.3, h, 1.3), rockMat);
           pillar.position.set(x, y + h / 2 - 0.2, z);
@@ -640,7 +624,6 @@
           scene.add(pillar);
           colliders.push({ x, z, radius: 1.0 });
         } else {
-          // Low-poly rock
           const r = 0.9 + Math.random() * 1.4;
           const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rockMat);
           rock.position.set(x, y + r * 0.55, z);
@@ -652,7 +635,6 @@
         }
       }
 
-      // 3. Floating Stylized Clouds
       const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
       for (let i = 0; i < 24; i++) {
         const cloud = new THREE.Group();
@@ -676,9 +658,6 @@
 
     populateEnvironment();
 
-    // --------------------------------------------------------------------------
-    // 5. PLAYABLE HERO CHARACTER (FLORAL HIJAB KNIGHT + CUSTOM FACE TEXTURE)
-    // --------------------------------------------------------------------------
     const player = {
       mesh: new THREE.Group(),
       position: new THREE.Vector3(0, getTerrainHeight(0, 6), 6),
@@ -704,18 +683,15 @@
       customPhotoImg: null
     };
 
-    // Procedural Floral Hijab Fabric Texture (White base + Pink Roses + Sage/Grey Leaves)
     function createFloralHijabTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 512;
       const ctx = canvas.getContext('2d');
 
-      // Soft ivory/white fabric base
       ctx.fillStyle = '#f8fafc';
       ctx.fillRect(0, 0, 512, 512);
 
-      // Subtle grey/sage damask leaf motifs
       const leafCoords = [
         [60, 70, 0.3], [190, 50, -0.4], [340, 85, 0.6], [450, 60, -0.2],
         [90, 210, -0.5], [250, 190, 0.4], [410, 220, 0.2], [50, 360, 0.5],
@@ -736,26 +712,22 @@
         ctx.restore();
       });
 
-      // Pink rose clusters matching the reference hijab pattern
       const roseCoords = [
         [115, 110, 24], [285, 125, 26], [425, 140, 22],
         [75, 275, 25], [220, 260, 28], [375, 285, 24],
         [145, 410, 26], [315, 415, 25], [455, 420, 20]
       ];
       roseCoords.forEach(([rx, ry, r]) => {
-        // Outer rose petals
         ctx.fillStyle = '#f472b6';
         ctx.beginPath();
         ctx.arc(rx, ry, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Mid rose petals
         ctx.fillStyle = '#db2777';
         ctx.beginPath();
         ctx.arc(rx - 3, ry - 2, r * 0.65, 0, Math.PI * 2);
         ctx.fill();
 
-        // Highlight petals & warm orange-pink bud
         ctx.fillStyle = '#fbcfe8';
         ctx.beginPath();
         ctx.arc(rx + 4, ry + 3, r * 0.36, 0, Math.PI * 2);
@@ -773,18 +745,15 @@
       return tex;
     }
 
-    // Generates the circular portrait & 3D head front face texture (either default stylized portrait or user's uploaded photo)
     function generateCharacterFaceCanvas(uploadedImg = null) {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 512;
       const ctx = canvas.getContext('2d');
 
-      // 1. Fill outer frame with floral hijab texture so edges wrap seamlessly around head
       const hijabTex = createFloralHijabTexture();
       ctx.drawImage(hijabTex.image, 0, 0, 512, 512);
 
-      // Soft inner shadow around hijab face opening
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(256, 268, 174, 204, 0, 0, Math.PI * 2);
@@ -794,7 +763,6 @@
       ctx.clip();
 
       if (uploadedImg) {
-        // Draw user's uploaded selfie/photo centered & cropped nicely inside the hijab opening
         const imgAspect = uploadedImg.width / uploadedImg.height;
         let drawW = 390;
         let drawH = 390;
@@ -807,7 +775,6 @@
         const offsetY = 264 - drawH * 0.46;
         ctx.drawImage(uploadedImg, offsetX, offsetY, drawW, drawH);
       } else {
-        // Stylized portrait matching the reference photo (warm light-medium skin, friendly eyes & smile)
         const skinGrad = ctx.createRadialGradient(256, 250, 35, 256, 270, 210);
         skinGrad.addColorStop(0, '#f3c6a5');
         skinGrad.addColorStop(0.75, '#e2ab85');
@@ -815,14 +782,12 @@
         ctx.fillStyle = skinGrad;
         ctx.fillRect(0, 0, 512, 512);
 
-        // Soft cheek blush
         ctx.fillStyle = 'rgba(225, 112, 112, 0.22)';
         ctx.beginPath();
         ctx.ellipse(175, 295, 34, 22, 0, 0, Math.PI * 2);
         ctx.ellipse(337, 295, 34, 22, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Eyebrows
         ctx.strokeStyle = '#3b2820';
         ctx.lineWidth = 11;
         ctx.lineCap = 'round';
@@ -833,7 +798,6 @@
         ctx.quadraticCurveTo(324, 208, 360, 222);
         ctx.stroke();
 
-        // Eyes (White sclera + dark warm brown irises + catchlight)
         [188, 324].forEach((ex) => {
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
@@ -850,7 +814,6 @@
           ctx.arc(ex - 5, 243, 4.5, 0, Math.PI * 2);
           ctx.fill();
 
-          // Upper eyelid line
           ctx.strokeStyle = '#2d1c15';
           ctx.lineWidth = 5;
           ctx.beginPath();
@@ -858,7 +821,6 @@
           ctx.stroke();
         });
 
-        // Soft nose shading
         ctx.strokeStyle = 'rgba(168, 108, 76, 0.55)';
         ctx.lineWidth = 6;
         ctx.beginPath();
@@ -867,7 +829,6 @@
         ctx.quadraticCurveTo(256, 307, 266, 299);
         ctx.stroke();
 
-        // Friendly warm smile
         ctx.strokeStyle = '#8c4a43';
         ctx.lineWidth = 7;
         ctx.beginPath();
@@ -882,7 +843,6 @@
       }
       ctx.restore();
 
-      // 2. Floral hijab inner border hem around forehead & cheeks
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 10;
       ctx.beginPath();
@@ -897,13 +857,11 @@
       const faceCanvas = generateCharacterFaceCanvas(uploadedImg);
       const dataUrl = faceCanvas.toDataURL('image/png');
 
-      // Update Start Screen preview & Top-Left HUD circular avatar
       const startPreview = document.getElementById('start-avatar-preview');
       const hudAvatar = document.getElementById('hud-avatar-img');
       if (startPreview) startPreview.src = dataUrl;
       if (hudAvatar) hudAvatar.src = dataUrl;
 
-      // Update 3D Character Head Front Face Material
       const faceTex = new THREE.CanvasTexture(faceCanvas);
       faceTex.needsUpdate = true;
       if (player.faceMaterial) {
@@ -915,10 +873,10 @@
 
     function buildHeroMesh() {
       const armorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.45, roughness: 0.35, flatShading: true });
-      const tunicMat = new THREE.MeshStandardMaterial({ color: 0x2c5282, roughness: 0.7, flatShading: true }); // Slate-blue/teal knight tunic
+      const tunicMat = new THREE.MeshStandardMaterial({ color: 0x2c5282, roughness: 0.7, flatShading: true });
       const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.65, roughness: 0.28, flatShading: true });
-      const bootGloveMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.8, flatShading: true }); // Brown leather boots & gloves
-      const capeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, side: THREE.DoubleSide, flatShading: true }); // Charcoal adventure cloak
+      const bootGloveMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.8, flatShading: true });
+      const capeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, side: THREE.DoubleSide, flatShading: true });
 
       const hijabTex = createFloralHijabTexture();
       const hijabMat = new THREE.MeshStandardMaterial({ map: hijabTex, roughness: 0.75 });
@@ -929,7 +887,6 @@
       const faceFrontMat = new THREE.MeshStandardMaterial({ map: initFaceTex, roughness: 0.6 });
       player.faceMaterial = faceFrontMat;
 
-      // Torso (Slate-teal knight tunic + gold-trimmed chestplate)
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 0.55), tunicMat);
       torso.position.y = 1.45;
       torso.castShadow = true;
@@ -944,37 +901,32 @@
       belt.position.y = -0.38;
       torso.add(belt);
 
-      // Cloak / Cape
       const cape = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 1.32), capeMat);
       cape.position.set(0, 0.02, -0.32);
       cape.rotation.x = 0.22;
       torso.add(cape);
       player.parts.cape = cape;
 
-      // Head Group with Custom Face Texture (+Z front) & Floral Hijab Wrap + Silver Winged Circlet
       const headGroup = new THREE.Group();
       headGroup.position.set(0, 2.38, 0);
 
-      // Multi-material head box: index 4 (+Z) is the front face with portrait, other sides are floral hijab fabric
       const headMaterials = [
-        hijabMat,     // right (+X)
-        hijabMat,     // left (-X)
-        hijabMat,     // top (+Y)
-        hijabMat,     // bottom (-Y)
-        faceFrontMat, // front (+Z) -> User's face portrait!
-        hijabMat      // back (-Z)
+        hijabMat,
+        hijabMat,
+        hijabMat,
+        hijabMat,
+        faceFrontMat,
+        hijabMat
       ];
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.78, 0.74), headMaterials);
       head.castShadow = true;
       headGroup.add(head);
 
-      // Floral Hijab Drape / Shawl around neck & shoulders
       const hijabDrape = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.62, 0.42, 8), hijabMat);
       hijabDrape.position.set(0, -0.42, -0.02);
       hijabDrape.castShadow = true;
       headGroup.add(hijabDrape);
 
-      // Silver Winged Fantasy Circlet Crown (matching concept art)
       const circletBand = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 0.78), armorMat);
       circletBand.position.y = 0.24;
       headGroup.add(circletBand);
@@ -992,7 +944,6 @@
       player.mesh.add(headGroup);
       player.parts.head = headGroup;
 
-      // Legs + Brown Leather Boots
       const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.88, 0.36), bootGloveMat);
       leftLeg.position.set(-0.24, 0.44, 0);
       leftLeg.castShadow = true;
@@ -1005,7 +956,6 @@
       player.mesh.add(rightLeg);
       player.parts.rightLeg = rightLeg;
 
-      // Left Arm + Gold-Trimmed Pauldron + Shield
       const leftArm = new THREE.Group();
       leftArm.position.set(-0.68, 1.85, 0);
       const lPauldron = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.42), goldMat);
@@ -1024,7 +974,6 @@
       player.mesh.add(leftArm);
       player.parts.leftArm = leftArm;
 
-      // Right Arm + Gold Pauldron + Glowing Light-Blue Runic Sword
       const rightArm = new THREE.Group();
       rightArm.position.set(0.68, 1.85, 0);
       const rPauldron = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.42), goldMat);
@@ -1062,7 +1011,6 @@
       player.mesh.add(rightArm);
       player.parts.rightArm = rightArm;
 
-      // Sword Slash Arc VFX (hidden until attacking)
       const slashGeo = new THREE.RingGeometry(1.1, 2.55, 20, 1, -Math.PI * 0.45, Math.PI * 0.9);
       slashGeo.rotateX(-Math.PI / 2);
       const slashMat = new THREE.MeshBasicMaterial({
@@ -1079,10 +1027,9 @@
       player.mesh.position.copy(player.position);
       scene.add(player.mesh);
 
-      // Initialize HUD & Start Screen avatar images
       applyCharacterFaceTexture(null);
 
-      // Auto-load custom face photo if uploaded from the main menu portal (index.html)
+      // Load saved photo from Landing Page Profile (localStorage) if present
       const savedMenuPhoto = localStorage.getItem('aetheria_custom_face');
       if (savedMenuPhoto) {
         const savedImg = new Image();
@@ -1093,7 +1040,6 @@
 
     buildHeroMesh();
 
-    // Photo File Uploader Handlers (Works from both Start Screen and In-Game HUD Avatar)
     const facePhotoInput = document.getElementById('face-photo-input');
     facePhotoInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -1103,6 +1049,12 @@
         const img = new Image();
         img.onload = () => {
           applyCharacterFaceTexture(img);
+          try {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            c.getContext('2d').drawImage(img, 0, 0, 256, 256);
+            localStorage.setItem('aetheria_custom_face', c.toDataURL('image/jpeg', 0.85));
+          } catch (_) {}
           showBanner('✨ Foto wajah berhasil dipasang ke karakter 3D!');
         };
         img.src = ev.target.result;
@@ -1112,6 +1064,7 @@
 
     document.getElementById('btn-reset-face').addEventListener('click', () => {
       facePhotoInput.value = '';
+      localStorage.removeItem('aetheria_custom_face');
       applyCharacterFaceTexture(null);
     });
 
@@ -1119,9 +1072,6 @@
       facePhotoInput.click();
     });
 
-    // --------------------------------------------------------------------------
-    // 6. CRYSTALS, HEALING ORBS & ENEMY AI SYSTEM
-    // --------------------------------------------------------------------------
     const crystals = [];
     const healingOrbs = [];
     const enemies = [];
@@ -1132,11 +1082,10 @@
       { x: 46, z: -28 },
       { x: -52, z: 44 },
       { x: 54, z: 48 },
-      { x: 0, z: -78 } // Guarded by the Ancient Forest Guardian Mini-Boss
+      { x: 0, z: -78 }
     ];
 
     function spawnCrystals() {
-      // Clear old if restarting
       crystals.forEach(c => scene.remove(c.mesh));
       crystals.length = 0;
 
@@ -1158,7 +1107,6 @@
         gem.castShadow = true;
         group.add(gem);
 
-        // Pedestal ring underneath
         const base = new THREE.Mesh(
           new THREE.CylinderGeometry(1.3, 1.6, 0.35, 8),
           new THREE.MeshStandardMaterial({ color: 0x334155, flatShading: true })
@@ -1190,7 +1138,6 @@
       let maxHp = 45;
       let speed = 5.2;
       let damage = 12;
-      let scale = 1.0;
       let bodyColor = 0x22c55e;
 
       if (type === 'slime') {
@@ -1207,7 +1154,6 @@
         body.castShadow = true;
         group.add(body);
 
-        // Glowing eyes
         const eyeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
         const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), eyeMat);
         eyeL.position.set(-0.28, 0.85, 0.75);
@@ -1243,12 +1189,9 @@
         club.rotation.x = Math.PI / 3;
         group.add(club);
       } else if (type === 'boss') {
-        // Ancient Forest Guardian Mini-Boss
         maxHp = 160;
         speed = 5.8;
         damage = 24;
-        scale = 1.65;
-        bodyColor = 0xdc2626;
 
         const body = new THREE.Mesh(
           new THREE.DodecahedronGeometry(1.25, 0),
@@ -1273,7 +1216,6 @@
         group.add(crown);
       }
 
-      // Floating 3D Health Bar above Enemy
       const hpBg = new THREE.Mesh(
         new THREE.PlaneGeometry(1.5, 0.18),
         new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })
@@ -1314,7 +1256,6 @@
       enemies.forEach(e => scene.remove(e.mesh));
       enemies.length = 0;
 
-      // Guard squads around crystals & open fields
       const spawnConfigs = [
         { type: 'slime', x: -20, z: -18 },
         { type: 'slime', x: -35, z: -28 },
@@ -1328,13 +1269,12 @@
         { type: 'goblin', x: 52, z: 44 },
         { type: 'goblin', x: -8, z: -68 },
         { type: 'goblin', x: 8, z: -68 },
-        { type: 'boss', x: 0, z: -73 } // Guardian Boss near 5th Crystal
+        { type: 'boss', x: 0, z: -73 }
       ];
 
       spawnConfigs.forEach(cfg => createEnemy(cfg.type, cfg.x, cfg.z));
     }
 
-    // Particle burst helper
     function spawnParticles(pos, colorHex, count = 12, speed = 6) {
       const geo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
       const mat = new THREE.MeshBasicMaterial({ color: colorHex });
@@ -1364,16 +1304,16 @@
     }
 
     // --------------------------------------------------------------------------
-    // 7. INPUT HANDLING (KEYBOARD, ORBIT CAMERA MOUSE, TOUCH JOYSTICK)
+    // INPUT HANDLING (KEYBOARD, MOUSE ORBIT & MULTI-TOUCH MOBILE JOYSTICK + CAMERA)
     // --------------------------------------------------------------------------
     const keys = {};
     let cameraYaw = 0;
     let cameraPitch = 0.42;
     let cameraDistance = 13.5;
     let isDraggingCamera = false;
+    let activeCameraTouchId = null;
     let prevPointer = { x: 0, y: 0 };
 
-    // Mobile virtual joystick vector
     const joystickInput = { x: 0, y: 0, active: false, touchId: null };
 
     window.addEventListener('keydown', (e) => {
@@ -1396,18 +1336,18 @@
       keys[e.code] = false;
     });
 
-    // Pointer / Mouse Orbit Camera & Click Attack
+    // Desktop Mouse Orbit & Click Attack
     const domElement = renderer.domElement;
     let pointerDownPos = { x: 0, y: 0 };
 
-    domElement.addEventListener('pointerdown', (e) => {
+    domElement.addEventListener('mousedown', (e) => {
       if (!gameState.started || gameState.paused) return;
       isDraggingCamera = true;
       prevPointer = { x: e.clientX, y: e.clientY };
       pointerDownPos = { x: e.clientX, y: e.clientY };
     });
 
-    window.addEventListener('pointermove', (e) => {
+    window.addEventListener('mousemove', (e) => {
       if (!isDraggingCamera) return;
       const dx = e.clientX - prevPointer.x;
       const dy = e.clientY - prevPointer.y;
@@ -1417,10 +1357,9 @@
       cameraPitch = Math.max(0.14, Math.min(1.18, cameraPitch + dy * 0.0055));
     });
 
-    window.addEventListener('pointerup', (e) => {
+    window.addEventListener('mouseup', (e) => {
       if (isDraggingCamera) {
         const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-        // Quick click without dragging triggers sword attack
         if (moveDist < 6 && e.button === 0 && gameState.started && !gameState.paused && !gameState.gameOver && !gameState.victory) {
           triggerAttack();
         }
@@ -1428,17 +1367,54 @@
       isDraggingCamera = false;
     });
 
+    // Multi-Touch Camera Orbit on Canvas (Works simultaneously with Left Virtual Joystick!)
+    domElement.addEventListener('touchstart', (e) => {
+      if (!gameState.started || gameState.paused) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (activeCameraTouchId === null && t.identifier !== joystickInput.touchId) {
+          activeCameraTouchId = t.identifier;
+          prevPointer = { x: t.clientX, y: t.clientY };
+        }
+      }
+    }, { passive: true });
+
+    domElement.addEventListener('touchmove', (e) => {
+      if (activeCameraTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === activeCameraTouchId) {
+          const dx = t.clientX - prevPointer.x;
+          const dy = t.clientY - prevPointer.y;
+          prevPointer = { x: t.clientX, y: t.clientY };
+          cameraYaw -= dx * 0.0075;
+          cameraPitch = Math.max(0.14, Math.min(1.18, cameraPitch + dy * 0.006));
+        }
+      }
+    }, { passive: true });
+
+    const releaseCameraTouch = (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === activeCameraTouchId) {
+          activeCameraTouchId = null;
+        }
+      }
+    };
+    domElement.addEventListener('touchend', releaseCameraTouch);
+    domElement.addEventListener('touchcancel', releaseCameraTouch);
+
     domElement.addEventListener('wheel', (e) => {
       e.preventDefault();
       cameraDistance = Math.max(7, Math.min(24, cameraDistance + e.deltaY * 0.01));
     }, { passive: false });
 
-    // Mobile Touch Joystick Setup
+    // Virtual Joystick Setup (Mobile Touch)
     const joyZone = document.getElementById('touch-joystick-zone');
     const joyKnob = document.getElementById('touch-joystick-knob');
 
     joyZone.addEventListener('touchstart', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       const touch = e.changedTouches[0];
       joystickInput.active = true;
       joystickInput.touchId = touch.identifier;
@@ -1447,6 +1423,7 @@
 
     joyZone.addEventListener('touchmove', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       for (let i = 0; i < e.changedTouches.length; i++) {
         if (e.changedTouches[i].identifier === joystickInput.touchId) {
           updateJoystick(e.changedTouches[i]);
@@ -1454,8 +1431,10 @@
       }
     }, { passive: false });
 
-    const resetJoystick = () => {
+    const resetJoystick = (e) => {
+      if (e) e.stopPropagation();
       joystickInput.active = false;
+      joystickInput.touchId = null;
       joystickInput.x = 0;
       joystickInput.y = 0;
       joyKnob.style.transform = `translate(0px, 0px)`;
@@ -1480,14 +1459,23 @@
       joystickInput.y = dy / maxR;
     }
 
-    // Mobile Action Buttons
-    document.getElementById('btn-mobile-attack').addEventListener('touchstart', (e) => { e.preventDefault(); triggerAttack(); });
-    document.getElementById('btn-mobile-jump').addEventListener('touchstart', (e) => { e.preventDefault(); triggerJump(); });
-    document.getElementById('btn-mobile-dash').addEventListener('touchstart', (e) => { e.preventDefault(); triggerDash(); });
+    // Mobile Action Buttons (Support both touchstart & click for full responsiveness)
+    const bindMobileBtn = (id, fn) => {
+      const el = document.getElementById(id);
+      el.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        fn();
+      }, { passive: false });
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fn();
+      });
+    };
+    bindMobileBtn('btn-mobile-attack', triggerAttack);
+    bindMobileBtn('btn-mobile-jump', triggerJump);
+    bindMobileBtn('btn-mobile-dash', triggerDash);
 
-    // --------------------------------------------------------------------------
-    // 8. PLAYER COMBAT & MOVEMENT ACTIONS
-    // --------------------------------------------------------------------------
     function triggerJump() {
       if (player.onGround) {
         player.velocity.y = player.jumpForce;
@@ -1535,9 +1523,6 @@
       }
     }
 
-    // --------------------------------------------------------------------------
-    // 9. UI & RADAR UPDATES
-    // --------------------------------------------------------------------------
     const radarCanvas = document.getElementById('radar-canvas');
     const radarCtx = radarCanvas.getContext('2d');
 
@@ -1545,7 +1530,7 @@
       const banner = document.getElementById('event-banner');
       banner.textContent = text;
       banner.classList.remove('hidden', 'toast-anim');
-      void banner.offsetWidth; // trigger reflow
+      void banner.offsetWidth;
       banner.classList.add('toast-anim');
     }
 
@@ -1572,11 +1557,10 @@
       const h = radarCanvas.height;
       const cx = w / 2;
       const cy = h / 2;
-      const scale = 0.65; // world units to radar pixels
+      const scale = 0.65;
 
       radarCtx.clearRect(0, 0, w, h);
 
-      // Radar background & rings
       radarCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
       radarCtx.beginPath();
       radarCtx.arc(cx, cy, cx - 2, 0, Math.PI * 2);
@@ -1588,7 +1572,6 @@
       radarCtx.arc(cx, cy, cx * 0.55, 0, Math.PI * 2);
       radarCtx.stroke();
 
-      // Rotate world points relative to cameraYaw so top of radar = camera forward
       const cosA = Math.cos(-cameraYaw);
       const sinA = Math.sin(-cameraYaw);
 
@@ -1605,14 +1588,12 @@
         return { x: cx + rx, y: cy + rz };
       }
 
-      // Portal marker (Gold)
       const pPos = toRadar(0, 0);
       radarCtx.fillStyle = '#fbbf24';
       radarCtx.beginPath();
       radarCtx.arc(pPos.x, pPos.y, 4, 0, Math.PI * 2);
       radarCtx.fill();
 
-      // Crystals (Cyan)
       crystals.forEach(c => {
         if (c.collected) return;
         const pt = toRadar(c.position.x, c.position.z);
@@ -1622,7 +1603,6 @@
         radarCtx.fill();
       });
 
-      // Enemies (Red)
       enemies.forEach(e => {
         if (e.hp <= 0) return;
         const pt = toRadar(e.position.x, e.position.z);
@@ -1632,7 +1612,6 @@
         radarCtx.fill();
       });
 
-      // Player center arrow
       radarCtx.fillStyle = '#ffffff';
       radarCtx.beginPath();
       radarCtx.moveTo(cx, cy - 5);
@@ -1642,11 +1621,7 @@
       radarCtx.fill();
     }
 
-    // --------------------------------------------------------------------------
-    // 10. MAIN GAME UPDATE LOOP (PHYSICS, AI, COMBAT, ANIMATION)
-    // --------------------------------------------------------------------------
     function resolveWorldCollisions(pos, radius) {
-      // Keep inside circular open world boundary
       const dist = Math.hypot(pos.x, pos.z);
       const maxDist = WORLD_RADIUS - 6;
       if (dist > maxDist) {
@@ -1654,7 +1629,6 @@
         pos.z = (pos.z / dist) * maxDist;
       }
 
-      // Push out from trees & rocks
       for (let i = 0; i < colliders.length; i++) {
         const c = colliders[i];
         const dx = pos.x - c.x;
@@ -1670,17 +1644,14 @@
     }
 
     function updatePlayer(dt) {
-      // Keyboard camera rotation fallback (Q / E)
       if (keys['KeyQ']) cameraYaw += 1.9 * dt;
       if (keys['KeyE']) cameraYaw -= 1.9 * dt;
 
-      // Cooldowns & Stamina regen
       player.stamina = Math.min(player.maxStamina, player.stamina + 22 * dt);
       if (player.dashCooldown > 0) player.dashCooldown -= dt;
       if (player.invulnTimer > 0) player.invulnTimer -= dt;
       if (player.attackCooldown > 0) player.attackCooldown -= dt;
 
-      // Movement Input Vector relative to Camera Yaw
       let moveForward = 0;
       let moveRight = 0;
       if (keys['KeyW'] || keys['ArrowUp']) moveForward += 1;
@@ -1711,7 +1682,6 @@
         player.dashTimer -= dt;
         currentSpeed = player.speed * 2.55;
         if (moveDir.lengthSq() < 0.01) {
-          // Dash in facing direction if no directional key held
           moveDir.set(Math.sin(player.rotationY), 0, Math.cos(player.rotationY));
         }
       }
@@ -1721,7 +1691,6 @@
         player.position.x += moveDir.x * currentSpeed * dt;
         player.position.z += moveDir.z * currentSpeed * dt;
 
-        // Smoothly rotate character toward movement direction
         const targetRot = Math.atan2(moveDir.x, moveDir.z);
         let diff = targetRot - player.rotationY;
         while (diff < -Math.PI) diff += Math.PI * 2;
@@ -1729,7 +1698,6 @@
         player.rotationY += diff * Math.min(1, 14 * dt);
       }
 
-      // Gravity & Ground Collision
       player.velocity.y -= 38 * dt;
       player.position.y += player.velocity.y * dt;
 
@@ -1745,10 +1713,8 @@
       player.mesh.position.copy(player.position);
       player.mesh.rotation.y = player.rotationY;
 
-      // Invulnerability blink feedback
       player.mesh.visible = !(player.invulnTimer > 0 && Math.floor(player.invulnTimer * 20) % 2 === 0 && player.dashTimer <= 0);
 
-      // Character Procedural Limb Animation
       const isMoving = moveDir.lengthSq() > 0.01;
       if (isMoving && player.onGround) {
         player.animTime += dt * 12;
@@ -1764,7 +1730,6 @@
         player.parts.cape.rotation.x = 0.2 + Math.sin(player.animTime) * 0.05;
       }
 
-      // Sword Attack Animation & Hit Detection
       if (player.attackTimer > 0) {
         player.attackTimer -= dt;
         const progress = 1 - (player.attackTimer / 0.26);
@@ -1773,7 +1738,6 @@
         player.parts.slashArc.material.opacity = Math.sin(progress * Math.PI) * 0.85;
         player.parts.slashArc.rotation.y = (progress - 0.5) * 1.4;
 
-        // Check enemy hits once during active swing window
         if (!player.hasHitThisSwing && progress > 0.25 && progress < 0.75) {
           const forwardVec = new THREE.Vector3(Math.sin(player.rotationY), 0, Math.cos(player.rotationY));
           let hitAny = false;
@@ -1787,7 +1751,6 @@
               toEnemy.normalize();
               const dot = forwardVec.dot(toEnemy);
               if (dot > 0.15) {
-                // Deal sword damage + knockback
                 enemy.hp -= 25;
                 enemy.hurtTimer = 0.18;
                 enemy.velocity.addScaledVector(toEnemy, 13);
@@ -1827,7 +1790,6 @@
         if (enemy.attackCooldown > 0) enemy.attackCooldown -= dt;
         if (enemy.hurtTimer > 0) enemy.hurtTimer -= dt;
 
-        // Billboard health bar toward camera
         enemy.hpBg.lookAt(camera.position);
         enemy.hpBar.lookAt(camera.position);
         const hpRatio = Math.max(0, enemy.hp / enemy.maxHp);
@@ -1841,7 +1803,6 @@
         const attackRange = enemy.type === 'boss' ? 3.2 : 2.1;
 
         if (distToPlayer < aggroRange) {
-          // Chase player
           toPlayer.normalize();
           enemy.mesh.rotation.y = Math.atan2(toPlayer.x, toPlayer.z);
 
@@ -1849,14 +1810,11 @@
             enemy.position.x += toPlayer.x * enemy.speed * dt;
             enemy.position.z += toPlayer.z * enemy.speed * dt;
           } else if (enemy.attackCooldown <= 0) {
-            // Attack player
             damagePlayer(enemy.damage);
             enemy.attackCooldown = enemy.type === 'boss' ? 1.25 : 1.5;
-            // Lunge forward slightly
             enemy.velocity.addScaledVector(toPlayer, 6);
           }
         } else {
-          // Gentle idle patrol around homePos
           enemy.patrolAngle += dt * 0.7;
           const targetX = enemy.homePos.x + Math.cos(enemy.patrolAngle) * 3.5;
           const targetZ = enemy.homePos.z + Math.sin(enemy.patrolAngle) * 3.5;
@@ -1870,7 +1828,6 @@
           }
         }
 
-        // Apply knockback velocity & friction
         enemy.position.x += enemy.velocity.x * dt;
         enemy.position.z += enemy.velocity.z * dt;
         enemy.velocity.multiplyScalar(Math.pow(0.05, dt));
@@ -1878,7 +1835,6 @@
         resolveWorldCollisions(enemy.position, enemy.radius);
         enemy.position.y = getTerrainHeight(enemy.position.x, enemy.position.z);
 
-        // Hop animation for slimes
         if (enemy.type === 'slime') {
           enemy.position.y += Math.abs(Math.sin(gameState.elapsedTime * 5 + enemy.patrolAngle)) * 0.35;
         }
@@ -1888,7 +1844,6 @@
     }
 
     function updateWorldObjects(dt) {
-      // 1. Mana Crystals rotation & pickup
       crystals.forEach(c => {
         if (c.collected) return;
         c.phase += dt * 2.5;
@@ -1917,7 +1872,6 @@
         }
       });
 
-      // 2. Healing Orbs
       for (let i = healingOrbs.length - 1; i >= 0; i--) {
         const orb = healingOrbs[i];
         orb.phase += dt * 3;
@@ -1935,7 +1889,6 @@
         }
       }
 
-      // 3. Portal Activation Check
       portalCore.rotation.z = Math.sin(gameState.elapsedTime * 2) * 0.04;
       if (gameState.portalActive) {
         const distToPortal = Math.hypot(player.position.x, player.position.z + 2.2);
@@ -1944,7 +1897,6 @@
         }
       }
 
-      // 4. Particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life -= dt;
@@ -1966,13 +1918,11 @@
       const offsetZ = Math.cos(cameraYaw) * Math.cos(cameraPitch) * cameraDistance;
 
       const desiredCamPos = targetPos.clone().add(new THREE.Vector3(offsetX, offsetY, offsetZ));
-      // Prevent camera from clipping below terrain
       const minCamY = getTerrainHeight(desiredCamPos.x, desiredCamPos.z) + 1.1;
       if (desiredCamPos.y < minCamY) desiredCamPos.y = minCamY;
 
       camera.position.lerp(desiredCamPos, Math.min(1, 14 * dt));
 
-      // Apply screen shake
       if (gameState.screenShake > 0) {
         gameState.screenShake -= dt;
         camera.position.x += (Math.random() - 0.5) * 0.45;
@@ -1981,14 +1931,10 @@
 
       camera.lookAt(targetPos);
 
-      // Keep shadow camera centered near player for crisp shadows anywhere in open world
       dirLight.position.set(player.position.x + 55, player.position.y + 95, player.position.z + 45);
       dirLight.target.position.copy(player.position);
     }
 
-    // --------------------------------------------------------------------------
-    // 11. GAME LIFECYCLE (START, RESET, END, RESIZE)
-    // --------------------------------------------------------------------------
     function resetGame() {
       gameState.gameOver = false;
       gameState.victory = false;
@@ -2047,7 +1993,6 @@
       document.getElementById('end-modal').classList.remove('hidden');
     }
 
-    // Button Event Listeners
     document.getElementById('btn-start').addEventListener('click', () => {
       sfx.init();
       gameState.started = true;
@@ -2076,24 +2021,21 @@
       e.currentTarget.textContent = muted ? '🔇' : '🔊';
     });
 
-    // Responsive Resize
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Main Animation Loop
     let lastTime = performance.now();
 
     function animate(now) {
       requestAnimationFrame(animate);
       const rawDt = (now - lastTime) / 1000;
       lastTime = now;
-      const dt = Math.min(rawDt, 0.05); // Cap delta time for stability
+      const dt = Math.min(rawDt, 0.05);
 
       if (!gameState.started) {
-        // Gentle scenic orbit around the central portal on Start Screen
         const t = now * 0.00035;
         camera.position.set(Math.sin(t) * 24, 13, Math.cos(t) * 24);
         camera.lookAt(0, 3.5, 0);
@@ -2118,7 +2060,6 @@
       renderer.render(scene, camera);
     }
 
-    // Start loop on window load
     window.onload = function () {
       spawnCrystals();
       spawnAllEnemies();
@@ -2127,10 +2068,4 @@
     };
   </script>
 </body>
-  <a href="../index.html" class="fixed bottom-4 left-4 z-50 fantasy-panel hover:border-amber-300 rounded-2xl px-4 py-2.5 text-amber-200 font-bold text-xs sm:text-sm no-underline flex items-center gap-2 transition shadow-lg">
-      <span>←</span>
-      <span>Kembali</span>
-    </a>
-      </div>
-    </div>
 </html>
