@@ -1,626 +1,406 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>oodienn game studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aetheria: Shards of the Realm | oodienn</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
-    body {
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    html, body {
       margin: 0;
       padding: 0;
-      background-color: #FFFDF7;
-      color: #18181B;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b1320;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      overflow-x: hidden;
     }
-    .font-display { font-family: 'Space Grotesk', sans-serif; }
-
-    /* Flat Design Hard Shadows */
-    .flat-card {
-      background-color: #FFFFFF;
-      border: 3px solid #18181B;
-      box-shadow: 6px 6px 0px #18181B;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .font-fantasy {
+      font-family: 'Cinzel', serif;
     }
-    .flat-card:hover {
-      transform: translate(-3px, -3px);
-      box-shadow: 10px 10px 0px #18181B;
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
     }
-    .flat-btn {
-      border: 3px solid #18181B;
-      box-shadow: 4px 4px 0px #18181B;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, background-color 0.2s ease;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
     }
-    .flat-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px #18181B;
+    .fantasy-panel {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.84), rgba(30, 41, 59, 0.74));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
-    .flat-btn:active {
-      transform: translate(3px, 3px);
-      box-shadow: 1px 1px 0px #18181B;
+    .fantasy-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border: 1px solid #fde68a;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
-
-    /* Motion Graphics Keyframes */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-16px) rotate(6deg); }
+    .fantasy-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 28px rgba(245, 158, 11, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      filter: brightness(1.08);
     }
-    @keyframes floatReverse {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(14px) rotate(-8deg); }
+    .fantasy-btn:active {
+      transform: translateY(1px) scale(0.98);
     }
-    @keyframes spinSlow {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    @keyframes bouncePop {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-    }
-    @keyframes marqueeScroll {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
-    }
-
-    .motion-float { animation: floatSlow 4.5s ease-in-out infinite; }
-    .motion-float-rev { animation: floatReverse 5.2s ease-in-out infinite; }
-    .motion-spin { animation: spinSlow 18s linear infinite; }
-    .motion-pop { animation: bouncePop 3.2s ease-in-out infinite; }
-    .marquee-track {
-      display: flex;
-      width: max-content;
-      animation: marqueeScroll 22s linear infinite;
-    }
-    .marquee-track:hover { animation-play-state: paused; }
-
-    .reveal-up {
+    #damage-vignette {
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 55%, rgba(220, 38, 38, 0.65) 100%);
       opacity: 0;
-      transform: translateY(32px);
-      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.15s ease-out;
     }
-    .reveal-up.is-visible {
-      opacity: 1;
-      transform: translateY(0);
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.95); }
+      15% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -16px) scale(0.98); }
     }
-
-    .bg-dot-grid {
-      background-image: radial-gradient(#18181B 1.25px, transparent 1.25px);
-      background-size: 24px 24px;
+    .toast-anim {
+      animation: floatUpFade 2.6s forwards ease-out;
+    }
+    #touch-joystick-zone {
+      touch-action: none;
+    }
+    /* Kontrol sentuh dikendalikan otomatis oleh JS (muncul di HP/touch, hilang saat pakai keyboard) */
+    .touch-controls-hidden {
+      display: none !important;
+    }
+    /* Peringatan rotasi lanskap di HP jika masih mode potret */
+    #portrait-warning {
+      display: none;
+    }
+    @media screen and (max-width: 767px) and (orientation: portrait) {
+      #portrait-warning.active-warning {
+        display: flex;
+      }
     }
   </style>
 </head>
-<body class="selection:bg-amber-300 selection:text-zinc-900">
+<body>
+  <div id="game-container">
+    <!-- 3D Canvas injected here -->
+    <div id="canvas-wrapper" class="w-full h-full"></div>
 
-  <!-- Sticky Top Navbar -->
-  <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b-[3px] border-zinc-900">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
-      <a href="#hero" class="flex items-center gap-3 no-underline group">
-        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl group-hover:rotate-12 transition-transform">
-          A
-        </div>
-        <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-zinc-900">
-          oodienn<span class="text-[#FF5E5B]">.play</span>
-        </span>
-      </a>
+    <!-- Red Vignette when taking damage -->
+    <div id="damage-vignette" class="fixed inset-0 z-10"></div>
 
-      <nav class="hidden md:flex items-center gap-7 font-bold text-sm text-zinc-800">
-        <a href="#hero" class="hover:text-[#FF5E5B] transition">Home</a>
-        <a href="#games" class="hover:text-[#00B4D8] transition">Games</a>
-        <a href="#profile" class="hover:text-[#10B981] transition">Profile</a>
-      </nav>
-
-      <div class="flex items-center gap-2.5">
-        <button id="nav-auth-btn" type="button" class="flat-btn bg-white hover:bg-zinc-100 text-zinc-900 font-display font-bold text-xs sm:text-sm px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
-          <span id="nav-auth-icon">🔐</span>
-          <span id="nav-auth-text">Login / Register</span>
-        </button>
-        <a href="aether/games.html" class="flat-btn bg-[#FFD166] hover:bg-[#ffc642] text-zinc-900 font-display font-bold text-xs sm:text-sm px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl no-underline flex items-center gap-2">
-          <span>Main Game 3D</span>
-          <span>▶</span>
-        </a>
-      </div>
+    <!-- Floating Event Banner -->
+    <div id="event-banner" class="hidden fixed top-16 sm:top-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none px-4 py-2 sm:px-5 sm:py-2.5 rounded-full fantasy-panel text-amber-200 font-semibold text-xs sm:text-base tracking-wide shadow-lg border border-amber-400/50 text-center max-w-[90vw]">
+      ✨ Mana Crystal Acquired!
     </div>
-  </header>
 
-  <!-- Hero Section -->
-  <section id="hero" class="relative overflow-hidden border-b-[3px] border-zinc-900 bg-dot-grid">
-    <div class="hidden sm:block absolute top-12 left-8 w-14 h-14 rounded-full bg-[#00B4D8] border-[3px] border-zinc-900 motion-float pointer-events-none"></div>
-    <div class="hidden sm:block absolute bottom-14 left-1/3 w-12 h-12 bg-[#FFD166] border-[3px] border-zinc-900 rotate-12 motion-spin pointer-events-none"></div>
-    <div class="hidden md:block absolute top-20 right-12 w-16 h-16 rounded-2xl bg-[#FF5E5B] border-[3px] border-zinc-900 motion-float-rev pointer-events-none"></div>
+    <!-- Portrait Orientation Helper on Mobile -->
+    <div id="portrait-warning" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex-col items-center justify-center p-6 text-center">
+      <div class="text-5xl mb-4 animate-bounce">📱🔄</div>
+      <h3 class="font-fantasy text-xl font-bold text-amber-300 mb-2">Putar Layar HP ke Lanskap</h3>
+      <p class="text-xs text-slate-300 max-w-xs mb-5 leading-relaxed">
+        Untuk pengalaman petualangan 3D dan kontrol joystick terbaik, miringkan HP kamu ke posisi horizontal (Landscape).
+      </p>
+      <button id="btn-dismiss-portrait" type="button" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs text-slate-200 font-semibold cursor-pointer">
+        Tetap Main Potret
+      </button>
+    </div>
 
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 relative z-10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#10B981] text-white border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] font-bold text-xs uppercase tracking-wider motion-pop">
-            <span>✨ Indie Web Game Arcade</span>
+    <!-- ==================== HUD (IN-GAME UI - COMPACT ON MOBILE) ==================== -->
+    <div id="hud" class="hidden fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2 sm:p-5">
+      <!-- Top Bar -->
+      <div class="flex items-start justify-between gap-2">
+        <!-- Top-Left: Compact Hero Portrait Avatar + HP/MP + Quest Card -->
+        <div class="flex flex-col gap-1.5 sm:gap-2.5 max-w-[180px] sm:max-w-sm w-full">
+          <div class="fantasy-panel rounded-xl sm:rounded-2xl p-1.5 sm:p-3 pointer-events-auto flex items-center gap-2 sm:gap-3">
+            <!-- Circular Character Portrait -->
+            <button id="hud-avatar-btn" title="Klik untuk ganti foto wajah karakter" class="relative shrink-0 w-9 h-9 sm:w-16 sm:h-16 rounded-full p-0.5 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 shadow-lg cursor-pointer group overflow-hidden">
+              <img id="hud-avatar-img" alt="Hero Avatar" class="w-full h-full object-cover rounded-full bg-slate-800" />
+              <div class="absolute inset-0 bg-slate-950/65 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-[9px] font-bold text-amber-200 rounded-full">
+                📷
+              </div>
+            </button>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between mb-0.5 sm:mb-1 gap-1">
+                <span id="hud-hero-name" class="font-fantasy text-amber-300 font-bold text-[10px] sm:text-sm tracking-wider uppercase flex items-center gap-1 truncate">
+                  <span class="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                  Aether Knight
+                </span>
+                <span id="hp-text" class="text-[9px] sm:text-[11px] font-bold text-slate-200 shrink-0">100/100</span>
+              </div>
+              <!-- Health Bar (HP) -->
+              <div class="w-full h-2 sm:h-3 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/80 p-0.5 mb-1 sm:mb-1.5">
+                <div id="hp-bar" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-400 rounded-full transition-all duration-150" style="width: 100%;"></div>
+              </div>
+              <!-- MP / Dash Stamina Bar -->
+              <div class="flex items-center justify-between text-[8px] sm:text-[10px] text-sky-200/90 mb-0.5">
+                <span>MP/Dash</span>
+                <span id="dash-status" class="text-sky-300 font-semibold">READY</span>
+              </div>
+              <div class="w-full h-1.5 sm:h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/80 p-0.5">
+                <div id="stamina-bar" class="h-full bg-gradient-to-r from-cyan-500 to-sky-300 rounded-full transition-all duration-75" style="width: 100%;"></div>
+              </div>
+            </div>
           </div>
 
-          <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold text-zinc-900 leading-[1.06] tracking-tight">
-            Dunia Petualangan <span class="inline-block px-3 py-0.5 bg-[#FFD166] border-[3px] border-zinc-900 rounded-2xl -rotate-1">3D & Arcade</span> di Browsermu!
-          </h1>
-
-          <p class="text-base sm:text-lg text-zinc-700 max-w-xl font-medium leading-relaxed">
-            Selamat datang di portal game interaktifku! Eksplorasi dunia terbuka <strong>Aetheria: Shards of the Realm</strong>, kustomisasi karakter dengan foto wajahmu sendiri, dan mainkan koleksi mini-game seru tanpa perlu install.
-          </p>
-
-          <div class="flex flex-wrap items-center gap-4 pt-2">
-            <a href="#games" class="flat-btn bg-[#FF5E5B] text-white font-display font-bold text-base px-6 py-3.5 rounded-2xl no-underline flex items-center gap-2.5">
-              <span>🎮 Jelajahi Daftar Game</span>
-            </a>
-            <a href="#profile" class="flat-btn bg-white text-zinc-900 font-display font-bold text-base px-6 py-3.5 rounded-2xl no-underline flex items-center gap-2">
-              <span>👤 Lihat Profilku</span>
-            </a>
-          </div>
-
-          <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-md pt-3">
-            <div class="bg-white border-[3px] border-zinc-900 rounded-2xl p-3 text-center shadow-[4px_4px_0px_#18181B]">
-              <div class="font-display font-bold text-2xl text-[#FF5E5B]">3D</div>
-              <div class="text-xs font-bold text-zinc-600">WebGL Engine</div>
-            </div>
-            <div class="bg-white border-[3px] border-zinc-900 rounded-2xl p-3 text-center shadow-[4px_4px_0px_#18181B]">
-              <div class="font-display font-bold text-2xl text-[#00B4D8]">HP & PC</div>
-              <div class="text-xs font-bold text-zinc-600">Joystick Support</div>
-            </div>
-            <div class="bg-white border-[3px] border-zinc-900 rounded-2xl p-3 text-center shadow-[4px_4px_0px_#18181B]">
-              <div class="font-display font-bold text-2xl text-[#10B981]">Custom</div>
-              <div class="text-xs font-bold text-zinc-600">Avatar Wajah</div>
+          <!-- Compact Active Quest Card -->
+          <div class="fantasy-panel rounded-xl sm:rounded-2xl px-2 py-1.5 sm:px-3.5 sm:py-2 text-[9px] sm:text-sm">
+            <div class="text-[8px] sm:text-[10px] uppercase tracking-widest text-amber-400/90 font-bold mb-0.5">Misi Aktif</div>
+            <div id="quest-objective" class="text-slate-100 font-medium leading-tight sm:leading-snug">
+              Kumpulkan 5 Kristal Mana (0/5).
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-5">
-          <div class="flat-card rounded-3xl p-6 bg-[#E0F2FE] relative">
-            <div class="absolute -top-4 -right-3 bg-[#FFD166] border-[3px] border-zinc-900 px-3.5 py-1 rounded-full font-display font-bold text-xs shadow-[3px_3px_0px_#18181B] rotate-6">
-              FEATURED 3D GAME!
-            </div>
-
-            <div class="w-full aspect-square rounded-2xl bg-[#38BDF8] border-[3px] border-zinc-900 overflow-hidden relative flex items-center justify-center">
-              <svg viewBox="0 0 320 320" class="w-full h-full">
-                <circle cx="255" cy="65" r="34" fill="#FFD166" stroke="#18181B" stroke-width="4" class="motion-pop" />
-                <g class="motion-float">
-                  <rect x="35" y="48" width="76" height="26" rx="13" fill="#FFFFFF" stroke="#18181B" stroke-width="4" />
-                  <circle cx="58" cy="46" r="16" fill="#FFFFFF" stroke="#18181B" stroke-width="4" />
-                  <circle cx="84" cy="48" r="14" fill="#FFFFFF" stroke="#18181B" stroke-width="4" />
-                </g>
-                <polygon points="10,245 95,120 185,245" fill="#64748B" stroke="#18181B" stroke-width="4" stroke-linejoin="round" />
-                <polygon points="95,120 72,154 96,148 116,156" fill="#FFFFFF" stroke="#18181B" stroke-width="3" stroke-linejoin="round" />
-                <polygon points="130,245 225,135 315,245" fill="#475569" stroke="#18181B" stroke-width="4" stroke-linejoin="round" />
-                <g class="motion-float-rev">
-                  <polygon points="160,112 184,148 160,184 136,148" fill="#22D3EE" stroke="#18181B" stroke-width="4" stroke-linejoin="round" />
-                  <polygon points="160,112 184,148 160,148" fill="#A5F3FC" />
-                </g>
-                <path d="M0,235 Q90,205 180,235 T320,230 L320,320 L0,320 Z" fill="#10B981" stroke="#18181B" stroke-width="4" />
-                <path d="M0,265 Q140,240 320,270 L320,320 L0,320 Z" fill="#059669" stroke="#18181B" stroke-width="4" />
-                <g transform="translate(88, 178)">
-                  <polygon points="12,34 -8,82 28,82" fill="#334155" stroke="#18181B" stroke-width="3.5" />
-                  <rect x="10" y="34" width="32" height="38" rx="8" fill="#2563EB" stroke="#18181B" stroke-width="3.5" />
-                  <circle cx="26" cy="20" r="19" fill="#FFF1F2" stroke="#18181B" stroke-width="3.5" />
-                  <circle cx="26" cy="21" r="12" fill="#FDBA74" stroke="#18181B" stroke-width="2.5" />
-                  <circle cx="13" cy="12" r="4" fill="#F43F5E" />
-                  <circle cx="38" cy="14" r="4" fill="#F43F5E" />
-                  <g transform="translate(46, 36) rotate(-25)">
-                    <rect x="-3" y="-34" width="6" height="36" rx="2" fill="#7DD3FC" stroke="#18181B" stroke-width="3" />
-                    <rect x="-9" y="0" width="18" height="5" rx="2" fill="#FFD166" stroke="#18181B" stroke-width="2.5" />
-                    <rect x="-2.5" y="5" width="5" height="10" fill="#78350F" stroke="#18181B" stroke-width="2.5" />
-                  </g>
-                </g>
-              </svg>
-            </div>
-
-            <div class="mt-4 flex items-center justify-between">
+        <!-- Top-Right: Crystal Counter, Kills, Radar & Controls Button -->
+        <div class="flex flex-col items-end gap-1.5 sm:gap-2.5">
+          <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+            <!-- Crystals -->
+            <div class="fantasy-panel rounded-xl sm:rounded-2xl px-2 py-1 sm:px-3.5 sm:py-2 flex items-center gap-1.5 sm:gap-2">
+              <span class="text-sm sm:text-lg">💎</span>
               <div>
-                <div class="font-display font-bold text-lg text-zinc-900">Aetheria: Shards of the Realm</div>
-                <div class="text-xs font-semibold text-zinc-600">3D Action-Adventure • Open World</div>
-              </div>
-              <a href="aether/games.html" class="flat-btn bg-[#10B981] text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl no-underline">
-                PLAY 3D →
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Marquee Ticker -->
-  <div class="bg-[#FFD166] border-b-[3px] border-zinc-900 py-3 overflow-hidden">
-    <div class="marquee-track font-display font-bold text-sm sm:text-base tracking-wider uppercase text-zinc-900">
-      <span class="mx-6">⚔️ 3D OPEN WORLD FANTASY</span>
-      <span class="mx-6">•</span>
-      <span class="mx-6">📷 CUSTOM FOTO WAJAH KARAKTER</span>
-      <span class="mx-6">•</span>
-      <span class="mx-6">💎 KUMPULKAN 5 MANA CRYSTAL</span>
-      <span class="mx-6">•</span>
-      <span class="mx-6">🕹️ SUPPORT JOYSTICK HP & KEYBOARD PC</span>
-      <span class="mx-6">•</span>
-      <span class="mx-6">⚔️ 3D OPEN WORLD FANTASY</span>
-      <span class="mx-6">•</span>
-      <span class="mx-6">📷 CUSTOM FOTO WAJAH KARAKTER</span>
-      <span class="mx-6">•</span>
-      <span class="mx-6">💎 KUMPULKAN 5 MANA CRYSTAL</span>
-      <span class="mx-6">•</span>
-      <span class="mx-6">🕹️ SUPPORT JOYSTICK HP & KEYBOARD PC</span>
-      <span class="mx-6">•</span>
-    </div>
-  </div>
-
-  <!-- Daftar Game Section -->
-  <section id="games" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal-up">
-      <div>
-        <span class="inline-block px-3 py-1 rounded-lg bg-[#00B4D8] text-white border-2 border-zinc-900 font-bold text-xs uppercase tracking-wider mb-2">
-          Koleksi Arcade
-        </span>
-        <h2 class="font-display text-3xl sm:text-5xl font-bold text-zinc-900">
-          Daftar Game untuk Dimainkan
-        </h2>
-      </div>
-
-      <div class="flex flex-wrap gap-2" id="game-filters">
-        <button data-filter="all" class="filter-btn flat-btn bg-zinc-900 text-white font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
-          Semua (4)
-        </button>
-        <button data-filter="3d" class="filter-btn flat-btn bg-white text-zinc-900 font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
-          3D Adventure
-        </button>
-        <button data-filter="arcade" class="filter-btn flat-btn bg-white text-zinc-900 font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
-          Mini Arcade
-        </button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-7" id="games-grid">
-      <!-- Game 1: Aetheria 3D (aether/games.html) -->
-      <article data-category="3d" class="game-item flat-card rounded-3xl p-6 bg-white flex flex-col justify-between reveal-up">
-        <div>
-          <div class="w-full h-48 rounded-2xl bg-[#38BDF8] border-[3px] border-zinc-900 mb-5 p-4 flex items-center justify-between relative overflow-hidden">
-            <div class="z-10">
-              <span class="inline-block px-2.5 py-1 rounded-lg bg-[#FFD166] border-2 border-zinc-900 font-bold text-[11px] uppercase mb-2">
-                ★ Game Utama • 3D Three.js
-              </span>
-              <h3 class="font-display font-bold text-2xl text-zinc-900 leading-tight">
-                Aetheria: Shards of the Realm
-              </h3>
-            </div>
-            <div class="text-6xl motion-float select-none z-10">⚔️</div>
-            <div class="absolute -bottom-6 -right-6 w-28 h-28 rounded-full bg-[#0284C7] border-[3px] border-zinc-900"></div>
-          </div>
-
-          <p class="text-sm text-zinc-700 leading-relaxed mb-4">
-            Game petualangan aksi 3D Open World! Jelajahi lembah fantasi, kalahkan Slime & Ancient Guardian Boss, kumpulkan 5 Kristal Mana, dan pakai foto wajahmu sendiri pada karakter ksatria berhijab.
-          </p>
-
-          <div class="flex flex-wrap gap-2 mb-6">
-            <span class="px-2.5 py-1 rounded-lg bg-zinc-100 border-2 border-zinc-900 text-xs font-bold">Open World 3D</span>
-            <span class="px-2.5 py-1 rounded-lg bg-pink-100 border-2 border-zinc-900 text-xs font-bold">Custom Face</span>
-            <span class="px-2.5 py-1 rounded-lg bg-amber-100 border-2 border-zinc-900 text-xs font-bold">Joystick HP & PC</span>
-          </div>
-        </div>
-
-        <a href="aether/games.html" class="flat-btn w-full py-3.5 rounded-2xl bg-[#FF5E5B] text-white font-display font-bold text-center text-base no-underline flex items-center justify-center gap-2">
-          <span>Mainkan Aetheria</span>
-          <span>→</span>
-        </a>
-      </article>
-
-      <!-- Game 2: Crystal Rush Clicker -->
-      <article data-category="arcade" class="game-item flat-card rounded-3xl p-6 bg-white flex flex-col justify-between reveal-up">
-        <div>
-          <div class="w-full h-48 rounded-2xl bg-[#A7F3D0] border-[3px] border-zinc-900 mb-5 p-4 flex items-center justify-between relative overflow-hidden">
-            <div class="z-10">
-              <span class="inline-block px-2.5 py-1 rounded-lg bg-white border-2 border-zinc-900 font-bold text-[11px] uppercase mb-2">
-                ⚡ Instant Play • Mini-Game
-              </span>
-              <h3 class="font-display font-bold text-2xl text-zinc-900 leading-tight">
-                Crystal Rush Clicker
-              </h3>
-            </div>
-            <div class="text-6xl motion-pop select-none z-10">💎</div>
-            <div class="absolute -bottom-6 -right-6 w-28 h-28 rounded-full bg-[#10B981] border-[3px] border-zinc-900"></div>
-          </div>
-
-          <p class="text-sm text-zinc-700 leading-relaxed mb-4">
-            Uji kecepatan refleksmu dalam 15 detik! Tangkap Kristal Mana yang bermunculan secara acak di arena sebelum waktunya habis dan cetak skor tertinggimu langsung di halaman ini.
-          </p>
-
-          <div class="flex flex-wrap gap-2 mb-6">
-            <span class="px-2.5 py-1 rounded-lg bg-zinc-100 border-2 border-zinc-900 text-xs font-bold">Arcade Reflex</span>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 border-2 border-zinc-900 text-xs font-bold">High Score</span>
-          </div>
-        </div>
-
-        <button id="btn-open-minigame" type="button" class="flat-btn w-full py-3.5 rounded-2xl bg-[#10B981] text-white font-display font-bold text-center text-base cursor-pointer flex items-center justify-center gap-2">
-          <span>Mainkan Langsung di Sini</span>
-          <span>⚡</span>
-        </button>
-      </article>
-
-      <!-- Game 3: Frozen Peaks -->
-      <article data-category="3d" class="game-item flat-card rounded-3xl p-6 bg-white flex flex-col justify-between reveal-up">
-        <div>
-          <div class="w-full h-48 rounded-2xl bg-[#FDE68A] border-[3px] border-zinc-900 mb-5 p-4 flex items-center justify-between relative overflow-hidden">
-            <div class="z-10">
-              <span class="inline-block px-2.5 py-1 rounded-lg bg-zinc-900 text-white font-bold text-[11px] uppercase mb-2">
-                🛡️ Chapter 2 • Segera Hadir
-              </span>
-              <h3 class="font-display font-bold text-2xl text-zinc-900 leading-tight">
-                Aetheria: Frozen Peaks
-              </h3>
-            </div>
-            <div class="text-6xl motion-float-rev select-none z-10">🏔️</div>
-            <div class="absolute -bottom-6 -right-6 w-28 h-28 rounded-full bg-[#F59E0B] border-[3px] border-zinc-900"></div>
-          </div>
-
-          <p class="text-sm text-zinc-700 leading-relaxed mb-4">
-            Ekspansi dunia pegunungan es dengan rintangan badai salju, naga kristal penjaga puncak, dan senjata sihir elemen api baru untuk Aether Knight.
-          </p>
-
-          <div class="flex flex-wrap gap-2 mb-6">
-            <span class="px-2.5 py-1 rounded-lg bg-zinc-100 border-2 border-zinc-900 text-xs font-bold">Ekspansi 3D</span>
-            <span class="px-2.5 py-1 rounded-lg bg-sky-100 border-2 border-zinc-900 text-xs font-bold">Boss Raid</span>
-          </div>
-        </div>
-
-        <button type="button" onclick="showToast('🏔️ Chapter 2 sedang dalam tahap pengembangan!')" class="flat-btn w-full py-3.5 rounded-2xl bg-zinc-200 text-zinc-700 font-display font-bold text-center text-base cursor-pointer">
-          Segera Hadir (In Development)
-        </button>
-      </article>
-
-      <!-- Game 4: Runes Memory Puzzle -->
-      <article data-category="arcade" class="game-item flat-card rounded-3xl p-6 bg-white flex flex-col justify-between reveal-up">
-        <div>
-          <div class="w-full h-48 rounded-2xl bg-[#DDD6FE] border-[3px] border-zinc-900 mb-5 p-4 flex items-center justify-between relative overflow-hidden">
-            <div class="z-10">
-              <span class="inline-block px-2.5 py-1 rounded-lg bg-white border-2 border-zinc-900 font-bold text-[11px] uppercase mb-2">
-                🧩 Puzzle • Segera Hadir
-              </span>
-              <h3 class="font-display font-bold text-2xl text-zinc-900 leading-tight">
-                Runes of Aetheria
-              </h3>
-            </div>
-            <div class="text-6xl motion-float select-none z-10">🔮</div>
-            <div class="absolute -bottom-6 -right-6 w-28 h-28 rounded-full bg-[#8B5CF6] border-[3px] border-zinc-900"></div>
-          </div>
-
-          <p class="text-sm text-zinc-700 leading-relaxed mb-4">
-            Teka-teki mencocokkan simbol sihir kuno untuk membuka segel artefak legendaris. Melatih daya ingat dengan visual flat design penuh warna.
-          </p>
-
-          <div class="flex flex-wrap gap-2 mb-6">
-            <span class="px-2.5 py-1 rounded-lg bg-zinc-100 border-2 border-zinc-900 text-xs font-bold">Brain Puzzle</span>
-            <span class="px-2.5 py-1 rounded-lg bg-purple-100 border-2 border-zinc-900 text-xs font-bold">Casual</span>
-          </div>
-        </div>
-
-        <button type="button" onclick="showToast('🔮 Runes of Aetheria akan rilis di update berikutnya!')" class="flat-btn w-full py-3.5 rounded-2xl bg-zinc-200 text-zinc-700 font-display font-bold text-center text-base cursor-pointer">
-          Segera Hadir
-        </button>
-      </article>
-    </div>
-  </section>
-
-  <!-- Profilku Section -->
-  <section id="profile" class="border-t-[3px] border-zinc-900 bg-[#FEF3C7] py-16 sm:py-20">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 reveal-up">
-      <div class="text-center mb-10">
-        <span class="inline-block px-3.5 py-1 rounded-full bg-[#FF5E5B] text-white border-2 border-zinc-900 font-bold text-xs uppercase tracking-wider mb-2">
-          Creator & Hero Profile
-        </span>
-        <h2 class="font-display text-3xl sm:text-5xl font-bold text-zinc-900">
-          Profilku & Karakter In-Game
-        </h2>
-      </div>
-
-      <div class="flat-card rounded-3xl p-6 sm:p-10 bg-white">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <div class="md:col-span-5 flex flex-col items-center text-center">
-            <div class="relative mb-4">
-              <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl border-[4px] border-zinc-900 shadow-[6px_6px_0px_#18181B] overflow-hidden bg-[#FCE7F3]">
-                <img id="profile-avatar-img" alt="Foto Profilku" class="w-full h-full object-cover" />
-              </div>
-              <div class="absolute -bottom-3 -right-3 w-11 h-11 rounded-2xl bg-[#FFD166] border-[3px] border-zinc-900 flex items-center justify-center text-xl shadow-[3px_3px_0px_#18181B] motion-pop">
-                🌸
+                <div class="text-[8px] sm:text-[10px] uppercase tracking-wider text-cyan-300 font-bold">Kristal</div>
+                <div id="crystal-count" class="text-xs sm:text-base font-extrabold text-white leading-none">0 / 5</div>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-center gap-2 mt-2">
-              <label for="profile-photo-input" class="flat-btn bg-[#00B4D8] text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
-                📷 Upload Fotoku
+            <!-- Enemies Defeated -->
+            <div class="fantasy-panel rounded-xl sm:rounded-2xl px-2 py-1 sm:px-3.5 sm:py-2 flex items-center gap-1.5 sm:gap-2">
+              <span class="text-sm sm:text-lg">⚔️</span>
+              <div>
+                <div class="text-[8px] sm:text-[10px] uppercase tracking-wider text-rose-300 font-bold">Slain</div>
+                <div id="kill-count" class="text-xs sm:text-base font-extrabold text-white leading-none">0</div>
+              </div>
+            </div>
+
+            <!-- Sound Toggle & Help -->
+            <button id="btn-audio" title="Toggle Sound" class="fantasy-panel hover:border-amber-300 rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5 text-amber-200 text-xs sm:text-base transition cursor-pointer">
+              🔊
+            </button>
+            <button id="btn-help" title="Controls & Info" class="fantasy-panel hover:border-amber-300 rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5 text-amber-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+              ?
+            </button>
+          </div>
+
+          <!-- Mini Radar / Compass -->
+          <div class="fantasy-panel rounded-full p-1 sm:p-1.5 relative w-16 h-16 sm:w-28 sm:h-28 flex items-center justify-center shadow-xl">
+            <canvas id="radar-canvas" width="112" height="112" class="w-full h-full rounded-full"></canvas>
+            <span class="hidden sm:inline-block absolute -bottom-5 text-[10px] font-semibold tracking-wider text-amber-200/90 bg-slate-900/80 px-2 py-0.5 rounded-full border border-amber-500/30">RADAR</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Bar: Mobile Joystick, Desktop Controls & Single Back Button -->
+      <div class="w-full flex items-end justify-between">
+        <!-- Left Bottom: Mobile Virtual Joystick + Single Back Button -->
+        <div class="flex flex-col items-start gap-2 pointer-events-auto">
+          <div id="touch-joystick-zone" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-slate-900/55 border-2 border-amber-400/40 backdrop-blur-sm flex items-center justify-center">
+            <div id="touch-joystick-knob" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-400/85 border border-amber-200 shadow-lg transform translate-x-0 translate-y-0"></div>
+          </div>
+
+          <!-- Single Back Button to Landing Page (../index.html) -->
+          <a href="../index.html" class="fantasy-panel hover:border-amber-300 rounded-xl px-3 py-1.5 text-amber-200 font-bold text-xs no-underline flex items-center gap-1.5 transition">
+            <span>←</span>
+            <span>Kembali</span>
+          </a>
+        </div>
+
+        <!-- Desktop Subtle Controls Hint -->
+        <div id="desktop-controls-hint" class="hidden md:flex mx-auto fantasy-panel rounded-full px-5 py-2 items-center gap-4 text-xs text-slate-200/90">
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">WASD</kbd> Gerak</span>
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">Mouse Drag</kbd> Kamera</span>
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">Klik Kiri / F</kbd> Serang</span>
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">Space</kbd> Lompat</span>
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">Shift</kbd> Dash</span>
+        </div>
+
+        <!-- Mobile Action Buttons (Auto-shown on touch/HP, hidden when keyboard is used) -->
+        <div id="mobile-action-buttons" class="pointer-events-auto flex items-center gap-2">
+          <button id="btn-mobile-dash" class="w-11 h-11 rounded-full bg-sky-600/85 border border-sky-300 text-white font-bold text-[10px] shadow-lg active:scale-90">DASH</button>
+          <button id="btn-mobile-jump" class="w-11 h-11 rounded-full bg-emerald-600/85 border border-emerald-300 text-white font-bold text-[10px] shadow-lg active:scale-90">JUMP</button>
+          <button id="btn-mobile-attack" class="w-14 h-14 rounded-full bg-amber-500/90 border-2 border-amber-200 text-slate-950 font-black text-xs shadow-xl active:scale-90">SLASH</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== START SCREEN OVERLAY ==================== -->
+    <div id="start-screen" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm overflow-y-auto">
+      <div class="fantasy-panel rounded-3xl max-w-lg w-full p-5 sm:p-7 text-center relative my-auto">
+        <div class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] sm:text-xs font-bold tracking-widest uppercase mb-1.5">
+          3D Action-Adventure Open World
+        </div>
+        <h1 class="font-fantasy text-2xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-600 drop-shadow mb-0.5">
+          AETHERIA
+        </h1>
+        <p class="font-fantasy text-[10px] sm:text-sm tracking-[0.22em] text-cyan-300 uppercase mb-3">
+          Shards of the Realm
+        </p>
+
+        <!-- Account Sync Status & Direct Login/Logout Trigger -->
+        <div id="game-auth-badge" class="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-cyan-400/40 text-[11px] text-cyan-200 mb-3.5">
+          <span id="game-auth-status">👤 Mode Tamu</span>
+          <button id="btn-open-game-auth" type="button" class="px-2.5 py-0.5 rounded-full bg-cyan-500/25 hover:bg-cyan-500/45 border border-cyan-400/60 text-cyan-100 font-bold cursor-pointer transition">
+            Login / Daftar
+          </button>
+        </div>
+
+        <!-- Custom Face / Avatar Preview & Photo Uploader -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 bg-slate-900/75 border border-amber-400/30 rounded-2xl p-3 mb-4">
+          <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 shadow-lg shrink-0">
+            <img id="start-avatar-preview" alt="Preview Karakter" class="w-full h-full object-cover rounded-full bg-slate-800" />
+          </div>
+          <div class="text-center sm:text-left">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Wajah Karakter 3D & Avatar</div>
+            <p class="text-[11px] text-slate-300 leading-snug mb-2">
+              Unggah fotomu agar wajah asli menempel langsung di karakter 3D!
+            </p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <label for="face-photo-input" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 text-[11px] font-semibold cursor-pointer transition">
+                📷 Upload / Ganti Foto
               </label>
-              <button id="btn-reset-profile-photo" type="button" class="flat-btn bg-zinc-100 text-zinc-800 font-bold text-xs px-3.5 py-2.5 rounded-xl cursor-pointer">
+              <button id="btn-reset-face" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[11px] cursor-pointer transition">
                 Reset
               </button>
             </div>
-            <input id="profile-photo-input" type="file" accept="image/*" class="hidden" />
-            <p class="text-[11px] text-zinc-500 mt-2.5 max-w-xs">
-              Foto yang kamu unggah di sini otomatis tersimpan dan dipakai sebagai wajah karakter 3D di <code>aether/games.html</code>!
-            </p>
-          </div>
-
-          <div class="md:col-span-7 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-zinc-900 pb-4">
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 id="profile-display-name" class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">
-                    Aether Adventurer
-                  </h3>
-                  <button id="btn-edit-name" title="Ubah Nama Profil" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-amber-200 border-2 border-zinc-900 text-xs font-bold cursor-pointer transition">
-                    ✏️ Edit
-                  </button>
-                </div>
-                <p class="text-sm font-bold text-[#FF5E5B] mt-0.5">
-                  Game Creator & Paladin of Aetheria
-                </p>
-              </div>
-              <span class="px-3 py-1.5 rounded-xl bg-[#10B981] text-white border-2 border-zinc-900 font-display font-bold text-xs shadow-[3px_3px_0px_#18181B]">
-                LEVEL 99 CREATOR
-              </span>
-            </div>
-
-            <p id="profile-bio-text" class="text-sm sm:text-base text-zinc-700 leading-relaxed">
-              Halo! Ini adalah ruang karya dan portal game interaktif milikku. Aku suka bereksperimen membuat game berbasis web dengan Three.js dan desain visual yang seru dimainkan langsung lewat browser.
-            </p>
-
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Minat & Keahlian</div>
-              <div class="flex flex-wrap gap-2">
-                <span class="px-3 py-1.5 rounded-xl bg-[#E0F2FE] border-2 border-zinc-900 text-xs font-bold">🌐 Web Game Dev</span>
-                <span class="px-3 py-1.5 rounded-xl bg-[#FEF3C7] border-2 border-zinc-900 text-xs font-bold">🎨 Flat & Motion Design</span>
-                <span class="px-3 py-1.5 rounded-xl bg-[#DCFCE7] border-2 border-zinc-900 text-xs font-bold">⚔️ 3D Action RPG</span>
-                <span class="px-3 py-1.5 rounded-xl bg-[#FCE7F3] border-2 border-zinc-900 text-xs font-bold">✨ Creative Coding</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-3 pt-1">
-              <div class="p-3 rounded-2xl bg-zinc-50 border-2 border-zinc-900 text-center">
-                <div class="text-xl mb-0.5">🏆</div>
-                <div id="badge-aether-wins" class="font-display font-bold text-xs text-zinc-900">Aetheria Win: 0</div>
-              </div>
-              <div class="p-3 rounded-2xl bg-zinc-50 border-2 border-zinc-900 text-center">
-                <div class="text-xl mb-0.5">💎</div>
-                <div id="badge-minigame-score" class="font-display font-bold text-xs text-zinc-900">Best Rush: 0</div>
-              </div>
-              <div class="p-3 rounded-2xl bg-zinc-50 border-2 border-zinc-900 text-center">
-                <div class="text-xl mb-0.5">⚔️</div>
-                <div id="badge-total-kills" class="font-display font-bold text-xs text-zinc-900">Total Slain: 0</div>
-              </div>
-            </div>
-
-            <!-- Cloud Account Status Bar -->
-            <div class="p-3.5 rounded-2xl bg-[#E0F2FE] border-2 border-zinc-900 flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-bold text-zinc-800">
-                <span class="text-[#0284C7]">☁️ Cloud Sync:</span> <span id="profile-cloud-status">Mode Tamu (Belum Login)</span>
-              </div>
-              <button id="btn-profile-auth-action" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-900 text-white font-bold text-xs cursor-pointer hover:bg-zinc-700 transition">
-                Login / Register
-              </button>
-            </div>
           </div>
         </div>
+
+        <input id="face-photo-input" type="file" accept="image/*" class="hidden" />
+
+        <div class="grid grid-cols-2 gap-1.5 text-left text-[11px] text-slate-200 bg-slate-900/65 p-2.5 rounded-2xl border border-slate-700/70 mb-4">
+          <div><span class="text-amber-400 font-bold">HP:</span> Joystick Kiri & Tombol Aksi</div>
+          <div><span class="text-amber-400 font-bold">Kamera:</span> Geser Layar / Mouse</div>
+          <div><span class="text-amber-400 font-bold">PC:</span> WASD, Space, Shift, Klik</div>
+          <div><span class="text-amber-400 font-bold">Misi:</span> Kumpulkan 5 Kristal Mana</div>
+        </div>
+
+        <button id="btn-start" class="fantasy-btn w-full py-3 px-6 rounded-2xl text-slate-950 font-fantasy font-black text-base sm:text-lg tracking-wider uppercase cursor-pointer">
+          Mulai Petualangan
+        </button>
+
+        <div class="mt-3">
+          <a href="../index.html" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-amber-300 transition no-underline">
+            <span>←</span>
+            <span>Kembali ke Halaman Utama</span>
+          </a>
+        </div>
       </div>
     </div>
-  </section>
 
-  <!-- Footer -->
-  <footer class="bg-zinc-900 text-white py-8 border-t-[3px] border-zinc-900">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
-      <div class="font-display font-bold text-lg">
-        oodienn<span class="text-[#FFD166]">.play</span> game
-      </div>
-      <div class="text-zinc-400 text-xs text-center sm:text-right">
-        Made with HTML5, Tailwind CSS & Three.js, & 🤍
+    <!-- ==================== IN-GAME LOGIN / REGISTER MODAL ==================== -->
+    <div id="game-auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+      <div class="fantasy-panel rounded-3xl max-w-md w-full p-6 text-left">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="game-auth-title" class="font-fantasy text-xl font-bold text-amber-300">Masuk ke Akun Aetheria</h2>
+          <button id="btn-close-game-auth" type="button" class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900/90 border border-slate-700 rounded-2xl mb-4">
+          <button id="game-tab-login" type="button" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer transition">
+            Masuk (Login)
+          </button>
+          <button id="game-tab-register" type="button" class="py-2 rounded-xl text-slate-300 font-bold text-xs cursor-pointer transition">
+            Daftar Baru
+          </button>
+        </div>
+
+        <form id="game-auth-form" class="space-y-3">
+          <div id="game-auth-name-group" class="hidden">
+            <label class="block text-[11px] font-bold uppercase text-amber-200/80 mb-1">Nama Petualang</label>
+            <input id="game-auth-name" type="text" placeholder="Contoh: Aether Knight" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-amber-200/80 mb-1">Email</label>
+            <input id="game-auth-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-amber-200/80 mb-1">Password</label>
+            <input id="game-auth-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div id="game-auth-error" class="hidden text-xs font-semibold text-rose-300 bg-rose-950/80 border border-rose-500/60 rounded-xl p-2.5"></div>
+          <button id="game-auth-submit" type="submit" class="fantasy-btn w-full py-3 rounded-xl text-slate-950 font-fantasy font-black text-sm uppercase tracking-wider cursor-pointer">
+            Masuk Sekarang
+          </button>
+        </form>
+
+        <div class="relative my-4 text-center">
+          <div class="border-t border-slate-700"></div>
+          <span class="bg-slate-900 px-3 text-[11px] font-bold text-slate-400 uppercase -top-2.5 relative rounded-full">atau</span>
+        </div>
+
+        <button id="btn-game-google-login" type="button" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 shadow transition">
+          <span>🌐</span>
+          <span>Lanjutkan dengan Google</span>
+        </button>
       </div>
     </div>
-  </footer>
 
-  <!-- Floating Toast Notification -->
-  <div id="flat-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-zinc-900 text-white border-[3px] border-[#FFD166] shadow-[5px_5px_0px_#18181B] font-bold text-xs sm:text-sm">
-    Notifikasi
+    <!-- ==================== PAUSE / CONTROLS MODAL ==================== -->
+    <div id="help-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+      <div class="fantasy-panel rounded-3xl max-w-md w-full p-6 text-center">
+        <h2 class="font-fantasy text-2xl font-bold text-amber-300 mb-3">Panduan Petualang</h2>
+        <div class="space-y-2 text-left text-sm text-slate-200 bg-slate-900/70 p-4 rounded-2xl border border-slate-700 mb-5">
+          <p>• <strong class="text-amber-300">Bergerak (HP / PC):</strong> Gunakan Joystick kiri bawah di HP atau tombol W, A, S, D di PC.</p>
+          <p>• <strong class="text-amber-300">Kamera Orbit:</strong> Geser jari di layar atau klik & geser mouse.</p>
+          <p>• <strong class="text-amber-300">Serang Pedang:</strong> Tombol <strong>SLASH</strong> di HP atau Klik Kiri Mouse / <strong>F</strong>.</p>
+          <p>• <strong class="text-amber-300">Lompat & Dash:</strong> Tombol <strong>JUMP / DASH</strong> di HP atau <strong>Space / Shift</strong>.</p>
+          <p>• <strong class="text-cyan-300">Radar Kanan Atas:</strong> Titik biru = kristal, titik merah = musuh, titik emas = Portal Utama.</p>
+        </div>
+        <button id="btn-close-help" class="fantasy-btn w-full py-3 rounded-xl text-slate-950 font-bold uppercase tracking-wider cursor-pointer">
+          Lanjutkan Bermain
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== GAME OVER / VICTORY MODAL ==================== -->
+    <div id="end-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+      <div class="fantasy-panel rounded-3xl max-w-md w-full p-7 text-center">
+        <div id="end-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-3 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+          Quest Completed
+        </div>
+        <h2 id="end-title" class="font-fantasy text-3xl sm:text-4xl font-black text-amber-300 mb-2">
+          REALM RESTORED!
+        </h2>
+        <p id="end-desc" class="text-slate-300 text-sm sm:text-base mb-6">
+          Kamu berhasil mengumpulkan seluruh Mana Crystal dan mengaktifkan Portal Aetheria!
+        </p>
+        <div class="flex justify-around bg-slate-900/70 rounded-2xl p-3.5 border border-slate-700 mb-6">
+          <div>
+            <div class="text-xs text-slate-400">Crystals</div>
+            <div id="end-crystals" class="text-lg font-extrabold text-cyan-300">5 / 5</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Enemies Slain</div>
+            <div id="end-kills" class="text-lg font-extrabold text-rose-400">0</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Waktu</div>
+            <div id="end-time" class="text-lg font-extrabold text-amber-300">00:00</div>
+          </div>
+        </div>
+        <button id="btn-restart" class="fantasy-btn w-full py-3.5 rounded-2xl text-slate-950 font-fantasy font-black text-base uppercase tracking-wider cursor-pointer">
+          Main Lagi
+        </button>
+      </div>
+    </div>
   </div>
 
-  <!-- Modal: Edit Profilku -->
-  <div id="modal-edit-profile" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/65 backdrop-blur-xs">
-    <div class="flat-card rounded-3xl max-w-md w-full p-6 bg-white">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-display text-xl font-bold text-zinc-900">Edit Profilku</h3>
-        <button id="btn-close-edit" class="w-8 h-8 rounded-lg bg-zinc-100 border-2 border-zinc-900 font-bold cursor-pointer">✕</button>
-      </div>
-      <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Nama Tampilan</label>
-          <input id="input-profile-name" type="text" maxlength="28" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm focus:outline-none focus:bg-amber-50" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Bio Singkat</label>
-          <textarea id="input-profile-bio" rows="3" maxlength="180" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 text-sm focus:outline-none focus:bg-amber-50"></textarea>
-        </div>
-        <button id="btn-save-profile" class="flat-btn w-full py-3 rounded-xl bg-[#FFD166] font-display font-bold text-sm cursor-pointer">
-          Simpan Perubahan
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Instant Mini-Game (Crystal Rush Clicker) -->
-  <div id="modal-minigame" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-xs">
-    <div class="flat-card rounded-3xl max-w-lg w-full p-6 bg-white">
-      <div class="flex items-center justify-between mb-3">
-        <div class="font-display text-xl font-bold text-zinc-900">💎 Crystal Rush Clicker</div>
-        <button id="btn-close-minigame" class="w-8 h-8 rounded-lg bg-zinc-100 border-2 border-zinc-900 font-bold cursor-pointer">✕</button>
-      </div>
-      <div class="flex items-center justify-between bg-zinc-100 border-2 border-zinc-900 rounded-2xl px-4 py-2.5 mb-4 font-display font-bold text-sm">
-        <span>Skor: <strong id="mg-score" class="text-[#10B981] text-lg">0</strong></span>
-        <span>Waktu: <strong id="mg-timer" class="text-[#FF5E5B] text-lg">15s</strong></span>
-      </div>
-      <div id="mg-arena" class="relative w-full h-64 rounded-2xl bg-[#E0F2FE] border-[3px] border-zinc-900 overflow-hidden mb-4 flex items-center justify-center">
-        <button id="mg-start-btn" class="flat-btn bg-[#FFD166] px-6 py-3 rounded-2xl font-display font-bold text-base cursor-pointer">
-          Mulai Tangkap Kristal!
-        </button>
-        <button id="mg-target" class="hidden absolute w-14 h-14 rounded-2xl bg-[#22D3EE] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] text-2xl flex items-center justify-center cursor-pointer active:scale-90 transition-transform">
-          💎
-        </button>
-      </div>
-      <p class="text-xs text-zinc-600 text-center">
-        Klik kristal biru yang muncul secepat mungkin sebelum waktu 15 detik habis!
-      </p>
-    </div>
-  </div>
-
-  <!-- Modal: Autentikasi Akun (Login / Daftar / Google) -->
-  <div id="modal-auth" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-xs">
-    <div class="flat-card rounded-3xl max-w-md w-full p-6 sm:p-7 bg-white">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2">
-          <span class="px-2.5 py-1 rounded-lg bg-[#FFD166] border-2 border-zinc-900 font-display font-bold text-xs">CLOUD SAVE</span>
-          <h3 id="auth-modal-title" class="font-display text-xl font-bold text-zinc-900">Masuk ke Akun</h3>
-        </div>
-        <button id="btn-close-auth" type="button" class="w-8 h-8 rounded-lg bg-zinc-100 border-2 border-zinc-900 font-bold cursor-pointer">✕</button>
-      </div>
-
-      <!-- Tabs Masuk / Daftar -->
-      <div class="grid grid-cols-2 gap-2 p-1.5 bg-zinc-100 border-2 border-zinc-900 rounded-2xl mb-4">
-        <button id="tab-login" type="button" class="py-2 rounded-xl bg-zinc-900 text-white font-display font-bold text-xs cursor-pointer transition">
-          Masuk (Login)
-        </button>
-        <button id="tab-register" type="button" class="py-2 rounded-xl text-zinc-800 font-display font-bold text-xs cursor-pointer transition">
-          Register
-        </button>
-      </div>
-
-      <form id="auth-form" class="space-y-3.5">
-        <div id="auth-name-group" class="hidden">
-          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Nama Petualang</label>
-          <input id="auth-input-name" type="text" placeholder="Contoh: Aether Knight" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm focus:outline-none focus:bg-amber-50" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Email</label>
-          <input id="auth-input-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm focus:outline-none focus:bg-amber-50" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Password</label>
-          <input id="auth-input-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm focus:outline-none focus:bg-amber-50" />
-        </div>
-        <div id="auth-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border-2 border-rose-600 rounded-xl p-2.5"></div>
-        <button id="auth-submit-btn" type="submit" class="flat-btn w-full py-3 rounded-xl bg-[#10B981] text-white font-display font-bold text-sm cursor-pointer">
-          Masuk Sekarang
-        </button>
-      </form>
-
-      <div class="relative my-4 text-center">
-        <div class="border-t-2 border-zinc-200"></div>
-        <span class="bg-white px-3 text-[11px] font-bold text-zinc-400 uppercase -top-2.5 relative">atau</span>
-      </div>
-
-      <button id="btn-google-login" type="button" class="flat-btn w-full py-2.5 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 font-display font-bold text-xs cursor-pointer flex items-center justify-center gap-2">
-        <span>🌐</span>
-        <span>Lanjutkan dengan Google</span>
-      </button>
-    </div>
-  </div>
-
+  <!-- ==================== FIREBASE AUTH & CLOUD SYNC MODULE ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -628,6 +408,8 @@
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       GoogleAuthProvider,
       signOut,
       onAuthStateChanged,
@@ -641,405 +423,2005 @@
       setDoc
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // =========================================================================
-    // KONFIGURASI FIREBASE (Ganti dengan firebaseConfig milikmu saat di GitHub)
-    // =========================================================================
     const defaultFirebaseConfig = {
-  apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
-  authDomain: "aetheria-4a824.firebaseapp.com",
-  projectId: "aetheria-4a824",
-  storageBucket: "aetheria-4a824.firebasestorage.app",
-  messagingSenderId: "446418389094",
-  appId: "1:446418389094:web:d167915d258facbbbac5a7",
+      apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
+      authDomain: "aetheria-4a824.firebaseapp.com",
+      projectId: "aetheria-4a824",
+      storageBucket: "aetheria-4a824.firebasestorage.app",
+      messagingSenderId: "446418389094",
+      appId: "1:446418389094:web:d167915d258facbbbac5a7"
     };
 
     const firebaseConfig = typeof __firebase_config !== 'undefined'
       ? JSON.parse(__firebase_config)
       : defaultFirebaseConfig;
     const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'aetheria-web-portal';
-    const appId = String(rawAppId).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const safeAppId = String(rawAppId).split('/')[0] || 'aetheria-web-portal';
 
-    let auth = null;
-    let db = null;
-    let currentUser = null;
-    let cloudData = {
-      name: 'Aether Adventurer',
-      bio: 'Halo! Ini adalah ruang karya dan portal game interaktif milikku. Aku suka bereksperimen membuat game berbasis web dengan Three.js dan desain visual yang seru dimainkan langsung lewat browser.',
-      avatarDataUrl: '',
-      bestRush: 0,
-      aetheriaWins: 0,
-      totalKills: 0
-    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-    try {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
-    } catch (err) {
-      console.warn("Firebase belum dikonfigurasi dengan kunci asli:", err);
+    let activeUser = null;
+    let userCloudProfile = { name: 'Aether Knight', avatarDataUrl: '', aetheriaWins: 0, totalKills: 0 };
+    let isGameRegisterMode = false;
+
+    function getUserProfileDocRef(uid) {
+      return doc(db, 'artifacts', safeAppId, 'users', uid, 'profile', 'main');
     }
 
-    const revealEls = document.querySelectorAll('.reveal-up');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) entry.target.classList.add('is-visible');
-      });
-    }, { threshold: 0.12 });
-    revealEls.forEach(el => observer.observe(el));
-
-    let toastTimeout;
-    window.showToast = function(msg) {
-      const toast = document.getElementById('flat-toast');
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2800);
-    };
-
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const gameItems = document.querySelectorAll('.game-item');
-    filterBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const filter = btn.dataset.filter;
-        filterBtns.forEach(b => {
-          b.classList.remove('bg-zinc-900', 'text-white');
-          b.classList.add('bg-white', 'text-zinc-900');
-        });
-        btn.classList.remove('bg-white', 'text-zinc-900');
-        btn.classList.add('bg-zinc-900', 'text-white');
-
-        gameItems.forEach(item => {
-          if (filter === 'all' || item.dataset.category === filter) {
-            item.classList.remove('hidden');
-          } else {
-            item.classList.add('hidden');
-          }
-        });
-      });
-    });
-
-    function buildDefaultAvatar() {
-      const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#FCE7F3';
-      ctx.fillRect(0, 0, 256, 256);
-
-      [[48, 52], [206, 58], [44, 204], [210, 198]].forEach(([rx, ry]) => {
-        ctx.fillStyle = '#F472B6';
-        ctx.beginPath(); ctx.arc(rx, ry, 20, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#DB2777';
-        ctx.beginPath(); ctx.arc(rx - 2, ry - 2, 11, 0, Math.PI * 2); ctx.fill();
-      });
-
-      ctx.fillStyle = '#FDBA74';
-      ctx.strokeStyle = '#18181B';
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.ellipse(128, 134, 72, 84, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = '#18181B';
-      ctx.beginPath(); ctx.arc(102, 124, 9, 0, Math.PI * 2); ctx.arc(154, 124, 9, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath(); ctx.arc(99, 121, 3, 0, Math.PI * 2); ctx.arc(151, 121, 3, 0, Math.PI * 2); ctx.fill();
-
-      ctx.strokeStyle = '#18181B';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(108, 162); ctx.quadraticCurveTo(128, 178, 148, 162); ctx.stroke();
-
-      return c.toDataURL('image/png');
+    function translateFirebaseError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return 'Email atau password salah. Silakan periksa kembali.';
+      }
+      if (code === 'auth/email-already-in-use') {
+        return 'Email ini sudah terdaftar. Silakan pilih tab Masuk (Login).';
+      }
+      if (code === 'auth/weak-password') {
+        return 'Password terlalu lemah (minimal 6 karakter).';
+      }
+      if (code === 'auth/unauthorized-domain') {
+        return 'Domain website ini belum ditambahkan ke Authorized Domains di Firebase Console.';
+      }
+      if (code === 'auth/operation-not-allowed') {
+        return 'Metode login ini belum diaktifkan di Firebase Console > Authentication.';
+      }
+      return err?.message || 'Gagal memproses akun. Periksa koneksi internetmu.';
     }
 
-    const avatarImg = document.getElementById('profile-avatar-img');
-    const displayNameEl = document.getElementById('profile-display-name');
-    const bioTextEl = document.getElementById('profile-bio-text');
+    async function syncGameCloudProfile(user) {
+      const statusEl = document.getElementById('game-auth-status');
+      const authActionBtn = document.getElementById('btn-open-game-auth');
+      const heroNameEl = document.getElementById('hud-hero-name');
 
-    function renderProfileUI() {
-      displayNameEl.textContent = cloudData.name || 'Aether Adventurer';
-      bioTextEl.textContent = cloudData.bio || '';
-      avatarImg.src = cloudData.avatarDataUrl || buildDefaultAvatar();
-      document.getElementById('badge-minigame-score').textContent = `Best Rush: ${cloudData.bestRush || 0}`;
-      document.getElementById('badge-aether-wins').textContent = `Aetheria Win: ${cloudData.aetheriaWins || 0}`;
-      document.getElementById('badge-total-kills').textContent = `Total Slain: ${cloudData.totalKills || 0}`;
-    }
+      if (!user || user.isAnonymous) {
+        statusEl.textContent = '👤 Mode Tamu';
+        authActionBtn.textContent = 'Login / Daftar';
+        heroNameEl.innerHTML = `<span class="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span> Aether Knight`;
+        return;
+      }
 
-    async function saveCloudProfile() {
-      if (!currentUser || !db) return;
+      const fallbackName = user.displayName || (user.email ? user.email.split('@')[0] : 'Aether Knight');
+      userCloudProfile.name = fallbackName;
+      statusEl.textContent = `☁️ ${fallbackName}`;
+      authActionBtn.textContent = 'Keluar';
+      heroNameEl.innerHTML = `<span class="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span> ${fallbackName}`;
+
       try {
-        const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
-        await setDoc(userRef, {
-          ...cloudData,
-          email: currentUser.email || '',
+        const snap = await getDoc(getUserProfileDocRef(user.uid));
+        if (snap.exists()) {
+          userCloudProfile = { ...userCloudProfile, ...snap.data() };
+          statusEl.textContent = `☁️ ${userCloudProfile.name}`;
+          heroNameEl.innerHTML = `<span class="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span> ${userCloudProfile.name}`;
+          if (userCloudProfile.avatarDataUrl && window.applyCustomFaceFromUrl) {
+            window.applyCustomFaceFromUrl(userCloudProfile.avatarDataUrl);
+          }
+        }
+      } catch (err) {
+        if (err?.code !== 'permission-denied') {
+          console.warn('Info profil cloud:', err.message);
+        }
+      }
+    }
+
+    window.saveGameProgressToCloud = async function(isVictory, killsEarned) {
+      if (!activeUser || activeUser.isAnonymous) return;
+      try {
+        userCloudProfile.totalKills = (userCloudProfile.totalKills || 0) + killsEarned;
+        if (isVictory) {
+          userCloudProfile.aetheriaWins = (userCloudProfile.aetheriaWins || 0) + 1;
+        }
+        await setDoc(getUserProfileDocRef(activeUser.uid), {
+          totalKills: userCloudProfile.totalKills,
+          aetheriaWins: userCloudProfile.aetheriaWins,
+          avatarDataUrl: userCloudProfile.avatarDataUrl || '',
           updatedAt: Date.now()
         }, { merge: true });
       } catch (err) {
-        console.error('Gagal menyimpan profil ke cloud:', err);
-      }
-    }
-
-    async function loadCloudProfile(user) {
-      if (!user || !db) return;
-      try {
-        const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
-        const snap = await getDoc(userRef);
-        if (snap.exists()) {
-          cloudData = { ...cloudData, ...snap.data() };
-        } else {
-          cloudData.name = user.displayName || (user.email ? user.email.split('@')[0] : 'Aether Knight');
-          await saveCloudProfile();
+        if (err?.code !== 'permission-denied') {
+          console.warn('Info simpan skor:', err.message);
         }
-        renderProfileUI();
-      } catch (err) {
-        console.error('Gagal memuat profil cloud:', err);
+      }
+    };
+
+    window.saveAvatarToCloud = async function(dataUrl) {
+      userCloudProfile.avatarDataUrl = dataUrl;
+      if (!activeUser || activeUser.isAnonymous) return;
+      try {
+        await setDoc(getUserProfileDocRef(activeUser.uid), {
+          avatarDataUrl: dataUrl,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (_) {}
+    };
+
+    // Modal & Form Event Listeners
+    const gameAuthModal = document.getElementById('game-auth-modal');
+    const gameAuthError = document.getElementById('game-auth-error');
+
+    function setGameAuthTab(register) {
+      isGameRegisterMode = register;
+      gameAuthError.classList.add('hidden');
+      const tabLogin = document.getElementById('game-tab-login');
+      const tabReg = document.getElementById('game-tab-register');
+      const nameGroup = document.getElementById('game-auth-name-group');
+      const titleEl = document.getElementById('game-auth-title');
+      const submitBtn = document.getElementById('game-auth-submit');
+
+      if (register) {
+        tabReg.classList.add('bg-amber-500', 'text-slate-950');
+        tabReg.classList.remove('text-slate-300');
+        tabLogin.classList.remove('bg-amber-500', 'text-slate-950');
+        tabLogin.classList.add('text-slate-300');
+        nameGroup.classList.remove('hidden');
+        titleEl.textContent = 'Buat Akun Aetheria';
+        submitBtn.textContent = 'Daftar & Main';
+      } else {
+        tabLogin.classList.add('bg-amber-500', 'text-slate-950');
+        tabLogin.classList.remove('text-slate-300');
+        tabReg.classList.remove('bg-amber-500', 'text-slate-950');
+        tabReg.classList.add('text-slate-300');
+        nameGroup.classList.add('hidden');
+        titleEl.textContent = 'Masuk ke Akun Aetheria';
+        submitBtn.textContent = 'Masuk Sekarang';
       }
     }
 
-    renderProfileUI();
+    document.getElementById('btn-open-game-auth').addEventListener('click', async () => {
+      if (activeUser && !activeUser.isAnonymous) {
+        await signOut(auth);
+        if (window.showGameBanner) window.showGameBanner('👋 Berhasil keluar dari akun.');
+      } else {
+        setGameAuthTab(false);
+        gameAuthModal.classList.remove('hidden');
+      }
+    });
 
-    // Photo Upload Handler
-    document.getElementById('profile-photo-input').addEventListener('change', (e) => {
+    document.getElementById('btn-close-game-auth').addEventListener('click', () => {
+      gameAuthModal.classList.add('hidden');
+    });
+
+    document.getElementById('game-tab-login').addEventListener('click', () => setGameAuthTab(false));
+    document.getElementById('game-tab-register').addEventListener('click', () => setGameAuthTab(true));
+
+    document.getElementById('game-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      gameAuthError.classList.add('hidden');
+      const submitBtn = document.getElementById('game-auth-submit');
+      const prevText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memproses...';
+
+      const email = document.getElementById('game-auth-email').value.trim();
+      const password = document.getElementById('game-auth-password').value;
+      const customName = document.getElementById('game-auth-name').value.trim();
+
+      try {
+        if (isGameRegisterMode) {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const finalName = customName || email.split('@')[0];
+          await updateProfile(cred.user, { displayName: finalName });
+          userCloudProfile.name = finalName;
+          await setDoc(getUserProfileDocRef(cred.user.uid), {
+            name: finalName,
+            email,
+            updatedAt: Date.now()
+          }, { merge: true });
+          if (window.showGameBanner) window.showGameBanner(`🎉 Akun ${finalName} berhasil dibuat!`);
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          if (window.showGameBanner) window.showGameBanner('☁️ Berhasil masuk ke akun!');
+        }
+        gameAuthModal.classList.add('hidden');
+      } catch (err) {
+        gameAuthError.textContent = translateFirebaseError(err);
+        gameAuthError.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevText;
+      }
+    });
+
+    document.getElementById('btn-game-google-login').addEventListener('click', async () => {
+      gameAuthError.classList.add('hidden');
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(auth, provider);
+        gameAuthModal.classList.add('hidden');
+        if (window.showGameBanner) window.showGameBanner('☁️ Berhasil masuk dengan Google!');
+      } catch (err) {
+        // Fallback otomatis ke Redirect jika browser HP memblokir pop-up
+        if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/popup-closed-by-user') {
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirErr) {
+            gameAuthError.textContent = translateFirebaseError(redirErr);
+            gameAuthError.classList.remove('hidden');
+          }
+        } else {
+          gameAuthError.textContent = translateFirebaseError(err);
+          gameAuthError.classList.remove('hidden');
+        }
+      }
+    });
+
+    // Handle redirect result jika kembali dari Google Redirect di HP
+    getRedirectResult(auth).then((res) => {
+      if (res && res.user && window.showGameBanner) {
+        window.showGameBanner('☁️ Berhasil masuk dengan Google!');
+      }
+    }).catch(() => {});
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      activeUser = user;
+      syncGameCloudProfile(user);
+    });
+  </script>
+
+  <!-- ==================== 3D OPEN WORLD GAME ENGINE ==================== -->
+  <script>
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+      playTone(freq, endFreq, duration, type = 'sine', vol = 0.15, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+      playSlash() {
+        this.playTone(480, 120, 0.16, 'sawtooth', 0.14);
+        this.playTone(300, 90, 0.14, 'triangle', 0.12);
+      }
+      playHit() { this.playTone(170, 55, 0.18, 'square', 0.18); }
+      playCrystal() {
+        this.playTone(587.33, 587.33, 0.16, 'sine', 0.16, 0);
+        this.playTone(880.00, 880.00, 0.22, 'sine', 0.16, 0.09);
+        this.playTone(1174.66, 1318.5, 0.35, 'triangle', 0.18, 0.18);
+      }
+      playJump() { this.playTone(190, 420, 0.18, 'sine', 0.12); }
+      playDash() { this.playTone(320, 680, 0.15, 'triangle', 0.13); }
+      playHeal() { this.playTone(440, 660, 0.25, 'sine', 0.14); }
+      playPlayerHurt() { this.playTone(150, 65, 0.28, 'sawtooth', 0.2); }
+      playVictory() {
+        [523.25, 659.25, 783.99, 1046.50].forEach((n, idx) => {
+          this.playTone(n, n * 1.01, 0.35, 'triangle', 0.18, idx * 0.13);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    const WORLD_RADIUS = 135;
+    const TOTAL_CRYSTALS = 5;
+
+    const gameState = {
+      started: false,
+      paused: false,
+      gameOver: false,
+      victory: false,
+      crystals: 0,
+      kills: 0,
+      portalActive: false,
+      elapsedTime: 0,
+      screenShake: 0,
+      hitstop: 0
+    };
+
+    const container = document.getElementById('canvas-wrapper');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x7cc4fa);
+    scene.fog = new THREE.FogExp2(0x8ecdf8, 0.0068);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 380);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3f6212, 0.78);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+    dirLight.position.set(55, 95, 45);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 10;
+    dirLight.shadow.camera.far = 230;
+    const d = 85;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+    scene.add(dirLight.target);
+
+    function getTerrainHeight(x, z) {
+      const distFromCenter = Math.sqrt(x * x + z * z);
+      if (distFromCenter < 14) return 0.4;
+      const blend = Math.min(1, (distFromCenter - 14) / 22);
+      const hills =
+        Math.sin(x * 0.045) * Math.cos(z * 0.045) * 4.2 +
+        Math.sin(x * 0.11 + z * 0.08) * 1.4 +
+        Math.cos(distFromCenter * 0.06) * 2.0;
+      const rim = Math.max(0, (distFromCenter - (WORLD_RADIUS - 18)) * 0.55);
+      return (hills * blend) + rim;
+    }
+
+    function buildTerrain() {
+      const size = WORLD_RADIUS * 2.25;
+      const segments = 140;
+      const geo = new THREE.PlaneGeometry(size, size, segments, segments);
+      geo.rotateX(-Math.PI / 2);
+
+      const posAttr = geo.attributes.position;
+      const colors = [];
+      const color = new THREE.Color();
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const z = posAttr.getZ(i);
+        const y = getTerrainHeight(x, z);
+        posAttr.setY(i, y);
+
+        const dist = Math.sqrt(x * x + z * z);
+        if (dist < 13.5) {
+          color.setHex(0x94a3b8);
+        } else if (y > 6.5) {
+          color.setHex(0x64748b);
+        } else if (Math.abs(Math.sin(x * 0.04) + Math.cos(z * 0.04)) < 0.22 && dist < 95) {
+          color.setHex(0xb49468);
+        } else {
+          const shade = 0.92 + Math.sin(x * 0.2) * 0.08;
+          color.setRGB(0.24 * shade, 0.62 * shade, 0.26 * shade);
+        }
+        colors.push(color.r, color.g, color.b);
+      }
+
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+
+      const terrainMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.88,
+        metalness: 0.04,
+        flatShading: true
+      }));
+      terrainMesh.receiveShadow = true;
+      scene.add(terrainMesh);
+    }
+
+    buildTerrain();
+
+    const portalGroup = new THREE.Group();
+    portalGroup.position.set(0, getTerrainHeight(0, 0), 0);
+    scene.add(portalGroup);
+
+    const daisMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.5, 8.8, 0.7, 12),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, flatShading: true, roughness: 0.8 })
+    );
+    daisMesh.position.y = 0.35;
+    daisMesh.receiveShadow = true;
+    daisMesh.castShadow = true;
+    portalGroup.add(daisMesh);
+
+    const archMat = new THREE.MeshStandardMaterial({ color: 0x475569, flatShading: true, roughness: 0.7 });
+    const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 7.5, 1.4), archMat);
+    leftPillar.position.set(-3.4, 4.1, -2.5);
+    leftPillar.castShadow = true;
+    portalGroup.add(leftPillar);
+
+    const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 7.5, 1.4), archMat);
+    rightPillar.position.set(3.4, 4.1, -2.5);
+    rightPillar.castShadow = true;
+    portalGroup.add(rightPillar);
+
+    const topLintel = new THREE.Mesh(new THREE.BoxGeometry(9.2, 1.3, 1.8), archMat);
+    topLintel.position.set(0, 8.1, -2.5);
+    topLintel.castShadow = true;
+    portalGroup.add(topLintel);
+
+    const portalCoreMat = new THREE.MeshBasicMaterial({
+      color: 0x0ea5e9,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide
+    });
+    const portalCore = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 6.8), portalCoreMat);
+    portalCore.position.set(0, 4.1, -2.5);
+    portalGroup.add(portalCore);
+
+    const portalLight = new THREE.PointLight(0x38bdf8, 1.2, 22);
+    portalLight.position.set(0, 4.2, -1.5);
+    portalGroup.add(portalLight);
+
+    const colliders = [];
+
+    function populateEnvironment() {
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, flatShading: true });
+      const leafColors = [0x15803d, 0x16a34a, 0x22c55e, 0x0d9488];
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x64748b, flatShading: true, roughness: 0.9 });
+
+      for (let i = 0; i < 110; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 18 + Math.random() * (WORLD_RADIUS - 26);
+        const x = Math.cos(angle) * dist;
+        const z = Math.sin(angle) * dist;
+        const y = getTerrainHeight(x, z);
+
+        const tree = new THREE.Group();
+        tree.position.set(x, y, z);
+        const scale = 0.85 + Math.random() * 0.75;
+        tree.scale.setScalar(scale);
+
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.52, 2.6, 6), trunkMat);
+        trunk.position.y = 1.3;
+        trunk.castShadow = true;
+        trunk.receiveShadow = true;
+        tree.add(trunk);
+
+        const leafMat = new THREE.MeshStandardMaterial({
+          color: leafColors[i % leafColors.length],
+          flatShading: true,
+          roughness: 0.8
+        });
+
+        const cone1 = new THREE.Mesh(new THREE.ConeGeometry(2.3, 3.6, 7), leafMat);
+        cone1.position.y = 3.6;
+        cone1.castShadow = true;
+        tree.add(cone1);
+
+        const cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.65, 2.8, 7), leafMat);
+        cone2.position.y = 5.4;
+        cone2.castShadow = true;
+        tree.add(cone2);
+
+        scene.add(tree);
+        colliders.push({ x, z, radius: 0.75 * scale });
+      }
+
+      for (let i = 0; i < 50; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 16 + Math.random() * (WORLD_RADIUS - 22);
+        const x = Math.cos(angle) * dist;
+        const z = Math.sin(angle) * dist;
+        const y = getTerrainHeight(x, z);
+
+        if (i % 4 === 0) {
+          const h = 2.5 + Math.random() * 3.5;
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.3, h, 1.3), rockMat);
+          pillar.position.set(x, y + h / 2 - 0.2, z);
+          pillar.rotation.y = Math.random() * Math.PI;
+          pillar.rotation.z = (Math.random() - 0.5) * 0.18;
+          pillar.castShadow = true;
+          pillar.receiveShadow = true;
+          scene.add(pillar);
+          colliders.push({ x, z, radius: 1.0 });
+        } else {
+          const r = 0.9 + Math.random() * 1.4;
+          const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rockMat);
+          rock.position.set(x, y + r * 0.55, z);
+          rock.rotation.set(Math.random(), Math.random(), Math.random());
+          rock.castShadow = true;
+          rock.receiveShadow = true;
+          scene.add(rock);
+          colliders.push({ x, z, radius: r * 0.85 });
+        }
+      }
+
+      const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+      for (let i = 0; i < 20; i++) {
+        const cloud = new THREE.Group();
+        const puffs = 3 + Math.floor(Math.random() * 3);
+        for (let p = 0; p < puffs; p++) {
+          const puff = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(3.5 + Math.random() * 2.5, 1),
+            cloudMat
+          );
+          puff.position.set((p - puffs / 2) * 3.4, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 2.2);
+          cloud.add(puff);
+        }
+        cloud.position.set(
+          (Math.random() - 0.5) * 260,
+          42 + Math.random() * 18,
+          (Math.random() - 0.5) * 260
+        );
+        scene.add(cloud);
+      }
+    }
+
+    populateEnvironment();
+
+    const player = {
+      mesh: new THREE.Group(),
+      position: new THREE.Vector3(0, getTerrainHeight(0, 6), 6),
+      velocity: new THREE.Vector3(0, 0, 0),
+      rotationY: Math.PI,
+      speed: 13.5,
+      jumpForce: 15.5,
+      onGround: true,
+      hp: 100,
+      maxHp: 100,
+      stamina: 100,
+      maxStamina: 100,
+      dashTimer: 0,
+      dashCooldown: 0,
+      invulnTimer: 0,
+      attackTimer: 0,
+      attackCooldown: 0,
+      hasHitThisSwing: false,
+      animTime: 0,
+      parts: {},
+      faceMaterial: null,
+      hijabMaterial: null,
+      customPhotoImg: null
+    };
+
+    function createFloralHijabTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 512, 512);
+
+      const leafCoords = [
+        [60, 70, 0.3], [190, 50, -0.4], [340, 85, 0.6], [450, 60, -0.2],
+        [90, 210, -0.5], [250, 190, 0.4], [410, 220, 0.2], [50, 360, 0.5],
+        [200, 340, -0.3], [350, 370, 0.4], [460, 340, -0.6], [130, 460, 0.2],
+        [290, 470, -0.4], [420, 460, 0.5]
+      ];
+      leafCoords.forEach(([lx, ly, rot]) => {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(rot);
+        ctx.fillStyle = 'rgba(148, 163, 158, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 28, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(18, 12, 22, 9, 0.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      const roseCoords = [
+        [115, 110, 24], [285, 125, 26], [425, 140, 22],
+        [75, 275, 25], [220, 260, 28], [375, 285, 24],
+        [145, 410, 26], [315, 415, 25], [455, 420, 20]
+      ];
+      roseCoords.forEach(([rx, ry, r]) => {
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.arc(rx, ry, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#db2777';
+        ctx.beginPath();
+        ctx.arc(rx - 3, ry - 2, r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fbcfe8';
+        ctx.beginPath();
+        ctx.arc(rx + 4, ry + 3, r * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.arc(rx - 14, ry + 12, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function generateCharacterFaceCanvas(uploadedImg = null) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const hijabTex = createFloralHijabTexture();
+      ctx.drawImage(hijabTex.image, 0, 0, 512, 512);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(256, 268, 174, 204, 0, 0, Math.PI * 2);
+      ctx.lineWidth = 18;
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+      ctx.stroke();
+      ctx.clip();
+
+      if (uploadedImg) {
+        const imgAspect = uploadedImg.width / uploadedImg.height;
+        let drawW = 390;
+        let drawH = 390;
+        if (imgAspect > 1) {
+          drawW = 390 * imgAspect;
+        } else {
+          drawH = 390 / imgAspect;
+        }
+        const offsetX = 256 - drawW / 2;
+        const offsetY = 264 - drawH * 0.46;
+        ctx.drawImage(uploadedImg, offsetX, offsetY, drawW, drawH);
+      } else {
+        const skinGrad = ctx.createRadialGradient(256, 250, 35, 256, 270, 210);
+        skinGrad.addColorStop(0, '#f3c6a5');
+        skinGrad.addColorStop(0.75, '#e2ab85');
+        skinGrad.addColorStop(1, '#c98d67');
+        ctx.fillStyle = skinGrad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.fillStyle = 'rgba(225, 112, 112, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(175, 295, 34, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(337, 295, 34, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#3b2820';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(152, 222);
+        ctx.quadraticCurveTo(188, 208, 222, 220);
+        ctx.moveTo(290, 220);
+        ctx.quadraticCurveTo(324, 208, 360, 222);
+        ctx.stroke();
+
+        [188, 324].forEach((ex) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(ex, 248, 28, 17, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#291a14';
+          ctx.beginPath();
+          ctx.arc(ex, 248, 14, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex - 5, 243, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#2d1c15';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.ellipse(ex, 248, 29, 17, 0, Math.PI * 1.05, Math.PI * 1.95);
+          ctx.stroke();
+        });
+
+        ctx.strokeStyle = 'rgba(168, 108, 76, 0.55)';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(256, 252);
+        ctx.lineTo(250, 298);
+        ctx.quadraticCurveTo(256, 307, 266, 299);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#8c4a43';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(212, 344);
+        ctx.quadraticCurveTo(256, 370, 300, 344);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(190, 95, 90, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(256, 353, 36, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.ellipse(256, 268, 176, 206, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      return canvas;
+    }
+
+    function applyCharacterFaceTexture(uploadedImg = null) {
+      player.customPhotoImg = uploadedImg;
+      const faceCanvas = generateCharacterFaceCanvas(uploadedImg);
+      const dataUrl = faceCanvas.toDataURL('image/png');
+
+      const startPreview = document.getElementById('start-avatar-preview');
+      const hudAvatar = document.getElementById('hud-avatar-img');
+      if (startPreview) startPreview.src = dataUrl;
+      if (hudAvatar) hudAvatar.src = dataUrl;
+
+      const faceTex = new THREE.CanvasTexture(faceCanvas);
+      faceTex.needsUpdate = true;
+      if (player.faceMaterial) {
+        if (player.faceMaterial.map) player.faceMaterial.map.dispose();
+        player.faceMaterial.map = faceTex;
+        player.faceMaterial.needsUpdate = true;
+      }
+    }
+
+    window.applyCustomFaceFromUrl = function(url) {
+      if (!url) return;
+      const img = new Image();
+      img.onload = () => applyCharacterFaceTexture(img);
+      img.src = url;
+    };
+
+    function buildHeroMesh() {
+      const armorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.45, roughness: 0.35, flatShading: true });
+      const tunicMat = new THREE.MeshStandardMaterial({ color: 0x2c5282, roughness: 0.7, flatShading: true });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.65, roughness: 0.28, flatShading: true });
+      const bootGloveMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.8, flatShading: true });
+      const capeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, side: THREE.DoubleSide, flatShading: true });
+
+      const hijabTex = createFloralHijabTexture();
+      const hijabMat = new THREE.MeshStandardMaterial({ map: hijabTex, roughness: 0.75 });
+      player.hijabMaterial = hijabMat;
+
+      const initFaceCanvas = generateCharacterFaceCanvas(null);
+      const initFaceTex = new THREE.CanvasTexture(initFaceCanvas);
+      const faceFrontMat = new THREE.MeshStandardMaterial({ map: initFaceTex, roughness: 0.6 });
+      player.faceMaterial = faceFrontMat;
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 0.55), tunicMat);
+      torso.position.y = 1.45;
+      torso.castShadow = true;
+      player.mesh.add(torso);
+      player.parts.torso = torso;
+
+      const chest = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.62, 0.6), armorMat);
+      chest.position.y = 0.2;
+      torso.add(chest);
+
+      const belt = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.16, 0.58), goldMat);
+      belt.position.y = -0.38;
+      torso.add(belt);
+
+      const cape = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 1.32), capeMat);
+      cape.position.set(0, 0.02, -0.32);
+      cape.rotation.x = 0.22;
+      torso.add(cape);
+      player.parts.cape = cape;
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 2.38, 0);
+
+      const headMaterials = [hijabMat, hijabMat, hijabMat, hijabMat, faceFrontMat, hijabMat];
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.78, 0.74), headMaterials);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      const hijabDrape = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.62, 0.42, 8), hijabMat);
+      hijabDrape.position.set(0, -0.42, -0.02);
+      hijabDrape.castShadow = true;
+      headGroup.add(hijabDrape);
+
+      const circletBand = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 0.78), armorMat);
+      circletBand.position.y = 0.24;
+      headGroup.add(circletBand);
+
+      const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.26, 0.34), armorMat);
+      leftWing.position.set(-0.42, 0.28, 0.05);
+      leftWing.rotation.x = -0.3;
+      headGroup.add(leftWing);
+
+      const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.26, 0.34), armorMat);
+      rightWing.position.set(0.42, 0.28, 0.05);
+      rightWing.rotation.x = -0.3;
+      headGroup.add(rightWing);
+
+      player.mesh.add(headGroup);
+      player.parts.head = headGroup;
+
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.88, 0.36), bootGloveMat);
+      leftLeg.position.set(-0.24, 0.44, 0);
+      leftLeg.castShadow = true;
+      player.mesh.add(leftLeg);
+      player.parts.leftLeg = leftLeg;
+
+      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.88, 0.36), bootGloveMat);
+      rightLeg.position.set(0.24, 0.44, 0);
+      rightLeg.castShadow = true;
+      player.mesh.add(rightLeg);
+      player.parts.rightLeg = rightLeg;
+
+      const leftArm = new THREE.Group();
+      leftArm.position.set(-0.68, 1.85, 0);
+      const lPauldron = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.42), goldMat);
+      lPauldron.position.y = -0.05;
+      leftArm.add(lPauldron);
+
+      const lArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.82, 0.3), bootGloveMat);
+      lArmMesh.position.y = -0.34;
+      lArmMesh.castShadow = true;
+      leftArm.add(lArmMesh);
+
+      const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.38, 0.12, 6), goldMat);
+      shield.rotation.x = Math.PI / 2;
+      shield.position.set(-0.14, -0.45, 0.25);
+      leftArm.add(shield);
+      player.mesh.add(leftArm);
+      player.parts.leftArm = leftArm;
+
+      const rightArm = new THREE.Group();
+      rightArm.position.set(0.68, 1.85, 0);
+      const rPauldron = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.42), goldMat);
+      rPauldron.position.y = -0.05;
+      rightArm.add(rPauldron);
+
+      const rArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.82, 0.3), bootGloveMat);
+      rArmMesh.position.y = -0.34;
+      rArmMesh.castShadow = true;
+      rightArm.add(rArmMesh);
+
+      const swordGroup = new THREE.Group();
+      swordGroup.position.set(0, -0.68, 0.15);
+      swordGroup.rotation.x = Math.PI / 2.3;
+
+      const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.36, 0.12), goldMat);
+      swordGroup.add(hilt);
+
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.16), goldMat);
+      guard.position.y = 0.2;
+      swordGroup.add(guard);
+
+      const bladeMat = new THREE.MeshStandardMaterial({
+        color: 0xbae6fd,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.9,
+        roughness: 0.15
+      });
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.52, 0.06), bladeMat);
+      blade.position.y = 1.0;
+      blade.castShadow = true;
+      swordGroup.add(blade);
+
+      rightArm.add(swordGroup);
+      player.mesh.add(rightArm);
+      player.parts.rightArm = rightArm;
+
+      const slashGeo = new THREE.RingGeometry(1.1, 2.55, 20, 1, -Math.PI * 0.45, Math.PI * 0.9);
+      slashGeo.rotateX(-Math.PI / 2);
+      const slashMat = new THREE.MeshBasicMaterial({
+        color: 0x7dd3fc,
+        transparent: true,
+        opacity: 0.0,
+        side: THREE.DoubleSide
+      });
+      const slashArc = new THREE.Mesh(slashGeo, slashMat);
+      slashArc.position.set(0, 1.35, 0.4);
+      player.mesh.add(slashArc);
+      player.parts.slashArc = slashArc;
+
+      player.mesh.position.copy(player.position);
+      scene.add(player.mesh);
+
+      applyCharacterFaceTexture(null);
+    }
+
+    buildHeroMesh();
+
+    const facePhotoInput = document.getElementById('face-photo-input');
+    facePhotoInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
-        img.onload = async () => {
-          const canvas = document.createElement('canvas');
-          const size = 256;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          cloudData.avatarDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-          renderProfileUI();
-          await saveCloudProfile();
-          showToast(currentUser ? '☁️ Fotoku tersimpan ke Cloud & siap di Aetheria 3D!' : '✅ Fotoku terpasang! Login agar tersimpan permanen di cloud.');
+        img.onload = () => {
+          applyCharacterFaceTexture(img);
+          try {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            c.getContext('2d').drawImage(img, 0, 0, 256, 256);
+            const compressed = c.toDataURL('image/jpeg', 0.82);
+            if (window.saveAvatarToCloud) window.saveAvatarToCloud(compressed);
+          } catch (_) {}
+          showBanner('✨ Foto wajah berhasil dipasang ke karakter 3D!');
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     });
 
-    document.getElementById('btn-reset-profile-photo').addEventListener('click', async () => {
-      cloudData.avatarDataUrl = '';
-      renderProfileUI();
-      await saveCloudProfile();
-      showToast('🔄 Foto profil dikembalikan ke bawaan.');
+    document.getElementById('btn-reset-face').addEventListener('click', () => {
+      facePhotoInput.value = '';
+      applyCharacterFaceTexture(null);
+      if (window.saveAvatarToCloud) window.saveAvatarToCloud('');
     });
 
-    // Edit Name & Bio Modal
-    const editModal = document.getElementById('modal-edit-profile');
-    document.getElementById('btn-edit-name').addEventListener('click', () => {
-      document.getElementById('input-profile-name').value = cloudData.name;
-      document.getElementById('input-profile-bio').value = cloudData.bio;
-      editModal.classList.remove('hidden');
-    });
-    document.getElementById('btn-close-edit').addEventListener('click', () => editModal.classList.add('hidden'));
-    document.getElementById('btn-save-profile').addEventListener('click', async () => {
-      cloudData.name = document.getElementById('input-profile-name').value.trim() || 'Aether Adventurer';
-      cloudData.bio = document.getElementById('input-profile-bio').value.trim() || cloudData.bio;
-      renderProfileUI();
-      editModal.classList.add('hidden');
-      await saveCloudProfile();
-      showToast(currentUser ? '☁️ Profilku tersimpan di Cloud!' : '✨ Profilku diperbarui!');
+    document.getElementById('hud-avatar-btn').addEventListener('click', () => {
+      facePhotoInput.click();
     });
 
-    // =========================================================================
-    // AUTHENTICATION MODAL & FIREBASE AUTH LOGIC
-    // =========================================================================
-    const authModal = document.getElementById('modal-auth');
-    const tabLogin = document.getElementById('tab-login');
-    const tabRegister = document.getElementById('tab-register');
-    const authNameGroup = document.getElementById('auth-name-group');
-    const authSubmitBtn = document.getElementById('auth-submit-btn');
-    const authModalTitle = document.getElementById('auth-modal-title');
-    const authErrorMsg = document.getElementById('auth-error-msg');
-    let authMode = 'login';
+    const crystals = [];
+    const healingOrbs = [];
+    const enemies = [];
+    const particles = [];
 
-    function setAuthMode(mode) {
-      authMode = mode;
-      authErrorMsg.classList.add('hidden');
-      if (mode === 'login') {
-        tabLogin.classList.add('bg-zinc-900', 'text-white');
-        tabLogin.classList.remove('text-zinc-800');
-        tabRegister.classList.remove('bg-zinc-900', 'text-white');
-        tabRegister.classList.add('text-zinc-800');
-        authNameGroup.classList.add('hidden');
-        authModalTitle.textContent = 'Masuk ke Akun';
-        authSubmitBtn.textContent = 'Masuk Sekarang';
-      } else {
-        tabRegister.classList.add('bg-zinc-900', 'text-white');
-        tabRegister.classList.remove('text-zinc-800');
-        tabLogin.classList.remove('bg-zinc-900', 'text-white');
-        tabLogin.classList.add('text-zinc-800');
-        authNameGroup.classList.remove('hidden');
-        authModalTitle.textContent = 'Daftar Akun Baru';
-        authSubmitBtn.textContent = 'Buat Akun & Simpan Profil';
-      }
-    }
+    const crystalLocations = [
+      { x: -38, z: -32 },
+      { x: 46, z: -28 },
+      { x: -52, z: 44 },
+      { x: 54, z: 48 },
+      { x: 0, z: -78 }
+    ];
 
-    tabLogin.addEventListener('click', () => setAuthMode('login'));
-    tabRegister.addEventListener('click', () => setAuthMode('register'));
-    document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.add('hidden'));
+    function spawnCrystals() {
+      crystals.forEach(c => scene.remove(c.mesh));
+      crystals.length = 0;
 
-    function handleAuthButtonClick() {
-      if (!auth) {
-        showToast('⚠️ Isi firebaseConfig terlebih dahulu untuk mengaktifkan Login Cloud.');
-        return;
-      }
-      if (currentUser && !currentUser.isAnonymous) {
-        signOut(auth).then(() => {
-          showToast('👋 Berhasil keluar dari akun.');
+      const crystalGeo = new THREE.OctahedronGeometry(0.95, 0);
+      const crystalMat = new THREE.MeshStandardMaterial({
+        color: 0x22d3ee,
+        emissive: 0x06b6d4,
+        emissiveIntensity: 0.85,
+        roughness: 0.15,
+        metalness: 0.2
+      });
+
+      crystalLocations.forEach((loc, idx) => {
+        const group = new THREE.Group();
+        const y = getTerrainHeight(loc.x, loc.z) + 1.65;
+        group.position.set(loc.x, y, loc.z);
+
+        const gem = new THREE.Mesh(crystalGeo, crystalMat);
+        gem.castShadow = true;
+        group.add(gem);
+
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.3, 1.6, 0.35, 8),
+          new THREE.MeshStandardMaterial({ color: 0x334155, flatShading: true })
+        );
+        base.position.y = -1.45;
+        base.receiveShadow = true;
+        group.add(base);
+
+        const light = new THREE.PointLight(0x22d3ee, 1.4, 14);
+        group.add(light);
+
+        scene.add(group);
+        crystals.push({
+          id: idx,
+          mesh: group,
+          gem,
+          position: new THREE.Vector3(loc.x, y, loc.z),
+          collected: false,
+          phase: idx * 1.3
         });
-      } else {
-        setAuthMode('login');
-        authModal.classList.remove('hidden');
-      }
-    }
-
-    document.getElementById('nav-auth-btn').addEventListener('click', handleAuthButtonClick);
-    document.getElementById('btn-profile-auth-action').addEventListener('click', handleAuthButtonClick);
-
-    document.getElementById('auth-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!auth) return;
-      authErrorMsg.classList.add('hidden');
-
-      const email = document.getElementById('auth-input-email').value.trim();
-      const password = document.getElementById('auth-input-password').value;
-      const nameInput = document.getElementById('auth-input-name').value.trim();
-
-      authSubmitBtn.disabled = true;
-      authSubmitBtn.textContent = 'Memproses...';
-
-      try {
-        if (authMode === 'register') {
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          const heroName = nameInput || email.split('@')[0];
-          await updateProfile(cred.user, { displayName: heroName });
-          cloudData.name = heroName;
-          await saveCloudProfile();
-          showToast(`🎉 Akun ${heroName} berhasil dibuat!`);
-        } else {
-          await signInWithEmailAndPassword(auth, email, password);
-          showToast('✅ Berhasil masuk! Data profil & skor dimuat.');
-        }
-        authModal.classList.add('hidden');
-      } catch (err) {
-        authErrorMsg.textContent = err.message.replace('Firebase:', '').trim();
-        authErrorMsg.classList.remove('hidden');
-      } finally {
-        authSubmitBtn.disabled = false;
-        authSubmitBtn.textContent = authMode === 'login' ? 'Masuk Sekarang' : 'Buat Akun & Simpan Profil';
-      }
-    });
-
-    document.getElementById('btn-google-login').addEventListener('click', async () => {
-      if (!auth) return;
-      authErrorMsg.classList.add('hidden');
-      try {
-        const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
-        authModal.classList.add('hidden');
-        showToast('✅ Berhasil login dengan akun Google!');
-      } catch (err) {
-        authErrorMsg.textContent = err.message.replace('Firebase:', '').trim();
-        authErrorMsg.classList.remove('hidden');
-      }
-    });
-
-    if (auth) {
-      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-        signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
-      }
-
-      onAuthStateChanged(auth, async (user) => {
-        currentUser = user;
-        const navText = document.getElementById('nav-auth-text');
-        const navIcon = document.getElementById('nav-auth-icon');
-        const cloudStatus = document.getElementById('profile-cloud-status');
-        const profileActionBtn = document.getElementById('btn-profile-auth-action');
-
-        if (user && !user.isAnonymous) {
-          navIcon.textContent = '🟢';
-          navText.textContent = 'Keluar';
-          cloudStatus.textContent = `Tersinkron (${user.email || user.uid})`;
-          profileActionBtn.textContent = 'Keluar Akun';
-          await loadCloudProfile(user);
-        } else {
-          navIcon.textContent = '🔐';
-          navText.textContent = 'Masuk / Daftar';
-          cloudStatus.textContent = 'Mode Tamu (Login untuk simpan skor di cloud)';
-          profileActionBtn.textContent = 'Login / Buat Akun';
-        }
       });
     }
 
-    // Mini-Game: Crystal Rush Clicker (Saves High Score to Cloud!)
-    const mgModal = document.getElementById('modal-minigame');
-    const mgStartBtn = document.getElementById('mg-start-btn');
-    const mgTarget = document.getElementById('mg-target');
-    const mgScoreEl = document.getElementById('mg-score');
-    const mgTimerEl = document.getElementById('mg-timer');
-    const mgArena = document.getElementById('mg-arena');
-    let mgScore = 0;
-    let mgTime = 15;
-    let mgInterval = null;
+    function createEnemy(type, x, z) {
+      const group = new THREE.Group();
+      const y = getTerrainHeight(x, z);
+      group.position.set(x, y, z);
 
-    function moveCrystalTarget() {
-      const maxX = mgArena.clientWidth - 68;
-      const maxY = mgArena.clientHeight - 68;
-      mgTarget.style.left = `${Math.max(10, Math.floor(Math.random() * maxX))}px`;
-      mgTarget.style.top = `${Math.max(10, Math.floor(Math.random() * maxY))}px`;
+      let maxHp = 45;
+      let speed = 5.2;
+      let damage = 12;
+
+      if (type === 'slime') {
+        maxHp = 40;
+        speed = 4.6;
+        damage = 10;
+        const body = new THREE.Mesh(
+          new THREE.SphereGeometry(0.85, 10, 8),
+          new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.3, flatShading: true })
+        );
+        body.scale.set(1.15, 0.85, 1.15);
+        body.position.y = 0.72;
+        body.castShadow = true;
+        group.add(body);
+
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), eyeMat);
+        eyeL.position.set(-0.28, 0.85, 0.75);
+        const eyeR = eyeL.clone();
+        eyeR.position.x = 0.28;
+        group.add(eyeL, eyeR);
+      } else if (type === 'goblin') {
+        maxHp = 65;
+        speed = 6.4;
+        damage = 16;
+        const torso = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 1.2, 0.6),
+          new THREE.MeshStandardMaterial({ color: 0x9333ea, flatShading: true })
+        );
+        torso.position.y = 1.1;
+        torso.castShadow = true;
+        group.add(torso);
+
+        const head = new THREE.Mesh(
+          new THREE.BoxGeometry(0.7, 0.65, 0.65),
+          new THREE.MeshStandardMaterial({ color: 0x581c87, flatShading: true })
+        );
+        head.position.y = 2.05;
+        head.castShadow = true;
+        group.add(head);
+
+        const club = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 1.1, 0.22),
+          new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x9a3412, flatShading: true })
+        );
+        club.position.set(0.68, 1.15, 0.35);
+        club.rotation.x = Math.PI / 3;
+        group.add(club);
+      } else if (type === 'boss') {
+        maxHp = 160;
+        speed = 5.8;
+        damage = 24;
+
+        const body = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(1.25, 0),
+          new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6, flatShading: true })
+        );
+        body.position.y = 1.5;
+        body.castShadow = true;
+        group.add(body);
+
+        const core = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.65, 0),
+          new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.9 })
+        );
+        core.position.set(0, 1.55, 0.95);
+        group.add(core);
+
+        const crown = new THREE.Mesh(
+          new THREE.ConeGeometry(0.95, 0.9, 5),
+          new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.7, roughness: 0.2 })
+        );
+        crown.position.y = 2.95;
+        group.add(crown);
+      }
+
+      const hpBg = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 0.18),
+        new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })
+      );
+      hpBg.position.y = type === 'boss' ? 3.9 : 2.75;
+      group.add(hpBg);
+
+      const hpFill = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.42, 0.12),
+        new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide })
+      );
+      hpFill.position.set(0, hpBg.position.y, 0.01);
+      group.add(hpFill);
+
+      scene.add(group);
+
+      enemies.push({
+        type,
+        mesh: group,
+        hpBar: hpFill,
+        hpBg,
+        position: new THREE.Vector3(x, y, z),
+        homePos: new THREE.Vector3(x, y, z),
+        velocity: new THREE.Vector3(),
+        hp: maxHp,
+        maxHp,
+        speed,
+        damage,
+        radius: type === 'boss' ? 1.6 : 0.95,
+        attackCooldown: 0,
+        hurtTimer: 0,
+        patrolAngle: Math.random() * Math.PI * 2
+      });
     }
 
-    document.getElementById('btn-open-minigame').addEventListener('click', () => {
-      mgModal.classList.remove('hidden');
-    });
-    document.getElementById('btn-close-minigame').addEventListener('click', () => {
-      clearInterval(mgInterval);
-      mgTarget.classList.add('hidden');
-      mgStartBtn.classList.remove('hidden');
-      mgModal.classList.add('hidden');
+    function spawnAllEnemies() {
+      enemies.forEach(e => scene.remove(e.mesh));
+      enemies.length = 0;
+
+      const spawnConfigs = [
+        { type: 'slime', x: -20, z: -18 },
+        { type: 'slime', x: -35, z: -28 },
+        { type: 'goblin', x: -41, z: -34 },
+        { type: 'slime', x: 26, z: -20 },
+        { type: 'goblin', x: 44, z: -24 },
+        { type: 'goblin', x: 49, z: -31 },
+        { type: 'slime', x: -30, z: 32 },
+        { type: 'goblin', x: -50, z: 40 },
+        { type: 'slime', x: 32, z: 30 },
+        { type: 'goblin', x: 52, z: 44 },
+        { type: 'goblin', x: -8, z: -68 },
+        { type: 'goblin', x: 8, z: -68 },
+        { type: 'boss', x: 0, z: -73 }
+      ];
+
+      spawnConfigs.forEach(cfg => createEnemy(cfg.type, cfg.x, cfg.z));
+    }
+
+    function spawnParticles(pos, colorHex, count = 12, speed = 6) {
+      const geo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      for (let i = 0; i < count; i++) {
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(pos);
+        const angle = Math.random() * Math.PI * 2;
+        const up = 2 + Math.random() * speed;
+        const spd = 1.5 + Math.random() * speed;
+        scene.add(mesh);
+        particles.push({
+          mesh,
+          vel: new THREE.Vector3(Math.cos(angle) * spd, up, Math.sin(angle) * spd),
+          life: 0.45 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function spawnHealingOrb(pos) {
+      const mesh = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.45, 0),
+        new THREE.MeshBasicMaterial({ color: 0x4ade80 })
+      );
+      mesh.position.copy(pos).add(new THREE.Vector3(0, 1.0, 0));
+      scene.add(mesh);
+      healingOrbs.push({ mesh, position: mesh.position, phase: Math.random() * 6 });
+    }
+
+    // --------------------------------------------------------------------------
+    // INPUT HANDLING (KEYBOARD, MULTI-TOUCH CAMERA, VIRTUAL JOYSTICK)
+    // --------------------------------------------------------------------------
+    const keys = {};
+    let cameraYaw = 0;
+    let cameraPitch = 0.42;
+    let cameraDistance = 13.5;
+
+    let cameraTouchId = null;
+    let prevCamPos = { x: 0, y: 0 };
+    let isMouseDragging = false;
+    let mouseDownPos = { x: 0, y: 0 };
+
+    const joystickInput = { x: 0, y: 0, active: false, touchId: null };
+
+    // Auto-switch tampilan kontrol: Muncul di HP/Layar Sentuh, Hilang otomatis saat pakai Keyboard
+    const joyZoneEl = document.getElementById('touch-joystick-zone');
+    const mobileBtnsEl = document.getElementById('mobile-action-buttons');
+    const desktopHintEl = document.getElementById('desktop-controls-hint');
+
+    function setTouchControlsVisible(visible) {
+      if (visible) {
+        joyZoneEl.classList.remove('touch-controls-hidden');
+        mobileBtnsEl.classList.remove('touch-controls-hidden');
+        desktopHintEl.classList.add('touch-controls-hidden');
+      } else {
+        joyZoneEl.classList.add('touch-controls-hidden');
+        mobileBtnsEl.classList.add('touch-controls-hidden');
+        desktopHintEl.classList.remove('touch-controls-hidden');
+      }
+    }
+
+    // Deteksi awal: Jika perangkat memiliki layar sentuh (HP/Tablet), tampilkan joystick (termasuk saat Landscape)
+    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.matchMedia('(pointer: coarse)').matches;
+    setTouchControlsVisible(isTouchDevice);
+
+    // Jika layar disentuh, pastikan joystick & tombol HP muncul
+    window.addEventListener('touchstart', () => {
+      setTouchControlsVisible(true);
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      // Sembunyikan joystick secara otomatis saat pemain menggunakan keyboard untuk bermain
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyF', 'KeyJ'].includes(e.code)) {
+        setTouchControlsVisible(false);
+      }
+      if (!gameState.started || gameState.paused || gameState.gameOver || gameState.victory) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        triggerJump();
+      }
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        triggerDash();
+      }
+      if (e.code === 'KeyF' || e.code === 'KeyJ') {
+        triggerAttack();
+      }
     });
 
-    mgStartBtn.addEventListener('click', () => {
-      mgScore = 0;
-      mgTime = 15;
-      mgScoreEl.textContent = '0';
-      mgTimerEl.textContent = '15s';
-      mgStartBtn.classList.add('hidden');
-      mgTarget.classList.remove('hidden');
-      moveCrystalTarget();
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
 
-      clearInterval(mgInterval);
-      mgInterval = setInterval(async () => {
-        mgTime--;
-        mgTimerEl.textContent = `${mgTime}s`;
-        if (mgTime <= 0) {
-          clearInterval(mgInterval);
-          mgTarget.classList.add('hidden');
-          mgStartBtn.textContent = `Main Lagi (Skor: ${mgScore})`;
-          mgStartBtn.classList.remove('hidden');
-          if (mgScore > (cloudData.bestRush || 0)) {
-            cloudData.bestRush = mgScore;
-            renderProfileUI();
-            await saveCloudProfile();
-            showToast(`🏆 Rekor Baru Crystal Rush: ${mgScore}!`);
+    const domElement = renderer.domElement;
+
+    domElement.addEventListener('mousedown', (e) => {
+      if (!gameState.started || gameState.paused) return;
+      isMouseDragging = true;
+      prevCamPos = { x: e.clientX, y: e.clientY };
+      mouseDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isMouseDragging) return;
+      const dx = e.clientX - prevCamPos.x;
+      const dy = e.clientY - prevCamPos.y;
+      prevCamPos = { x: e.clientX, y: e.clientY };
+
+      cameraYaw -= dx * 0.0065;
+      cameraPitch = Math.max(0.14, Math.min(1.18, cameraPitch + dy * 0.0055));
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (isMouseDragging) {
+        const moveDist = Math.hypot(e.clientX - mouseDownPos.x, e.clientY - mouseDownPos.y);
+        if (moveDist < 6 && e.button === 0 && gameState.started && !gameState.paused && !gameState.gameOver && !gameState.victory) {
+          triggerAttack();
+        }
+      }
+      isMouseDragging = false;
+    });
+
+    domElement.addEventListener('touchstart', (e) => {
+      if (!gameState.started || gameState.paused) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (cameraTouchId === null && t.identifier !== joystickInput.touchId) {
+          cameraTouchId = t.identifier;
+          prevCamPos = { x: t.clientX, y: t.clientY };
+        }
+      }
+    }, { passive: true });
+
+    domElement.addEventListener('touchmove', (e) => {
+      if (cameraTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === cameraTouchId) {
+          const dx = t.clientX - prevCamPos.x;
+          const dy = t.clientY - prevCamPos.y;
+          prevCamPos = { x: t.clientX, y: t.clientY };
+          cameraYaw -= dx * 0.0075;
+          cameraPitch = Math.max(0.14, Math.min(1.18, cameraPitch + dy * 0.0065));
+        }
+      }
+    }, { passive: true });
+
+    const endCameraTouch = (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === cameraTouchId) {
+          cameraTouchId = null;
+        }
+      }
+    };
+    domElement.addEventListener('touchend', endCameraTouch);
+    domElement.addEventListener('touchcancel', endCameraTouch);
+
+    domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cameraDistance = Math.max(7, Math.min(24, cameraDistance + e.deltaY * 0.01));
+    }, { passive: false });
+
+    const joyZone = document.getElementById('touch-joystick-zone');
+    const joyKnob = document.getElementById('touch-joystick-knob');
+
+    joyZone.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const touch = e.changedTouches[0];
+      joystickInput.active = true;
+      joystickInput.touchId = touch.identifier;
+      updateJoystick(touch);
+    }, { passive: false });
+
+    joyZone.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joystickInput.touchId) {
+          updateJoystick(e.changedTouches[i]);
+        }
+      }
+    }, { passive: false });
+
+    const resetJoystick = (e) => {
+      if (e && e.changedTouches) {
+        let matched = false;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === joystickInput.touchId) matched = true;
+        }
+        if (!matched) return;
+      }
+      joystickInput.active = false;
+      joystickInput.touchId = null;
+      joystickInput.x = 0;
+      joystickInput.y = 0;
+      joyKnob.style.transform = `translate(0px, 0px)`;
+    };
+    joyZone.addEventListener('touchend', resetJoystick);
+    joyZone.addEventListener('touchcancel', resetJoystick);
+
+    function updateJoystick(touch) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.36;
+      let dx = touch.clientX - cx;
+      let dy = touch.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joystickInput.x = dx / maxR;
+      joystickInput.y = dy / maxR;
+    }
+
+    document.getElementById('btn-mobile-attack').addEventListener('touchstart', (e) => {
+      e.preventDefault(); e.stopPropagation(); triggerAttack();
+    }, { passive: false });
+    document.getElementById('btn-mobile-jump').addEventListener('touchstart', (e) => {
+      e.preventDefault(); e.stopPropagation(); triggerJump();
+    }, { passive: false });
+    document.getElementById('btn-mobile-dash').addEventListener('touchstart', (e) => {
+      e.preventDefault(); e.stopPropagation(); triggerDash();
+    }, { passive: false });
+
+    function triggerJump() {
+      if (player.onGround) {
+        player.velocity.y = player.jumpForce;
+        player.onGround = false;
+        sfx.playJump();
+        spawnParticles(player.position, 0xe2e8f0, 6, 3);
+      }
+    }
+
+    function triggerDash() {
+      if (player.dashCooldown <= 0 && player.stamina >= 30) {
+        player.stamina -= 30;
+        player.dashTimer = 0.22;
+        player.dashCooldown = 0.65;
+        player.invulnTimer = 0.32;
+        sfx.playDash();
+        spawnParticles(player.position.clone().add(new THREE.Vector3(0, 1, 0)), 0x38bdf8, 10, 5);
+      }
+    }
+
+    function triggerAttack() {
+      if (player.attackCooldown <= 0) {
+        player.attackTimer = 0.26;
+        player.attackCooldown = 0.42;
+        player.hasHitThisSwing = false;
+        sfx.playSlash();
+      }
+    }
+
+    function damagePlayer(amount) {
+      if (player.invulnTimer > 0 || gameState.gameOver || gameState.victory) return;
+      player.hp = Math.max(0, player.hp - amount);
+      player.invulnTimer = 0.75;
+      gameState.screenShake = 0.35;
+      sfx.playPlayerHurt();
+
+      const vig = document.getElementById('damage-vignette');
+      vig.style.opacity = '1';
+      setTimeout(() => { vig.style.opacity = '0'; }, 180);
+
+      updateHUD();
+
+      if (player.hp <= 0) {
+        endGame(false);
+      }
+    }
+
+    const radarCanvas = document.getElementById('radar-canvas');
+    const radarCtx = radarCanvas.getContext('2d');
+
+    function showBanner(text) {
+      const banner = document.getElementById('event-banner');
+      banner.textContent = text;
+      banner.classList.remove('hidden', 'toast-anim');
+      void banner.offsetWidth;
+      banner.classList.add('toast-anim');
+    }
+    window.showGameBanner = showBanner;
+
+    function updateHUD() {
+      document.getElementById('hp-text').textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
+      document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
+      document.getElementById('stamina-bar').style.width = `${(player.stamina / player.maxStamina) * 100}%`;
+      document.getElementById('dash-status').textContent = player.stamina >= 30 ? 'READY' : 'CHARGE';
+
+      document.getElementById('crystal-count').textContent = `${gameState.crystals} / ${TOTAL_CRYSTALS}`;
+      document.getElementById('kill-count').textContent = `${gameState.kills}`;
+
+      if (gameState.portalActive) {
+        document.getElementById('quest-objective').innerHTML =
+          `<span class="text-emerald-300 font-bold">Portal Aktif!</span> Kembali ke Portal Kuno di pusat peta.`;
+      } else {
+        document.getElementById('quest-objective').textContent =
+          `Kumpulkan 5 Kristal Mana (${gameState.crystals}/${TOTAL_CRYSTALS}).`;
+      }
+    }
+
+    function drawRadar() {
+      const w = radarCanvas.width;
+      const h = radarCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const scale = 0.65;
+
+      radarCtx.clearRect(0, 0, w, h);
+
+      radarCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      radarCtx.beginPath();
+      radarCtx.arc(cx, cy, cx - 2, 0, Math.PI * 2);
+      radarCtx.fill();
+
+      radarCtx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      radarCtx.lineWidth = 1;
+      radarCtx.beginPath();
+      radarCtx.arc(cx, cy, cx * 0.55, 0, Math.PI * 2);
+      radarCtx.stroke();
+
+      const cosA = Math.cos(-cameraYaw);
+      const sinA = Math.sin(-cameraYaw);
+
+      function toRadar(wx, wz) {
+        const dx = (wx - player.position.x) * scale;
+        const dz = (wz - player.position.z) * scale;
+        const rx = dx * cosA - dz * sinA;
+        const rz = dx * sinA + dz * cosA;
+        const dist = Math.hypot(rx, rz);
+        const maxR = cx - 7;
+        if (dist > maxR) {
+          return { x: cx + (rx / dist) * maxR, y: cy + (rz / dist) * maxR };
+        }
+        return { x: cx + rx, y: cy + rz };
+      }
+
+      const pPos = toRadar(0, 0);
+      radarCtx.fillStyle = '#fbbf24';
+      radarCtx.beginPath();
+      radarCtx.arc(pPos.x, pPos.y, 4, 0, Math.PI * 2);
+      radarCtx.fill();
+
+      crystals.forEach(c => {
+        if (c.collected) return;
+        const pt = toRadar(c.position.x, c.position.z);
+        radarCtx.fillStyle = '#22d3ee';
+        radarCtx.beginPath();
+        radarCtx.arc(pt.x, pt.y, 3.8, 0, Math.PI * 2);
+        radarCtx.fill();
+      });
+
+      enemies.forEach(e => {
+        if (e.hp <= 0) return;
+        const pt = toRadar(e.position.x, e.position.z);
+        radarCtx.fillStyle = e.type === 'boss' ? '#f43f5e' : '#ef4444';
+        radarCtx.beginPath();
+        radarCtx.arc(pt.x, pt.y, e.type === 'boss' ? 4.2 : 2.5, 0, Math.PI * 2);
+        radarCtx.fill();
+      });
+
+      radarCtx.fillStyle = '#ffffff';
+      radarCtx.beginPath();
+      radarCtx.moveTo(cx, cy - 5);
+      radarCtx.lineTo(cx - 4, cy + 4);
+      radarCtx.lineTo(cx + 4, cy + 4);
+      radarCtx.closePath();
+      radarCtx.fill();
+    }
+
+    function resolveWorldCollisions(pos, radius) {
+      const dist = Math.hypot(pos.x, pos.z);
+      const maxDist = WORLD_RADIUS - 6;
+      if (dist > maxDist) {
+        pos.x = (pos.x / dist) * maxDist;
+        pos.z = (pos.z / dist) * maxDist;
+      }
+
+      for (let i = 0; i < colliders.length; i++) {
+        const c = colliders[i];
+        const dx = pos.x - c.x;
+        const dz = pos.z - c.z;
+        const d = Math.hypot(dx, dz);
+        const minDist = radius + c.radius;
+        if (d < minDist && d > 0.001) {
+          const push = (minDist - d) / d;
+          pos.x += dx * push;
+          pos.z += dz * push;
+        }
+      }
+    }
+
+    function updatePlayer(dt) {
+      if (keys['KeyQ']) cameraYaw += 1.9 * dt;
+      if (keys['KeyE']) cameraYaw -= 1.9 * dt;
+
+      player.stamina = Math.min(player.maxStamina, player.stamina + 22 * dt);
+      if (player.dashCooldown > 0) player.dashCooldown -= dt;
+      if (player.invulnTimer > 0) player.invulnTimer -= dt;
+      if (player.attackCooldown > 0) player.attackCooldown -= dt;
+
+      let moveForward = 0;
+      let moveRight = 0;
+      if (keys['KeyW'] || keys['ArrowUp']) moveForward += 1;
+      if (keys['KeyS'] || keys['ArrowDown']) moveForward -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) moveRight += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) moveRight -= 1;
+
+      if (joystickInput.active) {
+        moveForward -= joystickInput.y;
+        moveRight += joystickInput.x;
+      }
+
+      const inputLen = Math.hypot(moveForward, moveRight);
+      if (inputLen > 1) {
+        moveForward /= inputLen;
+        moveRight /= inputLen;
+      }
+
+      const forwardDir = new THREE.Vector3(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
+      const rightDir = new THREE.Vector3(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
+
+      const moveDir = new THREE.Vector3()
+        .addScaledVector(forwardDir, moveForward)
+        .addScaledVector(rightDir, moveRight);
+
+      let currentSpeed = player.speed;
+      if (player.dashTimer > 0) {
+        player.dashTimer -= dt;
+        currentSpeed = player.speed * 2.55;
+        if (moveDir.lengthSq() < 0.01) {
+          moveDir.set(Math.sin(player.rotationY), 0, Math.cos(player.rotationY));
+        }
+      }
+
+      if (moveDir.lengthSq() > 0.001) {
+        moveDir.normalize();
+        player.position.x += moveDir.x * currentSpeed * dt;
+        player.position.z += moveDir.z * currentSpeed * dt;
+
+        const targetRot = Math.atan2(moveDir.x, moveDir.z);
+        let diff = targetRot - player.rotationY;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        player.rotationY += diff * Math.min(1, 14 * dt);
+      }
+
+      player.velocity.y -= 38 * dt;
+      player.position.y += player.velocity.y * dt;
+
+      resolveWorldCollisions(player.position, 0.65);
+
+      const groundY = getTerrainHeight(player.position.x, player.position.z);
+      if (player.position.y <= groundY) {
+        player.position.y = groundY;
+        player.velocity.y = 0;
+        player.onGround = true;
+      }
+
+      player.mesh.position.copy(player.position);
+      player.mesh.rotation.y = player.rotationY;
+
+      player.mesh.visible = !(player.invulnTimer > 0 && Math.floor(player.invulnTimer * 20) % 2 === 0 && player.dashTimer <= 0);
+
+      const isMoving = moveDir.lengthSq() > 0.01;
+      if (isMoving && player.onGround) {
+        player.animTime += dt * 12;
+        player.parts.leftLeg.rotation.x = Math.sin(player.animTime) * 0.65;
+        player.parts.rightLeg.rotation.x = -Math.sin(player.animTime) * 0.65;
+        player.parts.leftArm.rotation.x = -Math.sin(player.animTime) * 0.45;
+        player.parts.cape.rotation.x = 0.48 + Math.sin(player.animTime * 2) * 0.12;
+      } else {
+        player.animTime += dt * 3;
+        player.parts.leftLeg.rotation.x *= 0.85;
+        player.parts.rightLeg.rotation.x *= 0.85;
+        player.parts.leftArm.rotation.x = Math.sin(player.animTime) * 0.06;
+        player.parts.cape.rotation.x = 0.2 + Math.sin(player.animTime) * 0.05;
+      }
+
+      if (player.attackTimer > 0) {
+        player.attackTimer -= dt;
+        const progress = 1 - (player.attackTimer / 0.26);
+        player.parts.rightArm.rotation.x = -Math.PI * 0.65 + Math.sin(progress * Math.PI) * 1.6;
+        player.parts.rightArm.rotation.y = Math.cos(progress * Math.PI) * 0.9;
+        player.parts.slashArc.material.opacity = Math.sin(progress * Math.PI) * 0.85;
+        player.parts.slashArc.rotation.y = (progress - 0.5) * 1.4;
+
+        if (!player.hasHitThisSwing && progress > 0.25 && progress < 0.75) {
+          const forwardVec = new THREE.Vector3(Math.sin(player.rotationY), 0, Math.cos(player.rotationY));
+          let hitAny = false;
+
+          enemies.forEach(enemy => {
+            if (enemy.hp <= 0) return;
+            const toEnemy = new THREE.Vector3().subVectors(enemy.position, player.position);
+            toEnemy.y = 0;
+            const dist = toEnemy.length();
+            if (dist <= 3.6 + enemy.radius) {
+              toEnemy.normalize();
+              const dot = forwardVec.dot(toEnemy);
+              if (dot > 0.15) {
+                enemy.hp -= 25;
+                enemy.hurtTimer = 0.18;
+                enemy.velocity.addScaledVector(toEnemy, 13);
+                hitAny = true;
+                spawnParticles(enemy.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xfbbf24, 10, 6);
+
+                if (enemy.hp <= 0) {
+                  enemy.mesh.visible = false;
+                  gameState.kills++;
+                  spawnParticles(enemy.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xef4444, 18, 8);
+                  if (Math.random() < 0.65) {
+                    spawnHealingOrb(enemy.position);
+                  }
+                }
+              }
+            }
+          });
+
+          if (hitAny) {
+            player.hasHitThisSwing = true;
+            gameState.screenShake = 0.22;
+            gameState.hitstop = 0.04;
+            sfx.playHit();
           }
         }
-      }, 1000);
+      } else {
+        player.parts.rightArm.rotation.x *= 0.8;
+        player.parts.rightArm.rotation.y *= 0.8;
+        player.parts.slashArc.material.opacity = 0;
+      }
+    }
+
+    function updateEnemies(dt) {
+      enemies.forEach(enemy => {
+        if (enemy.hp <= 0) return;
+
+        if (enemy.attackCooldown > 0) enemy.attackCooldown -= dt;
+        if (enemy.hurtTimer > 0) enemy.hurtTimer -= dt;
+
+        enemy.hpBg.lookAt(camera.position);
+        enemy.hpBar.lookAt(camera.position);
+        const hpRatio = Math.max(0, enemy.hp / enemy.maxHp);
+        enemy.hpBar.scale.x = Math.max(0.001, hpRatio);
+
+        const toPlayer = new THREE.Vector3().subVectors(player.position, enemy.position);
+        toPlayer.y = 0;
+        const distToPlayer = toPlayer.length();
+
+        const aggroRange = enemy.type === 'boss' ? 24 : 16.5;
+        const attackRange = enemy.type === 'boss' ? 3.2 : 2.1;
+
+        if (distToPlayer < aggroRange) {
+          toPlayer.normalize();
+          enemy.mesh.rotation.y = Math.atan2(toPlayer.x, toPlayer.z);
+
+          if (distToPlayer > attackRange) {
+            enemy.position.x += toPlayer.x * enemy.speed * dt;
+            enemy.position.z += toPlayer.z * enemy.speed * dt;
+          } else if (enemy.attackCooldown <= 0) {
+            damagePlayer(enemy.damage);
+            enemy.attackCooldown = enemy.type === 'boss' ? 1.25 : 1.5;
+            enemy.velocity.addScaledVector(toPlayer, 6);
+          }
+        } else {
+          enemy.patrolAngle += dt * 0.7;
+          const targetX = enemy.homePos.x + Math.cos(enemy.patrolAngle) * 3.5;
+          const targetZ = enemy.homePos.z + Math.sin(enemy.patrolAngle) * 3.5;
+          const dx = targetX - enemy.position.x;
+          const dz = targetZ - enemy.position.z;
+          const d = Math.hypot(dx, dz);
+          if (d > 0.2) {
+            enemy.position.x += (dx / d) * (enemy.speed * 0.35) * dt;
+            enemy.position.z += (dz / d) * (enemy.speed * 0.35) * dt;
+            enemy.mesh.rotation.y = Math.atan2(dx, dz);
+          }
+        }
+
+        enemy.position.x += enemy.velocity.x * dt;
+        enemy.position.z += enemy.velocity.z * dt;
+        enemy.velocity.multiplyScalar(Math.pow(0.05, dt));
+
+        resolveWorldCollisions(enemy.position, enemy.radius);
+        enemy.position.y = getTerrainHeight(enemy.position.x, enemy.position.z);
+
+        if (enemy.type === 'slime') {
+          enemy.position.y += Math.abs(Math.sin(gameState.elapsedTime * 5 + enemy.patrolAngle)) * 0.35;
+        }
+
+        enemy.mesh.position.copy(enemy.position);
+      });
+    }
+
+    function updateWorldObjects(dt) {
+      crystals.forEach(c => {
+        if (c.collected) return;
+        c.phase += dt * 2.5;
+        c.gem.rotation.y += dt * 1.8;
+        c.gem.position.y = Math.sin(c.phase) * 0.28;
+
+        const dist = player.position.distanceTo(c.position);
+        if (dist < 2.6) {
+          c.collected = true;
+          c.mesh.visible = false;
+          gameState.crystals++;
+          sfx.playCrystal();
+          spawnParticles(c.position, 0x22d3ee, 22, 8);
+
+          if (gameState.crystals >= TOTAL_CRYSTALS) {
+            gameState.portalActive = true;
+            portalCoreMat.opacity = 0.85;
+            portalCoreMat.color.setHex(0xfbbf24);
+            portalLight.color.setHex(0xfbbf24);
+            portalLight.intensity = 3.5;
+            showBanner('🌟 Semua Crystal Terkumpul! Masuk ke Portal Kuno di Pusat Peta!');
+          } else {
+            showBanner(`💎 Mana Crystal Ditemukan! (${gameState.crystals}/${TOTAL_CRYSTALS})`);
+          }
+          updateHUD();
+        }
+      });
+
+      for (let i = healingOrbs.length - 1; i >= 0; i--) {
+        const orb = healingOrbs[i];
+        orb.phase += dt * 3;
+        orb.mesh.rotation.y += dt * 2.5;
+        orb.mesh.position.y = getTerrainHeight(orb.position.x, orb.position.z) + 0.9 + Math.sin(orb.phase) * 0.2;
+
+        if (player.position.distanceTo(orb.position) < 2.2) {
+          player.hp = Math.min(player.maxHp, player.hp + 25);
+          sfx.playHeal();
+          spawnParticles(orb.position, 0x4ade80, 12, 5);
+          scene.remove(orb.mesh);
+          healingOrbs.splice(i, 1);
+          showBanner('💚 +25 Health Restored!');
+          updateHUD();
+        }
+      }
+
+      portalCore.rotation.z = Math.sin(gameState.elapsedTime * 2) * 0.04;
+      if (gameState.portalActive) {
+        const distToPortal = Math.hypot(player.position.x, player.position.z + 2.2);
+        if (distToPortal < 3.4) {
+          endGame(true);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        p.vel.y -= 18 * dt;
+        p.mesh.position.addScaledVector(p.vel, dt);
+        p.mesh.scale.setScalar(Math.max(0.01, p.life * 1.4));
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          particles.splice(i, 1);
+        }
+      }
+    }
+
+    function updateCamera(dt) {
+      const targetPos = player.position.clone().add(new THREE.Vector3(0, 1.85, 0));
+
+      const offsetX = Math.sin(cameraYaw) * Math.cos(cameraPitch) * cameraDistance;
+      const offsetY = Math.sin(cameraPitch) * cameraDistance;
+      const offsetZ = Math.cos(cameraYaw) * Math.cos(cameraPitch) * cameraDistance;
+
+      const desiredCamPos = targetPos.clone().add(new THREE.Vector3(offsetX, offsetY, offsetZ));
+      const minCamY = getTerrainHeight(desiredCamPos.x, desiredCamPos.z) + 1.1;
+      if (desiredCamPos.y < minCamY) desiredCamPos.y = minCamY;
+
+      camera.position.lerp(desiredCamPos, Math.min(1, 14 * dt));
+
+      if (gameState.screenShake > 0) {
+        gameState.screenShake -= dt;
+        camera.position.x += (Math.random() - 0.5) * 0.45;
+        camera.position.y += (Math.random() - 0.5) * 0.45;
+      }
+
+      camera.lookAt(targetPos);
+
+      dirLight.position.set(player.position.x + 55, player.position.y + 95, player.position.z + 45);
+      dirLight.target.position.copy(player.position);
+    }
+
+    function resetGame() {
+      gameState.gameOver = false;
+      gameState.victory = false;
+      gameState.paused = false;
+      gameState.crystals = 0;
+      gameState.kills = 0;
+      gameState.portalActive = false;
+      gameState.elapsedTime = 0;
+
+      player.hp = player.maxHp;
+      player.stamina = player.maxStamina;
+      player.position.set(0, getTerrainHeight(0, 6), 6);
+      player.velocity.set(0, 0, 0);
+      player.rotationY = Math.PI;
+      player.invulnTimer = 0;
+      player.attackTimer = 0;
+
+      portalCoreMat.opacity = 0.22;
+      portalCoreMat.color.setHex(0x0ea5e9);
+      portalLight.color.setHex(0x38bdf8);
+      portalLight.intensity = 1.2;
+
+      healingOrbs.forEach(o => scene.remove(o.mesh));
+      healingOrbs.length = 0;
+
+      spawnCrystals();
+      spawnAllEnemies();
+      updateHUD();
+
+      document.getElementById('end-modal').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+    }
+
+    function endGame(isVictory) {
+      if (isVictory) {
+        gameState.victory = true;
+        sfx.playVictory();
+        document.getElementById('end-badge').textContent = 'Quest Completed';
+        document.getElementById('end-badge').className = 'inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-3 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        document.getElementById('end-title').textContent = 'AETHERIA RESTORED!';
+        document.getElementById('end-desc').textContent = 'Selamat! Kamu telah mengumpulkan seluruh Mana Crystal dan mengaktifkan Portal Kuno.';
+      } else {
+        gameState.gameOver = true;
+        document.getElementById('end-badge').textContent = 'Fallen in Battle';
+        document.getElementById('end-badge').className = 'inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-3 bg-rose-500/20 text-rose-300 border border-rose-400/40';
+        document.getElementById('end-title').textContent = 'YOU WERE DEFEATED';
+        document.getElementById('end-desc').textContent = 'Monster penjaga Aetheria terlalu tangguh. Bangkit kembali dan coba lagi!';
+      }
+
+      const mins = String(Math.floor(gameState.elapsedTime / 60)).padStart(2, '0');
+      const secs = String(Math.floor(gameState.elapsedTime % 60)).padStart(2, '0');
+      document.getElementById('end-crystals').textContent = `${gameState.crystals} / ${TOTAL_CRYSTALS}`;
+      document.getElementById('end-kills').textContent = `${gameState.kills}`;
+      document.getElementById('end-time').textContent = `${mins}:${secs}`;
+
+      if (window.saveGameProgressToCloud) {
+        window.saveGameProgressToCloud(isVictory, gameState.kills);
+      }
+
+      document.getElementById('end-modal').classList.remove('hidden');
+    }
+
+    async function requestLandscapeAndFullscreen() {
+      try {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement && docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        } else if (!document.webkitFullscreenElement && docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (_) {}
+      const portraitWarn = document.getElementById('portrait-warning');
+      if (portraitWarn && window.innerWidth < 768 && window.innerHeight > window.innerWidth) {
+        portraitWarn.classList.add('active-warning');
+      }
+    }
+
+    document.getElementById('btn-dismiss-portrait').addEventListener('click', () => {
+      document.getElementById('portrait-warning').classList.remove('active-warning');
     });
 
-    mgTarget.addEventListener('click', () => {
-      mgScore++;
-      mgScoreEl.textContent = String(mgScore);
-      moveCrystalTarget();
+    document.getElementById('btn-start').addEventListener('click', () => {
+      sfx.init();
+      requestLandscapeAndFullscreen();
+      gameState.started = true;
+      document.getElementById('start-screen').classList.add('hidden');
+      resetGame();
     });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      sfx.init();
+      resetGame();
+    });
+
+    document.getElementById('btn-help').addEventListener('click', () => {
+      gameState.paused = true;
+      document.getElementById('help-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-help').addEventListener('click', () => {
+      gameState.paused = false;
+      document.getElementById('help-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-audio').addEventListener('click', (e) => {
+      sfx.init();
+      const muted = sfx.toggleMute();
+      e.currentTarget.textContent = muted ? '🔇' : '🔊';
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      const dt = Math.min(rawDt, 0.05);
+
+      if (!gameState.started) {
+        const t = now * 0.00035;
+        camera.position.set(Math.sin(t) * 24, 13, Math.cos(t) * 24);
+        camera.lookAt(0, 3.5, 0);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (!gameState.paused && !gameState.gameOver && !gameState.victory) {
+        if (gameState.hitstop > 0) {
+          gameState.hitstop -= dt;
+        } else {
+          gameState.elapsedTime += dt;
+          updatePlayer(dt);
+          updateEnemies(dt);
+          updateWorldObjects(dt);
+          updateHUD();
+        }
+        updateCamera(dt);
+        drawRadar();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    spawnCrystals();
+    spawnAllEnemies();
+    lastTime = performance.now();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
