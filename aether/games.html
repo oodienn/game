@@ -298,17 +298,17 @@
     // =========================================================================
     const defaultFirebaseConfig = {
       apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
-      authDomain: "aetheria-4a824.firebaseapp.com",
-      projectId: "aetheria-4a824",
-      storageBucket: "aetheria-4a824.appspot.com",
-      messagingSenderId: "446418389094",
-      appId: "1:446418389094:web:d167915d258facbbbac5a7"
+  authDomain: "aetheria-4a824.firebaseapp.com",
+  projectId: "aetheria-4a824",
+  storageBucket: "aetheria-4a824.firebasestorage.app",
+  messagingSenderId: "446418389094",
+  appId: "1:446418389094:web:d167915d258facbbbac5a7"
     };
 
     const firebaseConfig = typeof __firebase_config !== 'undefined'
       ? JSON.parse(__firebase_config)
       : defaultFirebaseConfig;
-    const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'aetheria-web-portal';
+    const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'aetheria-4a824';
     const appId = String(rawAppId).replace(/[^a-zA-Z0-9_-]/g, '_');
 
     let auth = null;
