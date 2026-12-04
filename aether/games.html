@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aetheria: Shards of the Realm | oodienn</title>
+  <title>Aetheria: Shards of the Realm — 3D Action-Adventure</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -125,7 +125,7 @@
 
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between mb-1">
-                <span class="font-fantasy text-amber-300 font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center gap-1.5 truncate">
+                <span id="hud-hero-name" class="font-fantasy text-amber-300 font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center gap-1.5 truncate">
                   <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                   Aether Knight
                 </span>
@@ -231,6 +231,12 @@
           Shards of the Realm
         </p>
 
+        <!-- Account Sync Status Badge -->
+        <div id="game-auth-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-cyan-400/35 text-[11px] text-cyan-200 mb-3">
+          <span>👤</span>
+          <span id="game-auth-status">Mode Tamu (Login di Landing Page untuk simpan skor)</span>
+        </div>
+
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4 bg-slate-900/75 border border-amber-400/30 rounded-2xl p-3.5 mb-5">
           <div class="relative w-20 h-20 rounded-full p-1 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 shadow-lg shrink-0">
             <img id="start-avatar-preview" alt="Preview Karakter" class="w-full h-full object-cover rounded-full bg-slate-800" />
@@ -282,40 +288,42 @@
       </div>
     </div>
 
-    <!-- ==================== GAME OVER / VICTORY MODAL ==================== -->
-    <div id="end-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
-      <div class="fantasy-panel rounded-3xl max-w-md w-full p-7 text-center">
-        <div id="end-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-3 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-          Quest Completed
-        </div>
-        <h2 id="end-title" class="font-fantasy text-3xl sm:text-4xl font-black text-amber-300 mb-2">
-          REALM RESTORED!
-        </h2>
-        <p id="end-desc" class="text-slate-300 text-sm sm:text-base mb-6">
-          Kamu berhasil mengumpulkan seluruh Mana Crystal dan mengaktifkan Portal Aetheria!
-        </p>
-        <div class="flex justify-around bg-slate-900/70 rounded-2xl p-3.5 border border-slate-700 mb-6">
-          <div>
-            <div class="text-xs text-slate-400">Crystals</div>
-            <div id="end-crystals" class="text-lg font-extrabold text-cyan-300">5 / 5</div>
-          </div>
-          <div>
-            <div class="text-xs text-slate-400">Enemies Slain</div>
-            <div id="end-kills" class="text-lg font-extrabold text-rose-400">0</div>
-          </div>
-          <div>
-            <div class="text-xs text-slate-400">Waktu</div>
-            <div id="end-time" class="text-lg font-extrabold text-amber-300">00:00</div>
-          </div>
-        </div>
-        <button id="btn-restart" class="fantasy-btn w-full py-3.5 rounded-2xl text-slate-950 font-fantasy font-black text-base uppercase tracking-wider cursor-pointer">
-          Main Lagi
-        </button>
-      </div>
-    </div>
-  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-  <script>
+    // =========================================================================
+    // KONFIGURASI FIREBASE (Samakan dengan firebaseConfig di index.html)
+    // =========================================================================
+    const defaultFirebaseConfig = {
+      apiKey: "GANTI_DENGAN_API_KEY_KAMU",
+      authDomain: "GANTI_DENGAN_PROJECT_ID.firebaseapp.com",
+      projectId: "GANTI_DENGAN_PROJECT_ID",
+      storageBucket: "GANTI_DENGAN_PROJECT_ID.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:000000000000"
+    };
+
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : defaultFirebaseConfig;
+    const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'aetheria-web-portal';
+    const appId = String(rawAppId).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+    let auth = null;
+    let db = null;
+    let activeUser = null;
+    let userCloudProfile = { name: 'Aether Knight', avatarDataUrl: '', aetheriaWins: 0, totalKills: 0 };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    } catch (e) {
+      console.warn('Firebase config belum diisi:', e);
+    }
+
     /**
      * ============================================================================
      * AETHERIA: SHARDS OF THE REALM
@@ -1028,17 +1036,66 @@
       scene.add(player.mesh);
 
       applyCharacterFaceTexture(null);
-
-      // Load saved photo from Landing Page Profile (localStorage) if present
-      const savedMenuPhoto = localStorage.getItem('aetheria_custom_face');
-      if (savedMenuPhoto) {
-        const savedImg = new Image();
-        savedImg.onload = () => applyCharacterFaceTexture(savedImg);
-        savedImg.src = savedMenuPhoto;
-      }
     }
 
     buildHeroMesh();
+
+    // Sync Cloud Profile (Name, Custom Face Photo, Wins & Kills)
+    async function syncGameCloudProfile(user) {
+      const statusEl = document.getElementById('game-auth-status');
+      const heroNameEl = document.getElementById('hud-hero-name');
+      if (!user || user.isAnonymous || !db) {
+        statusEl.textContent = 'Mode Tamu (Login di Landing Page untuk simpan skor)';
+        return;
+      }
+      try {
+        const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+        const snap = await getDoc(userRef);
+        if (snap.exists()) {
+          userCloudProfile = { ...userCloudProfile, ...snap.data() };
+        } else {
+          userCloudProfile.name = user.displayName || user.email?.split('@')[0] || 'Aether Knight';
+        }
+        statusEl.textContent = `☁️ Akun Aktif: ${userCloudProfile.name}`;
+        heroNameEl.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span> ${userCloudProfile.name}`;
+        if (userCloudProfile.avatarDataUrl) {
+          const img = new Image();
+          img.onload = () => applyCharacterFaceTexture(img);
+          img.src = userCloudProfile.avatarDataUrl;
+        }
+      } catch (err) {
+        console.error('Gagal memuat profil cloud di game:', err);
+      }
+    }
+
+    async function saveGameProgressToCloud(isVictory, killsEarned) {
+      if (!activeUser || activeUser.isAnonymous || !db) return;
+      try {
+        userCloudProfile.totalKills = (userCloudProfile.totalKills || 0) + killsEarned;
+        if (isVictory) {
+          userCloudProfile.aetheriaWins = (userCloudProfile.aetheriaWins || 0) + 1;
+        }
+        const userRef = doc(db, 'artifacts', appId, 'users', activeUser.uid, 'profile', 'main');
+        await setDoc(userRef, {
+          totalKills: userCloudProfile.totalKills,
+          aetheriaWins: userCloudProfile.aetheriaWins,
+          avatarDataUrl: userCloudProfile.avatarDataUrl || '',
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.error('Gagal menyimpan skor ke cloud:', err);
+      }
+    }
+
+    if (auth) {
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+      }
+      onAuthStateChanged(auth, (user) => {
+        activeUser = user;
+        syncGameCloudProfile(user);
+      });
+    }
 
     const facePhotoInput = document.getElementById('face-photo-input');
     facePhotoInput.addEventListener('change', (e) => {
@@ -1047,13 +1104,17 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           applyCharacterFaceTexture(img);
           try {
             const c = document.createElement('canvas');
             c.width = 256; c.height = 256;
             c.getContext('2d').drawImage(img, 0, 0, 256, 256);
-            localStorage.setItem('aetheria_custom_face', c.toDataURL('image/jpeg', 0.85));
+            userCloudProfile.avatarDataUrl = c.toDataURL('image/jpeg', 0.82);
+            if (activeUser && !activeUser.isAnonymous && db) {
+              const userRef = doc(db, 'artifacts', appId, 'users', activeUser.uid, 'profile', 'main');
+              await setDoc(userRef, { avatarDataUrl: userCloudProfile.avatarDataUrl }, { merge: true });
+            }
           } catch (_) {}
           showBanner('✨ Foto wajah berhasil dipasang ke karakter 3D!');
         };
@@ -1062,10 +1123,14 @@
       reader.readAsDataURL(file);
     });
 
-    document.getElementById('btn-reset-face').addEventListener('click', () => {
+    document.getElementById('btn-reset-face').addEventListener('click', async () => {
       facePhotoInput.value = '';
-      localStorage.removeItem('aetheria_custom_face');
+      userCloudProfile.avatarDataUrl = '';
       applyCharacterFaceTexture(null);
+      if (activeUser && !activeUser.isAnonymous && db) {
+        const userRef = doc(db, 'artifacts', appId, 'users', activeUser.uid, 'profile', 'main');
+        await setDoc(userRef, { avatarDataUrl: '' }, { merge: true });
+      }
     });
 
     document.getElementById('hud-avatar-btn').addEventListener('click', () => {
@@ -1989,6 +2054,9 @@
       document.getElementById('end-crystals').textContent = `${gameState.crystals} / ${TOTAL_CRYSTALS}`;
       document.getElementById('end-kills').textContent = `${gameState.kills}`;
       document.getElementById('end-time').textContent = `${mins}:${secs}`;
+
+      // Simpan skor kemenangan & jumlah musuh dikalahkan ke akun Cloud
+      saveGameProgressToCloud(isVictory, gameState.kills);
 
       document.getElementById('end-modal').classList.remove('hidden');
     }
