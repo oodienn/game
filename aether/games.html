@@ -80,6 +80,10 @@
     #touch-joystick-zone {
       touch-action: none;
     }
+    /* Kontrol sentuh dikendalikan otomatis oleh JS (muncul di HP/touch, hilang saat pakai keyboard) */
+    .touch-controls-hidden {
+      display: none !important;
+    }
     /* Peringatan rotasi lanskap di HP jika masih mode potret */
     #portrait-warning {
       display: none;
@@ -205,19 +209,19 @@
       <div class="w-full flex items-end justify-between">
         <!-- Left Bottom: Mobile Virtual Joystick + Single Back Button -->
         <div class="flex flex-col items-start gap-2 pointer-events-auto">
-          <div id="touch-joystick-zone" class="md:hidden relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-slate-900/55 border-2 border-amber-400/40 backdrop-blur-sm flex items-center justify-center">
+          <div id="touch-joystick-zone" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-slate-900/55 border-2 border-amber-400/40 backdrop-blur-sm flex items-center justify-center">
             <div id="touch-joystick-knob" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-400/85 border border-amber-200 shadow-lg transform translate-x-0 translate-y-0"></div>
           </div>
 
           <!-- Single Back Button to Landing Page (../index.html) -->
-          <a href="../" class="fantasy-panel hover:border-amber-300 rounded-xl px-3 py-1.5 text-amber-200 font-bold text-xs no-underline flex items-center gap-1.5 transition">
+          <a href="../index.html" class="fantasy-panel hover:border-amber-300 rounded-xl px-3 py-1.5 text-amber-200 font-bold text-xs no-underline flex items-center gap-1.5 transition">
             <span>←</span>
-            <span>Home</span>
+            <span>Kembali</span>
           </a>
         </div>
 
         <!-- Desktop Subtle Controls Hint -->
-        <div class="hidden md:flex mx-auto fantasy-panel rounded-full px-5 py-2 items-center gap-4 text-xs text-slate-200/90">
+        <div id="desktop-controls-hint" class="hidden md:flex mx-auto fantasy-panel rounded-full px-5 py-2 items-center gap-4 text-xs text-slate-200/90">
           <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">WASD</kbd> Gerak</span>
           <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">Mouse Drag</kbd> Kamera</span>
           <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">Klik Kiri / F</kbd> Serang</span>
@@ -225,8 +229,8 @@
           <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300 font-bold">Shift</kbd> Dash</span>
         </div>
 
-        <!-- Mobile Action Buttons (Visible on Phone/Tablet) -->
-        <div class="pointer-events-auto md:hidden flex items-center gap-2">
+        <!-- Mobile Action Buttons (Auto-shown on touch/HP, hidden when keyboard is used) -->
+        <div id="mobile-action-buttons" class="pointer-events-auto flex items-center gap-2">
           <button id="btn-mobile-dash" class="w-11 h-11 rounded-full bg-sky-600/85 border border-sky-300 text-white font-bold text-[10px] shadow-lg active:scale-90">DASH</button>
           <button id="btn-mobile-jump" class="w-11 h-11 rounded-full bg-emerald-600/85 border border-emerald-300 text-white font-bold text-[10px] shadow-lg active:scale-90">JUMP</button>
           <button id="btn-mobile-attack" class="w-14 h-14 rounded-full bg-amber-500/90 border-2 border-amber-200 text-slate-950 font-black text-xs shadow-xl active:scale-90">SLASH</button>
@@ -1617,8 +1621,38 @@
 
     const joystickInput = { x: 0, y: 0, active: false, touchId: null };
 
+    // Auto-switch tampilan kontrol: Muncul di HP/Layar Sentuh, Hilang otomatis saat pakai Keyboard
+    const joyZoneEl = document.getElementById('touch-joystick-zone');
+    const mobileBtnsEl = document.getElementById('mobile-action-buttons');
+    const desktopHintEl = document.getElementById('desktop-controls-hint');
+
+    function setTouchControlsVisible(visible) {
+      if (visible) {
+        joyZoneEl.classList.remove('touch-controls-hidden');
+        mobileBtnsEl.classList.remove('touch-controls-hidden');
+        desktopHintEl.classList.add('touch-controls-hidden');
+      } else {
+        joyZoneEl.classList.add('touch-controls-hidden');
+        mobileBtnsEl.classList.add('touch-controls-hidden');
+        desktopHintEl.classList.remove('touch-controls-hidden');
+      }
+    }
+
+    // Deteksi awal: Jika perangkat memiliki layar sentuh (HP/Tablet), tampilkan joystick (termasuk saat Landscape)
+    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.matchMedia('(pointer: coarse)').matches;
+    setTouchControlsVisible(isTouchDevice);
+
+    // Jika layar disentuh, pastikan joystick & tombol HP muncul
+    window.addEventListener('touchstart', () => {
+      setTouchControlsVisible(true);
+    }, { passive: true });
+
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
+      // Sembunyikan joystick secara otomatis saat pemain menggunakan keyboard untuk bermain
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyF', 'KeyJ'].includes(e.code)) {
+        setTouchControlsVisible(false);
+      }
       if (!gameState.started || gameState.paused || gameState.gameOver || gameState.victory) return;
 
       if (e.code === 'Space') {
