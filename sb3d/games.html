@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Street Brawl 3D | oodienn</title>
+    <title>Street Brawl 3D: PvP Arcade Fighter | oodienn</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 -->
@@ -26,6 +26,10 @@
             background-color: #05070e;
             font-family: 'Inter', sans-serif;
             color: #f8fafc;
+        }
+        input {
+            user-select: text;
+            -webkit-user-select: text;
         }
         .font-arcade {
             font-family: 'Orbitron', sans-serif;
@@ -122,6 +126,67 @@
     <!-- Toast Notification Container (No alert() used) -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-11/12 max-w-md items-center"></div>
 
+    <!-- ==================== AUTH MODAL (LOGIN / REGISTER / GOOGLE) ==================== -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-md w-full border-cyan-400/40 relative">
+            <button id="close-auth-modal-btn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">
+                ✕
+            </button>
+            <div class="text-center mb-4">
+                <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 to-fuchsia-600 font-arcade font-black text-lg mb-2 shadow-lg">
+                    SB
+                </div>
+                <h2 class="font-arcade font-black text-xl text-white tracking-wide">AKUN FIGHTER CLOUD</h2>
+                <p class="text-xs text-slate-300 mt-0.5">Simpan profil, statistik PvP & rekor Survival kamu</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-700/70 mb-4">
+                <button id="tab-login-btn" class="btn-arcade py-2 rounded-lg text-xs font-bold bg-cyan-500/25 border border-cyan-400 text-cyan-200">
+                    Masuk (Login)
+                </button>
+                <button id="tab-register-btn" class="btn-arcade py-2 rounded-lg text-xs font-bold bg-transparent border border-transparent text-slate-400">
+                    Daftar Baru (Register)
+                </button>
+            </div>
+
+            <!-- Error Box -->
+            <div id="auth-error-box" class="hidden mb-3 px-3 py-2 rounded-xl bg-rose-950/80 border border-rose-500/60 text-rose-200 text-xs leading-snug"></div>
+
+            <!-- Auth Form -->
+            <form id="auth-form" class="flex flex-col gap-3">
+                <div id="auth-name-field" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Fighter</label>
+                    <input id="auth-name-input" type="text" maxlength="14" placeholder="Contoh: RyuShadow"
+                        class="w-full bg-slate-900/90 border border-slate-600 focus:border-cyan-400 outline-none rounded-xl px-3.5 py-2.5 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Email</label>
+                    <input id="auth-email-input" type="email" required placeholder="nama@email.com"
+                        class="w-full bg-slate-900/90 border border-slate-600 focus:border-cyan-400 outline-none rounded-xl px-3.5 py-2.5 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+                    <input id="auth-password-input" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+                        class="w-full bg-slate-900/90 border border-slate-600 focus:border-cyan-400 outline-none rounded-xl px-3.5 py-2.5 text-sm text-white">
+                </div>
+                <button id="auth-submit-btn" type="submit" class="btn-arcade w-full py-2.5 mt-1 rounded-xl font-arcade font-bold text-sm text-white bg-gradient-to-r from-cyan-500 to-blue-600 shadow-lg">
+                    MASUK SEKARANG
+                </button>
+            </form>
+
+            <div class="flex items-center gap-3 my-4">
+                <div class="flex-1 h-px bg-slate-700/80"></div>
+                <span class="text-[11px] text-slate-400">atau</span>
+                <div class="flex-1 h-px bg-slate-700/80"></div>
+            </div>
+
+            <button id="google-login-btn" type="button" class="btn-arcade w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-100 bg-slate-800/90 hover:bg-slate-700 border border-slate-600 flex items-center justify-center gap-2">
+                <span>🌐</span> Lanjutkan dengan Google
+            </button>
+        </div>
+    </div>
+
     <!-- ==================== LOBBY UI ==================== -->
     <div id="lobby-screen" class="ui-layer flex flex-col justify-between p-3 sm:p-5 overflow-y-auto custom-scroll pointer-auto">
         <!-- Top Header -->
@@ -134,13 +199,26 @@
                     <h1 class="font-arcade font-black text-lg sm:text-2xl tracking-wider bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400 bg-clip-text text-transparent">
                         STREET BRAWL 3D
                     </h1>
-                    <p class="text-[11px] sm:text-xs text-slate-300 tracking-wide">PvP ARCADE FIGHTER • GLSL SHADER EDITION</p>
+                    <p class="text-[11px] sm:text-xs text-slate-300 tracking-wide">PvP ARCADE FIGHTER • OODIENN EDITION</p>
                 </div>
             </div>
 
-            <!-- Profile & Stats Pill -->
-            <div class="glass-panel px-4 py-2 rounded-2xl flex items-center gap-3 sm:gap-4">
-                <div class="flex flex-col">
+            <!-- Profile, Account & Stats Pill -->
+            <div class="glass-panel px-4 py-2.5 rounded-2xl flex flex-wrap items-center gap-3 sm:gap-4">
+                <div class="flex flex-col gap-1">
+                    <!-- Account Badge & Auth Button -->
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="account-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600/80 text-slate-300 truncate max-w-[165px]">
+                            👤 Mode Tamu
+                        </span>
+                        <span id="account-sync-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-900/70 border border-emerald-500/40 text-emerald-300">
+                            ☁️ Sinkron Akun
+                        </span>
+                        <button id="auth-action-btn" class="btn-arcade bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-lg">
+                            Login / Daftar
+                        </button>
+                    </div>
+                    <!-- Fighter Name & Save -->
                     <div class="flex items-center gap-2">
                         <input id="player-name-input" type="text" maxlength="14" value="Fighter"
                             class="bg-slate-800/80 border border-slate-600/60 focus:border-cyan-400 outline-none rounded-lg px-2.5 py-1 text-xs sm:text-sm font-bold text-white w-28 sm:w-36"
@@ -149,11 +227,11 @@
                             Simpan
                         </button>
                     </div>
-                    <div class="flex items-center gap-3 mt-1 text-[11px] text-slate-300">
+                    <!-- Stats -->
+                    <div class="flex items-center gap-2.5 text-[11px] text-slate-300">
                         <span>PvP Menang: <strong id="stat-pvp-wins" class="text-cyan-400">0</strong></span>
                         <span>•</span>
                         <span>Rekor Survival: <strong id="stat-survival-best" class="text-amber-400">0</strong></span>
-                        <span id="cloud-status" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Tamu</span>
                     </div>
                 </div>
                 <button id="mute-btn" title="Suara" class="btn-arcade w-9 h-9 rounded-xl bg-slate-800/90 border border-slate-600/50 flex items-center justify-center text-lg">
@@ -349,7 +427,7 @@
 
         <!-- Footer -->
         <footer class="w-full max-w-7xl mx-auto text-center text-[11px] text-slate-400">
-            Mendukung Keyboard Desktop & Kontrol Sentuh Mobile • Powered by Three.js Custom GLSL Shaders
+            Street Brawl 3D • oodienn • Mendukung Keyboard Desktop & Kontrol Sentuh Mobile • Three.js Custom GLSL Shaders
         </footer>
     </div>
 
@@ -496,8 +574,29 @@
     <!-- ==================== MAIN GAME & FIREBASE SCRIPT ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
+            GoogleAuthProvider,
+            signOut,
+            updateProfile,
+            onAuthStateChanged,
+            signInWithCustomToken
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            updateDoc,
+            onSnapshot,
+            deleteDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
         // 1. TOAST NOTIFICATION HELPER (NO ALERT/CONFIRM)
@@ -518,7 +617,7 @@
                 el.style.opacity = '0';
                 el.style.transform = 'translateY(-8px)';
                 setTimeout(() => el.remove(), 300);
-            }, 3000);
+            }, 3400);
         }
 
         // =========================================================================
@@ -588,8 +687,24 @@
         const sfx = new SoundFX();
 
         // =========================================================================
-        // 3. GLOBAL STATE & RULES
+        // 3. FIREBASE CONFIG & GLOBAL STATE
         // =========================================================================
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
+            authDomain: "aetheria-4a824.firebaseapp.com",
+            projectId: "aetheria-4a824",
+            storageBucket: "aetheria-4a824.firebasestorage.app",
+            messagingSenderId: "446418389094",
+            appId: "1:446418389094:web:d167915d258facbbbac5a7"
+        };
+        const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+            ? JSON.parse(__firebase_config)
+            : defaultFirebaseConfig;
+        const rawAppId = (typeof __app_id !== 'undefined' && __app_id)
+            ? __app_id
+            : 'aetheria-web-portal';
+        const safeAppId = String(rawAppId).split('/')[0] || 'aetheria-web-portal';
+
         const appState = {
             screen: 'lobby', // 'lobby' | 'battle'
             mode: 'arcade',  // 'arcade' | 'pvp' | 'survival' | 'training' | 'sudden_death'
@@ -613,84 +728,171 @@
             db: null,
             auth: null,
             user: null,
-            appId: typeof __app_id !== 'undefined' ? __app_id : 'street-brawl-3d',
+            authTab: 'login', // 'login' | 'register'
             pvp: {
                 roomCode: null,
                 role: null, // 'host' (P1) | 'guest' (P2)
                 unsub: null,
-                lastSync: 0
+                lastSync: 0,
+                hostProfile: null,
+                guestProfile: null,
+                localProjSeq: 0,
+                localSuperSeq: 0,
+                lastRemoteProjSeq: 0,
+                lastRemoteSuperSeq: 0
             }
         };
 
         // =========================================================================
-        // 4. FIREBASE INITIALIZATION & PROFILE SYNC
+        // 4. FIREBASE INITIALIZATION, AUTH & PROFILE SYNC
         // =========================================================================
-        async function initFirebase() {
-            const statusEl = document.getElementById('cloud-status');
+        function initFirebase() {
             try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    statusEl.textContent = 'Offline (Lokal)';
-                    return;
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
                 appState.auth = getAuth(app);
                 appState.db = getFirestore(app);
 
-                // RULE 3: Auth before any Firestore query
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(appState.auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(appState.auth);
-                }
-                appState.user = appState.auth.currentUser;
-                statusEl.textContent = 'Cloud Aktif';
-                statusEl.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-900/70 text-emerald-300';
+                // Handle Google redirect result if returning from redirect
+                getRedirectResult(appState.auth).catch((err) => {
+                    if (err && err.message) showToast(`Login Google gagal: ${err.message}`, 'error');
+                });
 
-                await loadProfileFromCloud();
+                // Listen to auth state changes
+                onAuthStateChanged(appState.auth, async (user) => {
+                    appState.user = user;
+                    updateAuthHeaderUI(user);
+
+                    if (user && !user.isAnonymous) {
+                        await loadProfileFromCloud(user);
+                    } else if (!user) {
+                        // Sign in anonymously in background so Firestore works seamlessly
+                        try {
+                            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                                await signInWithCustomToken(appState.auth, __initial_auth_token);
+                            } else {
+                                await signInAnonymously(appState.auth);
+                            }
+                        } catch (e) {
+                            console.warn('Background anon auth:', e);
+                        }
+                    }
+                });
             } catch (err) {
-                console.warn('Firebase init fallback:', err);
-                statusEl.textContent = 'Mode Lokal';
+                console.error('Firebase init error:', err);
+                showToast(`Gagal memuat Firebase: ${err.message}`, 'error');
             }
         }
 
-        async function loadProfileFromCloud() {
-            if (!appState.db || !appState.user) return;
+        // Guarantees auth.currentUser exists before PvP or Cloud operations
+        async function ensureAuth() {
+            if (!appState.auth || !appState.db) {
+                initFirebase();
+            }
+            if (!appState.auth) throw new Error('Firebase Auth belum siap.');
+            if (appState.auth.currentUser) {
+                appState.user = appState.auth.currentUser;
+                return appState.user;
+            }
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                const cred = await signInWithCustomToken(appState.auth, __initial_auth_token);
+                appState.user = cred.user;
+                return cred.user;
+            }
+            const cred = await signInAnonymously(appState.auth);
+            appState.user = cred.user;
+            return cred.user;
+        }
+
+        function getDerivedAccountName(user, profileData = null) {
+            if (profileData && profileData.name && profileData.name.trim()) {
+                return profileData.name.trim().slice(0, 14);
+            }
+            if (user && user.displayName && user.displayName.trim()) {
+                return user.displayName.trim().slice(0, 14);
+            }
+            if (user && user.email) {
+                return user.email.split('@')[0].slice(0, 14);
+            }
+            return appState.profile.name || 'Fighter';
+        }
+
+        function updateAuthHeaderUI(user) {
+            const badge = document.getElementById('account-status-badge');
+            const syncBadge = document.getElementById('account-sync-badge');
+            const actionBtn = document.getElementById('auth-action-btn');
+
+            if (user && !user.isAnonymous) {
+                const displayName = getDerivedAccountName(user, appState.profile);
+                badge.textContent = `☁️ Akun: ${displayName}`;
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-950/80 border border-cyan-400/60 text-cyan-200 truncate max-w-[165px]';
+                syncBadge.classList.remove('hidden');
+                actionBtn.textContent = 'Keluar';
+                actionBtn.className = 'btn-arcade bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-lg';
+            } else {
+                badge.textContent = '👤 Mode Tamu';
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600/80 text-slate-300 truncate max-w-[165px]';
+                syncBadge.classList.add('hidden');
+                actionBtn.textContent = 'Login / Daftar';
+                actionBtn.className = 'btn-arcade bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-lg';
+            }
+        }
+
+        async function loadProfileFromCloud(user) {
+            if (!appState.db || !user) return;
             try {
-                // RULE 1: Strict private user path
-                const ref = doc(appState.db, 'artifacts', appState.appId, 'users', appState.user.uid, 'profile', 'main');
+                const ref = doc(appState.db, 'artifacts', safeAppId, 'users', user.uid, 'profile', 'main');
                 const snap = await getDoc(ref);
+                let data = null;
                 if (snap.exists()) {
-                    const data = snap.data();
+                    data = snap.data();
                     Object.assign(appState.profile, data);
-                    applyProfileToUI();
-                    rebuildFighterMesh(p1, appState.profile);
                 }
-            } catch (e) {
-                console.warn('Load profile failed:', e);
+                // Automatic account name sync
+                appState.profile.name = getDerivedAccountName(user, data);
+                applyProfileToUI();
+                updateAuthHeaderUI(user);
+                rebuildFighterMesh(p1, appState.profile);
+
+                // Ensure initial profile doc exists for new non-anonymous users
+                if (!snap.exists() && !user.isAnonymous) {
+                    await setDoc(ref, appState.profile, { merge: true });
+                }
+            } catch (err) {
+                console.warn('Load profile failed:', err);
+                showToast(`Gagal sinkron profil: ${err.message}`, 'warn');
             }
         }
 
         async function saveProfileToCloud(silent = false) {
-            appState.profile.name = (document.getElementById('player-name-input').value.trim() || 'Fighter').slice(0, 14);
+            const inputName = (document.getElementById('player-name-input').value.trim() || 'Fighter').slice(0, 14);
+            appState.profile.name = inputName;
             updateStatsUI();
-            if (!appState.db || !appState.user) {
-                if (!silent) showToast('Profil disimpan secara lokal!', 'success');
-                return;
-            }
+
             try {
-                const ref = doc(appState.db, 'artifacts', appState.appId, 'users', appState.user.uid, 'profile', 'main');
-                await setDoc(ref, appState.profile, { merge: true });
+                const user = await ensureAuth();
+                const ref = doc(appState.db, 'artifacts', safeAppId, 'users', user.uid, 'profile', 'main');
+                await setDoc(ref, {
+                    name: appState.profile.name,
+                    giColor: appState.profile.giColor,
+                    accentColor: appState.profile.accentColor,
+                    faceStyle: appState.profile.faceStyle,
+                    pvpWins: appState.profile.pvpWins || 0,
+                    survivalBest: appState.profile.survivalBest || 0
+                }, { merge: true });
+
+                if (!user.isAnonymous) {
+                    await updateProfile(user, { displayName: appState.profile.name }).catch(() => {});
+                    updateAuthHeaderUI(user);
+                }
                 if (!silent) showToast('Profil & statistik tersimpan ke Cloud!', 'success');
-            } catch (e) {
-                if (!silent) showToast('Gagal menyimpan ke Cloud.', 'error');
+            } catch (err) {
+                if (!silent) showToast(`Gagal menyimpan ke Cloud: ${err.message}`, 'error');
             }
         }
 
         function applyProfileToUI() {
             document.getElementById('player-name-input').value = appState.profile.name;
             updateStatsUI();
-            // Highlight selected customization buttons
             document.querySelectorAll('#gi-color-picker button').forEach(b => {
                 b.className = `w-6 h-6 rounded-full ${b.dataset.color === appState.profile.giColor ? 'border-2 border-cyan-400 scale-110' : 'border border-slate-500'}`;
                 b.style.backgroundColor = b.dataset.color;
@@ -709,6 +911,102 @@
             document.getElementById('stat-pvp-wins').textContent = appState.profile.pvpWins || 0;
             document.getElementById('stat-survival-best').textContent = appState.profile.survivalBest || 0;
         }
+
+        // --- Auth Modal UI Logic ---
+        function openAuthModal(tab = 'login') {
+            setAuthTab(tab);
+            document.getElementById('auth-error-box').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+        function setAuthTab(tab) {
+            appState.authTab = tab;
+            const isReg = tab === 'register';
+            document.getElementById('auth-name-field').classList.toggle('hidden', !isReg);
+            document.getElementById('auth-submit-btn').textContent = isReg ? 'DAFTAR & SIMPAN AKUN' : 'MASUK SEKARANG';
+            document.getElementById('tab-login-btn').className = `btn-arcade py-2 rounded-lg text-xs font-bold border ${!isReg ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'bg-transparent border-transparent text-slate-400'}`;
+            document.getElementById('tab-register-btn').className = `btn-arcade py-2 rounded-lg text-xs font-bold border ${isReg ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'bg-transparent border-transparent text-slate-400'}`;
+            document.getElementById('auth-error-box').classList.add('hidden');
+        }
+        function showAuthError(msg) {
+            const box = document.getElementById('auth-error-box');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        document.getElementById('auth-action-btn').addEventListener('click', async () => {
+            if (appState.user && !appState.user.isAnonymous) {
+                try {
+                    await signOut(appState.auth);
+                    showToast('Berhasil keluar dari akun.', 'info');
+                } catch (err) {
+                    showToast(`Gagal keluar: ${err.message}`, 'error');
+                }
+            } else {
+                openAuthModal('login');
+            }
+        });
+        document.getElementById('close-auth-modal-btn').addEventListener('click', closeAuthModal);
+        document.getElementById('tab-login-btn').addEventListener('click', () => setAuthTab('login'));
+        document.getElementById('tab-register-btn').addEventListener('click', () => setAuthTab('register'));
+
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email-input').value.trim();
+            const password = document.getElementById('auth-password-input').value;
+            const fighterName = document.getElementById('auth-name-input').value.trim().slice(0, 14);
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            submitBtn.disabled = true;
+            document.getElementById('auth-error-box').classList.add('hidden');
+
+            try {
+                if (appState.authTab === 'register') {
+                    const cred = await createUserWithEmailAndPassword(appState.auth, email, password);
+                    const finalName = fighterName || email.split('@')[0].slice(0, 14) || 'Fighter';
+                    await updateProfile(cred.user, { displayName: finalName });
+                    appState.profile.name = finalName;
+                    const ref = doc(appState.db, 'artifacts', safeAppId, 'users', cred.user.uid, 'profile', 'main');
+                    await setDoc(ref, appState.profile, { merge: true });
+                    applyProfileToUI();
+                    updateAuthHeaderUI(cred.user);
+                    closeAuthModal();
+                    showToast(`Akun berhasil dibuat! Selamat datang, ${finalName}!`, 'success');
+                } else {
+                    const cred = await signInWithEmailAndPassword(appState.auth, email, password);
+                    await loadProfileFromCloud(cred.user);
+                    closeAuthModal();
+                    showToast(`Berhasil masuk sebagai ${appState.profile.name}!`, 'success');
+                }
+            } catch (err) {
+                showAuthError(err.message || 'Autentikasi gagal. Periksa email & password.');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        document.getElementById('google-login-btn').addEventListener('click', async () => {
+            const provider = new GoogleAuthProvider();
+            document.getElementById('auth-error-box').classList.add('hidden');
+            try {
+                const res = await signInWithPopup(appState.auth, provider);
+                await loadProfileFromCloud(res.user);
+                closeAuthModal();
+                showToast(`Masuk dengan Google berhasil (${appState.profile.name})!`, 'success');
+            } catch (err) {
+                if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+                    try {
+                        await signInWithRedirect(appState.auth, provider);
+                    } catch (redirErr) {
+                        showAuthError(redirErr.message || 'Login Google gagal.');
+                    }
+                } else {
+                    showAuthError(err.message || 'Login Google dibatalkan atau gagal.');
+                }
+            }
+        });
 
         // =========================================================================
         // 5. THREE.JS SCENE, LIGHTING & CUSTOM GLSL SHADERS
@@ -793,7 +1091,6 @@
                     float sunDot = max(dot(dir, sunDir), 0.0);
                     float sunDisc = smoothstep(0.985, 0.992, sunDot);
                     float sunGlow = pow(sunDot, 14.0) * 0.65;
-                    // Retro scanlines on sun for Neon/Cyber
                     if (uArenaType != 1.0 && sunDisc > 0.1) {
                         float stripe = step(0.25, fract(dir.y * 42.0 - uTime * 0.15));
                         sunDisc *= mix(0.65, 1.0, stripe);
@@ -858,7 +1155,6 @@
                         seam *= smoothstep(0.0, 0.02, plankZ) * smoothstep(1.0, 0.98, plankZ);
                         float grain = sin(vWorldPos.z * 18.0 + sin(vWorldPos.x * 4.0)) * 0.06;
                         col = mix(uBaseColor * 0.45, uBaseColor + vec3(grain, grain * 0.5, 0.0), seam);
-                        // Warm sunset reflection
                         float spec = exp(-distCenter * 0.12) * 0.35;
                         col += uLineColor * spec;
                     } else {
@@ -868,7 +1164,6 @@
                         float pulse = 0.65 + 0.35 * sin(distCenter * 0.9 - uTime * 2.8);
                         vec3 gridCol = mix(uLineColor, uAccentColor, 0.5 + 0.5 * sin(vWorldPos.x * 0.35 + uTime));
                         col += gridCol * line * pulse * 1.25;
-                        // Subtle floor reflection glow
                         float centerGlow = exp(-distCenter * 0.16) * 0.28;
                         col += uLineColor * centerGlow;
                     }
@@ -917,7 +1212,6 @@
                 floorUniforms.uAccentColor.value.setHex(0xff00aa);
                 floorUniforms.uArenaType.value = 0;
 
-                // Neon Alley Buildings & Signs
                 for (let i = -4; i <= 4; i++) {
                     if (i === 0) continue;
                     const h = 5 + Math.abs(Math.sin(i * 1.7)) * 7;
@@ -927,7 +1221,6 @@
                     b.position.set(i * 3.3, h / 2, -7.5 - Math.abs(i) * 0.4);
                     arenaPropsGroup.add(b);
 
-                    // Glowing neon strip
                     const stripMat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x00f0ff : 0xff00aa });
                     const strip = new THREE.Mesh(new THREE.BoxGeometry(0.18, h * 0.75, 0.18), stripMat);
                     strip.position.set(i * 3.3, h * 0.5, -6.1 - Math.abs(i) * 0.4);
@@ -949,7 +1242,6 @@
                 floorUniforms.uAccentColor.value.setHex(0xdc2626);
                 floorUniforms.uArenaType.value = 1;
 
-                // Dojo Torii Gate & Pillars
                 const redMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5 });
                 const darkMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.7 });
                 [-4.5, 4.5].forEach(x => {
@@ -964,7 +1256,6 @@
                 beam2.position.set(0, 7.7, -6.5);
                 arenaPropsGroup.add(beam2);
             } else {
-                // Cyber Rooftop
                 scene.fog = new THREE.FogExp2(0x04121c, 0.028);
                 hemiLight.color.setHex(0x38bdf8);
                 hemiLight.groundColor.setHex(0x041e2e);
@@ -980,7 +1271,6 @@
                 floorUniforms.uAccentColor.value.setHex(0x38bdf8);
                 floorUniforms.uArenaType.value = 2;
 
-                // Cyber Energy Pylons
                 for (let i = -3; i <= 3; i++) {
                     if (i === 0) continue;
                     const pylon = new THREE.Mesh(
@@ -1112,7 +1402,7 @@
                 hp: 100,
                 maxHp: 100,
                 superMeter: 0,
-                state: 'idle', // 'idle'|'walk'|'jump'|'guard'|'punch'|'kick'|'hadouken'|'super'|'hit'|'ko'|'dash'
+                state: 'idle',
                 stateTimer: 0,
                 hitConnected: false,
                 hitFlash: 0,
@@ -1131,8 +1421,12 @@
                 fighter.group.remove(fighter.group.children[0]);
             }
 
-            const giMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(style.giColor), roughness: 0.55, metalness: 0.1 });
-            const accentMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(style.accentColor), roughness: 0.4, metalness: 0.25 });
+            const giColor = (style && style.giColor) ? style.giColor : '#f1f5f9';
+            const accentColor = (style && style.accentColor) ? style.accentColor : '#ef4444';
+            const faceStyle = (style && style.faceStyle) ? style.faceStyle : 'fierce';
+
+            const giMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(giColor), roughness: 0.55, metalness: 0.1 });
+            const accentMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(accentColor), roughness: 0.4, metalness: 0.25 });
             const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
             const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
 
@@ -1167,7 +1461,7 @@
             bodyRoot.add(headband);
 
             // Face Styles
-            if (style.faceStyle === 'shades') {
+            if (faceStyle === 'shades') {
                 const shades = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.08), new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0.9, roughness: 0.1 }));
                 shades.position.set(0, 2.2, 0.24);
                 bodyRoot.add(shades);
@@ -1179,7 +1473,7 @@
                 eyeR.position.x = 0.11;
                 bodyRoot.add(eyeL, eyeR);
 
-                if (style.faceStyle === 'scar') {
+                if (faceStyle === 'scar') {
                     const scar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.18, 0.05), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
                     scar.position.set(0.11, 2.16, 0.245);
                     scar.rotation.z = 0.25;
@@ -1267,7 +1561,6 @@
             mesh.position.set(owner.x + owner.facing * 0.95, owner.y + 1.45, 0);
             scene.add(mesh);
 
-            // Outer Shockwave Ring on projectile
             const ring = new THREE.Mesh(
                 new THREE.TorusGeometry(radius * 1.25, 0.05, 8, 24),
                 new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 })
@@ -1361,7 +1654,6 @@
             battle.matchOver = false;
             battle.survivalStreak = 0;
 
-            // Mode-specific HUD visibility
             document.getElementById('survival-streak-box').classList.toggle('hidden', appState.mode !== 'survival');
             document.getElementById('training-controls').classList.toggle('hidden', appState.mode !== 'training');
             document.getElementById('survival-streak-val').textContent = '0';
@@ -1374,20 +1666,27 @@
                 sudden_death: 'SUDDEN DEATH'
             };
             document.getElementById('hud-mode-badge').textContent = modeLabels[appState.mode] || 'BATTLE';
-            document.getElementById('hud-p1-name').textContent = appState.profile.name.toUpperCase();
 
-            if (appState.mode !== 'pvp') {
+            if (appState.mode === 'pvp') {
+                // ALWAYS render Host as P1 (left) and Guest as P2 (right) on BOTH devices
+                const hostProf = appState.pvp.hostProfile || appState.profile;
+                const guestProf = appState.pvp.guestProfile || cpuStyles[0];
+                rebuildFighterMesh(p1, hostProf);
+                rebuildFighterMesh(p2, guestProf);
+                document.getElementById('hud-p1-name').textContent = (hostProf.name || 'HOST').toUpperCase();
+                document.getElementById('hud-p2-name').textContent = (guestProf.name || 'GUEST').toUpperCase();
+            } else {
                 const style = cpuStyles[0];
+                rebuildFighterMesh(p1, appState.profile);
                 rebuildFighterMesh(p2, style);
+                document.getElementById('hud-p1-name').textContent = (appState.profile.name || 'FIGHTER').toUpperCase();
                 document.getElementById('hud-p2-name').textContent = appState.mode === 'training' ? 'TRAINING DUMMY' : style.name;
             }
 
-            rebuildFighterMesh(p1, appState.profile);
             startRound(false);
         }
 
         function startRound(keepP1Hp = false) {
-            // Clear projectiles
             projectiles.forEach(pr => scene.remove(pr.mesh));
             projectiles.length = 0;
 
@@ -1395,21 +1694,25 @@
             battle.active = false;
             battle.slowMoTimer = 0;
 
-            // Timer rule
             battle.isUnlimitedTimer = (appState.rules.timer === 'unlimited' || appState.mode === 'training');
             battle.timer = battle.isUnlimitedTimer ? 99 : Number(appState.rules.timer);
 
-            // Reset fighters
             const prevP1Hp = p1.hp;
             resetFighterForRound(p1, -3.2, 1);
             resetFighterForRound(p2, 3.2, -1);
 
             if (keepP1Hp) {
-                p1.hp = Math.min(100, prevP1Hp + 30); // Survival +30% recovery
+                p1.hp = Math.min(100, prevP1Hp + 30);
             }
             if (appState.rules.superMode === 'unlimited') {
                 p1.superMeter = 100;
                 p2.superMeter = 100;
+            }
+
+            // Reset PvP HP in Firestore on new round
+            if (appState.mode === 'pvp' && appState.pvp.roomCode && appState.pvp.role === 'host' && appState.db) {
+                const roomRef = doc(appState.db, 'artifacts', safeAppId, 'public', 'data', 'pvp_rooms', appState.pvp.roomCode);
+                updateDoc(roomRef, { 'host.hp': 100, 'guest.hp': 100 }).catch(() => {});
             }
 
             updateHUD();
@@ -1446,6 +1749,9 @@
             if (!battle.active || fighter.state === 'hit' || fighter.state === 'ko') return;
             if (['punch', 'kick', 'hadouken', 'super', 'dash'].includes(fighter.state)) return;
 
+            const isLocalPvP = (appState.mode === 'pvp') &&
+                ((appState.pvp.role === 'host' && fighter === p1) || (appState.pvp.role === 'guest' && fighter === p2));
+
             if (action === 'punch') {
                 fighter.state = 'punch';
                 fighter.stateTimer = 0.26;
@@ -1461,6 +1767,7 @@
                 fighter.stateTimer = 0.44;
                 sfx.hadouken();
                 spawnProjectile(fighter, false);
+                if (isLocalPvP) appState.pvp.localProjSeq++;
             } else if (action === 'super') {
                 if (fighter.superMeter < 100 && appState.rules.superMode !== 'unlimited') return;
                 fighter.state = 'super';
@@ -1469,6 +1776,7 @@
                 sfx.superMove();
                 triggerShake(0.3, 0.22);
                 spawnProjectile(fighter, true);
+                if (isLocalPvP) appState.pvp.localSuperSeq++;
             } else if (action === 'dash_left' || action === 'dash_right') {
                 fighter.state = 'dash';
                 fighter.stateTimer = 0.18;
@@ -1490,7 +1798,6 @@
                 spawnHitSparks(defender.x, defender.y + 1.4, 0x38bdf8, 8);
                 defender.vx = attacker.facing * 3.5;
             } else {
-                // Sudden Death: 1 unblocked hit = K.O.!
                 if (appState.mode === 'sudden_death') {
                     finalDmg = defender.hp;
                 }
@@ -1509,7 +1816,6 @@
 
             defender.hp = Math.max(0, defender.hp - finalDmg);
 
-            // Super meter gain
             if (appState.rules.superMode === 'unlimited') {
                 attacker.superMeter = 100;
                 defender.superMeter = 100;
@@ -1519,14 +1825,24 @@
                 defender.superMeter = Math.min(100, defender.superMeter + 10 * mult);
             }
 
-            // Training mode: don't K.O., keep minimum 1 HP
             if (appState.mode === 'training' && defender.hp <= 0) {
                 defender.hp = 1;
             }
 
+            // 2-WAY PVP HP SYNC: Immediately update opponent's HP in Firestore when local player lands a hit
+            if (appState.mode === 'pvp' && appState.pvp.roomCode && appState.db) {
+                const localFighter = appState.pvp.role === 'host' ? p1 : p2;
+                if (attacker === localFighter) {
+                    const oppField = appState.pvp.role === 'host' ? 'guest.hp' : 'host.hp';
+                    const roomRef = doc(appState.db, 'artifacts', safeAppId, 'public', 'data', 'pvp_rooms', appState.pvp.roomCode);
+                    updateDoc(roomRef, { [oppField]: defender.hp }).catch((err) => {
+                        console.warn('PvP HP sync error:', err);
+                    });
+                }
+            }
+
             updateHUD();
 
-            // Check K.O.
             if (defender.hp <= 0 && appState.mode !== 'training') {
                 endRound(attacker);
             }
@@ -1541,7 +1857,7 @@
             if (battle.roundOver) return;
             battle.roundOver = true;
             battle.active = false;
-            battle.slowMoTimer = 0.9; // Brief K.O. slow-motion
+            battle.slowMoTimer = 0.9;
 
             const loser = winner === p1 ? p2 : p1;
             if (loser.hp <= 0) loser.state = 'ko';
@@ -1549,9 +1865,11 @@
             triggerShake(0.45, 0.32);
 
             const isTimeOver = p1.hp > 0 && p2.hp > 0;
-            showBanner(isTimeOver ? 'TIME OVER!' : 'K.O.!', winner === p1 ? `${appState.profile.name.toUpperCase()} MENANG!` : `${document.getElementById('hud-p2-name').textContent} MENANG!`, 1800);
+            const winnerName = winner === p1
+                ? document.getElementById('hud-p1-name').textContent
+                : document.getElementById('hud-p2-name').textContent;
+            showBanner(isTimeOver ? 'TIME OVER!' : 'K.O.!', `${winnerName} MENANG!`, 1800);
 
-            // Survival Mode progression
             if (appState.mode === 'survival') {
                 if (winner === p1) {
                     battle.survivalStreak++;
@@ -1565,7 +1883,7 @@
                         const nextStyle = cpuStyles[battle.survivalStreak % cpuStyles.length];
                         rebuildFighterMesh(p2, nextStyle);
                         document.getElementById('hud-p2-name').textContent = `${nextStyle.name} Lv.${battle.survivalStreak + 1}`;
-                        startRound(true); // Keep P1 HP + 30%
+                        startRound(true);
                     }, 2000);
                 } else {
                     setTimeout(() => showMatchOver(false, `Survival berakhir di Streak ${battle.survivalStreak}!`), 1900);
@@ -1573,7 +1891,6 @@
                 return;
             }
 
-            // Standard / PvP / Sudden Death rounds
             winner.roundsWon++;
             updateHUD();
 
@@ -1620,10 +1937,8 @@
             p1SuperEl.classList.toggle('super-ready', p1.superMeter >= 100);
             p2SuperEl.classList.toggle('super-ready', p2.superMeter >= 100);
 
-            // Timer display (∞ if Unlimited)
             document.getElementById('hud-timer').textContent = battle.isUnlimitedTimer ? '∞' : Math.ceil(battle.timer);
 
-            // Round dots
             const req = getRequiredWins();
             const renderDots = (elId, won, colorClass) => {
                 const el = document.getElementById(elId);
@@ -1637,7 +1952,6 @@
             renderDots('hud-p1-rounds', p1.roundsWon, 'border-cyan-300 bg-cyan-400 shadow-[0_0_8px_#22d3ee]');
             renderDots('hud-p2-rounds', p2.roundsWon, 'border-rose-300 bg-rose-500 shadow-[0_0_8px_#f43f5e]');
 
-            // Combo boxes
             const p1ComboBox = document.getElementById('p1-combo-box');
             if (p1.comboCount >= 2 || (appState.mode === 'training' && p1.comboCount >= 1)) {
                 p1ComboBox.classList.remove('hidden');
@@ -1662,7 +1976,6 @@
         function updateCPU(ai, target, dt) {
             if (!battle.active || ai.state === 'hit' || ai.state === 'ko') return;
 
-            // Training dummy modes
             if (appState.mode === 'training') {
                 if (appState.trainingDummy === 'idle') {
                     ai.state = 'idle';
@@ -1683,7 +1996,6 @@
             const diffMult = appState.difficulty === 'hard' ? 1.35 : (appState.difficulty === 'easy' ? 0.65 : 1.0);
             const reaction = appState.difficulty === 'hard' ? 0.16 : (appState.difficulty === 'easy' ? 0.45 : 0.28);
 
-            // Defend incoming attacks
             if (['punch', 'kick', 'hadouken', 'super'].includes(target.state) && dist < 3.5 && Math.random() < 0.42 * diffMult) {
                 ai.state = 'guard';
                 ai.vx = 0;
@@ -1693,7 +2005,6 @@
 
             if (ai.state === 'guard') ai.state = 'idle';
 
-            // Close range combat
             if (dist < 2.2) {
                 const r = Math.random();
                 if (ai.superMeter >= 100 && r < 0.25 * diffMult) {
@@ -1708,12 +2019,10 @@
                 }
                 ai.aiCooldown = reaction + Math.random() * 0.2;
             } else {
-                // Mid / Long range
                 if (Math.random() < 0.22 * diffMult) {
                     triggerAction(ai, ai.superMeter >= 100 && Math.random() < 0.4 ? 'super' : 'hadouken');
                     ai.aiCooldown = reaction + 0.35;
                 } else {
-                    // Move toward player
                     ai.vx = (target.x > ai.x ? 1 : -1) * 5.2;
                     ai.state = 'walk';
                     ai.aiCooldown = 0.15;
@@ -1722,7 +2031,7 @@
         }
 
         // =========================================================================
-        // 10. 1v1 ONLINE PVP (FIREBASE FIRESTORE)
+        // 10. 1v1 ONLINE PVP (2-WAY FIRESTORE SYNC)
         // =========================================================================
         function generateRoomCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1732,126 +2041,182 @@
         }
 
         async function createPvPRoom() {
-            if (!appState.db || !appState.user) {
-                showToast('Online PvP membutuhkan koneksi Firebase aktif.', 'error');
-                return;
+            try {
+                const user = await ensureAuth();
+                appState.profile.name = (document.getElementById('player-name-input').value.trim() || appState.profile.name || 'Fighter').slice(0, 14);
+
+                const code = generateRoomCode();
+                appState.pvp.roomCode = code;
+                appState.pvp.role = 'host';
+                appState.pvp.localProjSeq = 0;
+                appState.pvp.localSuperSeq = 0;
+                appState.pvp.lastRemoteProjSeq = 0;
+                appState.pvp.lastRemoteSuperSeq = 0;
+                appState.pvp.hostProfile = { ...appState.profile };
+
+                const roomRef = doc(appState.db, 'artifacts', safeAppId, 'public', 'data', 'pvp_rooms', code);
+                await setDoc(roomRef, {
+                    status: 'waiting',
+                    arena: appState.arena,
+                    rules: appState.rules,
+                    host: {
+                        uid: user.uid,
+                        profile: { ...appState.profile },
+                        x: -3.2, y: 0, hp: 100, superMeter: 0, state: 'idle', facing: 1,
+                        projSeq: 0, superSeq: 0
+                    },
+                    guest: null,
+                    updatedAt: Date.now()
+                });
+
+                document.getElementById('room-status-box').classList.remove('hidden');
+                document.getElementById('active-room-code').textContent = code;
+                document.getElementById('room-wait-text').textContent = 'Menunggu lawan bergabung...';
+                showToast(`Room ${code} dibuat! Bagikan kode ke temanmu.`, 'success');
+
+                listenToPvPRoom(roomRef);
+            } catch (err) {
+                showToast(`Gagal membuat Room: ${err.message}`, 'error');
             }
-            const code = generateRoomCode();
-            appState.pvp.roomCode = code;
-            appState.pvp.role = 'host';
-
-            // RULE 1: Public data strict path
-            const roomRef = doc(appState.db, 'artifacts', appState.appId, 'public', 'data', 'pvp_rooms', code);
-            await setDoc(roomRef, {
-                status: 'waiting',
-                arena: appState.arena,
-                rules: appState.rules,
-                host: {
-                    uid: appState.user.uid,
-                    profile: appState.profile,
-                    x: -3.2, y: 0, hp: 100, superMeter: 0, state: 'idle', facing: 1
-                },
-                guest: null,
-                updatedAt: Date.now()
-            });
-
-            document.getElementById('room-status-box').classList.remove('hidden');
-            document.getElementById('active-room-code').textContent = code;
-            document.getElementById('room-wait-text').textContent = 'Menunggu lawan bergabung...';
-            showToast(`Room ${code} dibuat! Bagikan kode ke temanmu.`, 'success');
-
-            listenToPvPRoom(roomRef);
         }
 
         async function joinPvPRoom() {
-            if (!appState.db || !appState.user) {
-                showToast('Online PvP membutuhkan koneksi Firebase aktif.', 'error');
-                return;
-            }
-            const code = document.getElementById('join-room-input').value.trim().toUpperCase();
-            if (code.length !== 4) {
-                showToast('Masukkan 4 karakter kode room!', 'warn');
-                return;
-            }
-            const roomRef = doc(appState.db, 'artifacts', appState.appId, 'public', 'data', 'pvp_rooms', code);
-            const snap = await getDoc(roomRef);
-            if (!snap.exists()) {
-                showToast('Room tidak ditemukan!', 'error');
-                return;
-            }
-            const data = snap.data();
-            if (data.status !== 'waiting') {
-                showToast('Room sudah penuh atau sedang bermain.', 'warn');
-                return;
-            }
+            try {
+                const user = await ensureAuth();
+                appState.profile.name = (document.getElementById('player-name-input').value.trim() || appState.profile.name || 'Fighter').slice(0, 14);
 
-            appState.pvp.roomCode = code;
-            appState.pvp.role = 'guest';
-            appState.arena = data.arena || 'neon_alley';
-            appState.rules = data.rules || appState.rules;
-            buildArena(appState.arena);
-
-            await updateDoc(roomRef, {
-                status: 'playing',
-                guest: {
-                    uid: appState.user.uid,
-                    profile: appState.profile,
-                    x: 3.2, y: 0, hp: 100, superMeter: 0, state: 'idle', facing: -1
+                const code = document.getElementById('join-room-input').value.trim().toUpperCase();
+                if (code.length !== 4) {
+                    showToast('Masukkan 4 karakter kode room!', 'warn');
+                    return;
                 }
-            });
 
-            listenToPvPRoom(roomRef);
+                const roomRef = doc(appState.db, 'artifacts', safeAppId, 'public', 'data', 'pvp_rooms', code);
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) {
+                    showToast('Room tidak ditemukan!', 'error');
+                    return;
+                }
+                const data = snap.data();
+                if (data.status !== 'waiting') {
+                    showToast('Room sudah penuh atau sedang bermain.', 'warn');
+                    return;
+                }
+
+                appState.pvp.roomCode = code;
+                appState.pvp.role = 'guest';
+                appState.pvp.localProjSeq = 0;
+                appState.pvp.localSuperSeq = 0;
+                appState.pvp.lastRemoteProjSeq = 0;
+                appState.pvp.lastRemoteSuperSeq = 0;
+                appState.pvp.hostProfile = data.host?.profile || cpuStyles[0];
+                appState.pvp.guestProfile = { ...appState.profile };
+
+                appState.arena = data.arena || 'neon_alley';
+                appState.rules = data.rules || appState.rules;
+                buildArena(appState.arena);
+
+                await updateDoc(roomRef, {
+                    status: 'playing',
+                    guest: {
+                        uid: user.uid,
+                        profile: { ...appState.profile },
+                        x: 3.2, y: 0, hp: 100, superMeter: 0, state: 'idle', facing: -1,
+                        projSeq: 0, superSeq: 0
+                    },
+                    updatedAt: Date.now()
+                });
+
+                listenToPvPRoom(roomRef);
+            } catch (err) {
+                showToast(`Gagal bergabung ke Room: ${err.message}`, 'error');
+            }
         }
 
         function listenToPvPRoom(roomRef) {
             if (appState.pvp.unsub) appState.pvp.unsub();
             appState.pvp.unsub = onSnapshot(roomRef, (snap) => {
-                if (!snap.exists()) return;
+                if (!snap.exists()) {
+                    if (appState.screen === 'battle' && appState.mode === 'pvp') {
+                        showToast('Room ditutup oleh lawan.', 'warn');
+                        returnToLobby();
+                    }
+                    return;
+                }
                 const data = snap.data();
 
                 if (data.status === 'playing' && appState.screen === 'lobby') {
-                    // Start PvP battle
                     document.getElementById('room-status-box').classList.add('hidden');
-                    const opponent = appState.pvp.role === 'host' ? data.guest : data.host;
-                    const opponentFighter = appState.pvp.role === 'host' ? p2 : p1;
-                    if (opponent && opponent.profile) {
-                        rebuildFighterMesh(opponentFighter, opponent.profile);
-                        document.getElementById(appState.pvp.role === 'host' ? 'hud-p2-name' : 'hud-p1-name').textContent = opponent.profile.name.toUpperCase();
-                    }
+                    appState.pvp.hostProfile = data.host?.profile || appState.profile;
+                    appState.pvp.guestProfile = data.guest?.profile || cpuStyles[0];
                     startMatch();
-                } else if (data.status === 'playing' && appState.screen === 'battle') {
-                    // Sync remote player state
-                    const remoteData = appState.pvp.role === 'host' ? data.guest : data.host;
-                    const remoteFighter = appState.pvp.role === 'host' ? p2 : p1;
+                    return;
+                }
+
+                if (data.status === 'playing' && appState.screen === 'battle') {
+                    const isHost = appState.pvp.role === 'host';
+                    const remoteData = isHost ? data.guest : data.host;
+                    const localData = isHost ? data.host : data.guest;
+                    const remoteFighter = isHost ? p2 : p1;
+                    const localFighter = isHost ? p1 : p2;
+
                     if (remoteData) {
-                        remoteFighter.x = remoteData.x;
-                        remoteFighter.y = remoteData.y;
-                        remoteFighter.facing = remoteData.facing;
-                        if (remoteData.state !== remoteFighter.state) {
-                            remoteFighter.state = remoteData.state;
-                            if (remoteData.state === 'hadouken') spawnProjectile(remoteFighter, false);
-                            if (remoteData.state === 'super') spawnProjectile(remoteFighter, true);
+                        remoteFighter.x = typeof remoteData.x === 'number' ? remoteData.x : remoteFighter.x;
+                        remoteFighter.y = typeof remoteData.y === 'number' ? remoteData.y : remoteFighter.y;
+                        remoteFighter.facing = remoteData.facing || remoteFighter.facing;
+                        remoteFighter.state = remoteData.state || 'idle';
+                        remoteFighter.superMeter = typeof remoteData.superMeter === 'number' ? remoteData.superMeter : remoteFighter.superMeter;
+
+                        // Trigger remote Hadouken reliably via projSeq counter
+                        const rProj = remoteData.projSeq || 0;
+                        if (rProj > appState.pvp.lastRemoteProjSeq) {
+                            appState.pvp.lastRemoteProjSeq = rProj;
+                            sfx.hadouken();
+                            spawnProjectile(remoteFighter, false);
+                        }
+                        // Trigger remote Super reliably via superSeq counter
+                        const rSuper = remoteData.superSeq || 0;
+                        if (rSuper > appState.pvp.lastRemoteSuperSeq) {
+                            appState.pvp.lastRemoteSuperSeq = rSuper;
+                            sfx.superMove();
+                            spawnProjectile(remoteFighter, true);
                         }
                     }
+
+                    // Sync damage taken by local player from opponent's authoritative hit update
+                    if (localData && typeof localData.hp === 'number' && localData.hp < localFighter.hp && !battle.roundOver) {
+                        localFighter.hp = Math.max(0, localData.hp);
+                        localFighter.hitFlash = 0.16;
+                        updateHUD();
+                        if (localFighter.hp <= 0) {
+                            endRound(remoteFighter);
+                        }
+                    }
+                    updateHUD();
                 }
-            }, (err) => console.warn('PvP snapshot error:', err));
+            }, (err) => {
+                showToast(`Koneksi PvP bermasalah: ${err.message}`, 'error');
+            });
         }
 
         function syncLocalPvPState(now) {
             if (appState.mode !== 'pvp' || !appState.pvp.roomCode || !appState.db || !appState.user) return;
-            if (now - appState.pvp.lastSync < 90) return; // ~11Hz sync
+            if (now - appState.pvp.lastSync < 85) return; // ~85ms sync interval
             appState.pvp.lastSync = now;
 
-            const localFighter = appState.pvp.role === 'host' ? p1 : p2;
-            const field = appState.pvp.role === 'host' ? 'host' : 'guest';
-            const roomRef = doc(appState.db, 'artifacts', appState.appId, 'public', 'data', 'pvp_rooms', appState.pvp.roomCode);
+            const isHost = appState.pvp.role === 'host';
+            const localFighter = isHost ? p1 : p2;
+            const field = isHost ? 'host' : 'guest';
+            const roomRef = doc(appState.db, 'artifacts', safeAppId, 'public', 'data', 'pvp_rooms', appState.pvp.roomCode);
+
             updateDoc(roomRef, {
                 [`${field}.x`]: Number(localFighter.x.toFixed(2)),
                 [`${field}.y`]: Number(localFighter.y.toFixed(2)),
-                [`${field}.state`]: localFighter.state,
                 [`${field}.facing`]: localFighter.facing,
-                [`${field}.hp`]: localFighter.hp,
-                [`${field}.superMeter`]: localFighter.superMeter
+                [`${field}.state`]: localFighter.state,
+                [`${field}.superMeter`]: Math.round(localFighter.superMeter),
+                [`${field}.projSeq`]: appState.pvp.localProjSeq,
+                [`${field}.superSeq`]: appState.pvp.localSuperSeq
             }).catch(() => {});
         }
 
@@ -1861,7 +2226,7 @@
                 appState.pvp.unsub = null;
             }
             if (appState.pvp.roomCode && appState.pvp.role === 'host' && appState.db && appState.user) {
-                const roomRef = doc(appState.db, 'artifacts', appState.appId, 'public', 'data', 'pvp_rooms', appState.pvp.roomCode);
+                const roomRef = doc(appState.db, 'artifacts', safeAppId, 'public', 'data', 'pvp_rooms', appState.pvp.roomCode);
                 deleteDoc(roomRef).catch(() => {});
             }
             appState.pvp.roomCode = null;
@@ -1880,7 +2245,6 @@
             if (appState.screen !== 'battle' || !battle.active) return;
             const localFighter = (appState.mode === 'pvp' && appState.pvp.role === 'guest') ? p2 : p1;
 
-            // Double-tap Dash detection
             if (k === 'a' || k === 'd') {
                 const dir = k === 'd' ? 1 : -1;
                 const now = performance.now();
@@ -1915,7 +2279,6 @@
         });
         window.addEventListener('keyup', (e) => handleKeyUp(e.key));
 
-        // Touch controls binding
         document.querySelectorAll('.touch-btn').forEach(btn => {
             const k = btn.dataset.key;
             btn.addEventListener('touchstart', (e) => { e.preventDefault(); handleKeyDown(k); }, { passive: false });
@@ -1928,7 +2291,6 @@
         // =========================================================================
         // 12. LOBBY & HUD UI EVENT BINDINGS
         // =========================================================================
-        // Mode buttons
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 appState.mode = btn.dataset.mode;
@@ -1942,7 +2304,6 @@
             });
         });
 
-        // Difficulty buttons
         document.querySelectorAll('.diff-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 appState.difficulty = btn.dataset.diff;
@@ -1953,7 +2314,6 @@
             });
         });
 
-        // Rules: Timer
         document.querySelectorAll('.rule-timer-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 appState.rules.timer = btn.dataset.timer === 'unlimited' ? 'unlimited' : Number(btn.dataset.timer);
@@ -1964,7 +2324,6 @@
             });
         });
 
-        // Rules: Rounds
         document.querySelectorAll('.rule-rounds-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 appState.rules.rounds = Number(btn.dataset.rounds);
@@ -1975,7 +2334,6 @@
             });
         });
 
-        // Rules: Super Meter
         document.querySelectorAll('.rule-super-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 appState.rules.superMode = btn.dataset.super;
@@ -1986,7 +2344,6 @@
             });
         });
 
-        // Arena selector
         document.querySelectorAll('.arena-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 buildArena(btn.dataset.arena);
@@ -1997,7 +2354,6 @@
             });
         });
 
-        // Customization pickers
         document.querySelectorAll('#gi-color-picker button').forEach(btn => {
             btn.addEventListener('click', () => {
                 appState.profile.giColor = btn.dataset.color;
@@ -2020,7 +2376,6 @@
             });
         });
 
-        // Training dummy controls
         document.querySelectorAll('.dummy-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 appState.trainingDummy = btn.dataset.dummy;
@@ -2031,7 +2386,6 @@
             });
         });
 
-        // Action buttons
         document.getElementById('save-profile-btn').addEventListener('click', () => saveProfileToCloud(false));
         document.getElementById('mute-btn').addEventListener('click', (e) => {
             sfx.muted = !sfx.muted;
@@ -2039,6 +2393,7 @@
         });
         document.getElementById('start-fight-btn').addEventListener('click', () => {
             sfx.init();
+            appState.profile.name = (document.getElementById('player-name-input').value.trim() || appState.profile.name || 'Fighter').slice(0, 14);
             startMatch();
         });
         document.getElementById('create-room-btn').addEventListener('click', createPvPRoom);
@@ -2053,6 +2408,7 @@
             document.getElementById('battle-hud').classList.remove('flex');
             document.getElementById('match-over-modal').classList.add('hidden');
             document.getElementById('lobby-screen').classList.remove('hidden');
+            rebuildFighterMesh(p1, appState.profile);
             resetFighterForRound(p1, 0, 1);
             resetFighterForRound(p2, 5, -1);
         }
@@ -2070,12 +2426,10 @@
         let lastTime = performance.now();
 
         function updateFighterPhysics(f, opponent, dt, isLocalControlled) {
-            // Auto-face opponent when idle/walking
             if (!['dash', 'ko'].includes(f.state)) {
                 f.facing = opponent.x >= f.x ? 1 : -1;
             }
 
-            // Local player movement & guard
             if (isLocalControlled && battle.active && !['punch', 'kick', 'hadouken', 'super', 'hit', 'ko', 'dash'].includes(f.state)) {
                 if (keys['s'] || keys['shift']) {
                     f.state = 'guard';
@@ -2094,10 +2448,8 @@
                 f.vx *= 0.85;
             }
 
-            // State timers
             if (f.stateTimer > 0) {
                 f.stateTimer -= dt;
-                // Melee hit detection window
                 if ((f.state === 'punch' || f.state === 'kick') && !f.hitConnected && f.stateTimer < 0.18) {
                     const reach = f.state === 'kick' ? 2.15 : 1.75;
                     const dist = Math.abs(f.x - opponent.x);
@@ -2112,7 +2464,6 @@
                 }
             }
 
-            // Combo decay & Training auto-heal
             if (f.comboTimer > 0) {
                 f.comboTimer -= dt;
                 if (f.comboTimer <= 0) {
@@ -2126,32 +2477,31 @@
                 updateHUD();
             }
 
-            // Gravity & movement
-            f.x += f.vx * dt;
-            f.x = Math.max(-8.0, Math.min(8.0, f.x)); // Arena bounds
-            f.y += f.vy * dt;
-            if (f.y > 0) {
-                f.vy -= 30 * dt;
-            } else {
-                f.y = 0;
-                f.vy = 0;
-                if (f.state === 'jump') f.state = 'idle';
+            // Only integrate velocity for local/CPU fighters (remote PvP position comes from Firestore)
+            if (isLocalControlled || appState.mode !== 'pvp') {
+                f.x += f.vx * dt;
+                f.x = Math.max(-8.0, Math.min(8.0, f.x));
+                f.y += f.vy * dt;
+                if (f.y > 0) {
+                    f.vy -= 30 * dt;
+                } else {
+                    f.y = 0;
+                    f.vy = 0;
+                    if (f.state === 'jump') f.state = 'idle';
+                }
             }
 
-            // Hit flash effect
             if (f.hitFlash > 0) {
                 f.hitFlash -= dt;
                 f.parts.giMat.emissive.setHex(f.hitFlash > 0 ? 0xffffff : 0x000000);
                 f.parts.giMat.emissiveIntensity = f.hitFlash > 0 ? 0.8 : 0;
             }
 
-            // Super Aura visibility
             if (f.auraMesh) {
                 f.auraMesh.visible = (f.superMeter >= 100 && f.state !== 'ko');
                 if (f.auraMesh.visible) f.auraMat.uniforms.uTime.value = performance.now() * 0.001;
             }
 
-            // Update 3D Transform & Procedural Pose Animation
             f.group.position.set(f.x, f.y, 0);
             f.group.rotation.y = f.facing === 1 ? Math.PI / 2 : -Math.PI / 2;
 
@@ -2196,7 +2546,6 @@
             let dt = Math.min(0.05, (now - lastTime) / 1000);
             lastTime = now;
 
-            // Slow-motion on K.O.
             if (battle.slowMoTimer > 0) {
                 battle.slowMoTimer -= dt;
                 dt *= 0.28;
@@ -2207,14 +2556,12 @@
             floorUniforms.uTime.value = elapsed;
 
             if (appState.screen === 'lobby') {
-                // Live 3D Preview behind Lobby
                 p1.group.position.set(0, 0, 0);
                 p1.group.rotation.y = Math.sin(elapsed * 0.7) * 0.55;
-                p2.group.position.set(12, 0, -5); // Hide P2 off-center
+                p2.group.position.set(12, 0, -5);
                 camera.position.lerp(new THREE.Vector3(0, 2.3, 6.2), 0.05);
                 camera.lookAt(0, 1.45, 0);
             } else {
-                // Battle Timer Countdown (Skipped if Unlimited)
                 if (battle.active && !battle.isUnlimitedTimer) {
                     battle.timer -= dt;
                     if (battle.timer <= 0) {
@@ -2224,7 +2571,6 @@
                     document.getElementById('hud-timer').textContent = Math.ceil(battle.timer);
                 }
 
-                // Update fighters
                 const p1IsLocal = !(appState.mode === 'pvp' && appState.pvp.role === 'guest');
                 const p2IsLocal = (appState.mode === 'pvp' && appState.pvp.role === 'guest');
 
@@ -2237,7 +2583,6 @@
                     syncLocalPvPState(now);
                 }
 
-                // Update Projectiles & Collision
                 for (let i = projectiles.length - 1; i >= 0; i--) {
                     const pr = projectiles[i];
                     pr.x += pr.vx * dt;
@@ -2261,7 +2606,6 @@
                     }
                 }
 
-                // Update Particles
                 for (let i = particles.length - 1; i >= 0; i--) {
                     const pt = particles[i];
                     pt.mesh.position.x += pt.vx * dt;
@@ -2276,7 +2620,6 @@
                     }
                 }
 
-                // Update Floor Shockwaves
                 for (let i = shockwaves.length - 1; i >= 0; i--) {
                     const sw = shockwaves[i];
                     sw.scale += dt * 7.5;
@@ -2289,7 +2632,6 @@
                     }
                 }
 
-                // Dynamic Fighting Camera + Shake
                 const midX = (p1.x + p2.x) * 0.5;
                 const dist = Math.abs(p1.x - p2.x);
                 const targetZ = Math.max(8.2, Math.min(13.5, dist * 0.85 + 6.5));
@@ -2306,14 +2648,12 @@
             renderer.render(scene, camera);
         }
 
-        // Responsive Canvas Resize
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // Start on window load
         window.onload = () => {
             applyProfileToUI();
             initFirebase();
