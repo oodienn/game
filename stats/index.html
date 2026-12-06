@@ -3,262 +3,139 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Statistik Pemain — oodienn game studio</title>
-  <meta name="google-adsense-account" content="ca-pub-4462140977998542" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4462140977998542" crossorigin="anonymous"></script>
-
+  <title>Statistik Pemain — oodienn.play</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background-color: #FFFDF7;
-      color: #18181B;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
+    body { margin: 0; background-color: #FFFDF7; color: #18181B; font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-display { font-family: 'Space Grotesk', sans-serif; }
-    .flat-card {
-      background-color: #FFFFFF;
-      border: 3px solid #18181B;
-      box-shadow: 6px 6px 0px #18181B;
-    }
-    .flat-btn {
-      border: 3px solid #18181B;
-      box-shadow: 4px 4px 0px #18181B;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
+    .flat-card { background-color: #FFFFFF; border: 3px solid #18181B; box-shadow: 6px 6px 0px #18181B; }
+    .flat-btn { border: 3px solid #18181B; box-shadow: 4px 4px 0px #18181B; transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .flat-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #18181B; }
     .flat-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0px #18181B; }
-    .bg-dot-grid {
-      background-image: radial-gradient(#18181B 1.2px, transparent 1.2px);
-      background-size: 24px 24px;
-    }
+    .bg-dot-grid { background-image: radial-gradient(#18181B 1.2px, transparent 1.2px); background-size: 24px 24px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-300">
 
   <!-- Navbar -->
   <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b-[3px] border-zinc-900">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
-      <a href="/index" class="flex items-center gap-2.5 no-underline">
-        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl">
-          A
-        </div>
-        <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">
-          oodienn<span class="text-[#FF5E5B]">.play</span>
-        </span>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <a href="../" class="flex items-center gap-2.5 no-underline shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl">A</div>
+        <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">oodienn<span class="text-[#FF5E5B]">.play</span></span>
       </a>
 
-      <nav class="hidden sm:flex items-center gap-6 font-bold text-sm text-zinc-800">
-        <a href="/" class="hover:text-[#FF5E5B] transition">Home</a>
-        <a href="/profile" class="hover:text-[#00B4D8] transition">Profil</a>
-        <a href="/stats" class="text-[#10B981] underline decoration-2 underline-offset-4">Stats</a>
+      <nav class="hidden md:flex items-center gap-7 font-bold text-sm text-zinc-800">
+        <a href="../" class="hover:text-[#FF5E5B] transition" data-i18n="nav_home">Beranda</a>
+        <a href="../profile/" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
+        <a href="./" class="text-[#10B981] underline decoration-2 underline-offset-4" data-i18n="nav_stats">Statistik</a>
+        <a href="../friends/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_friends">Teman</a>
       </nav>
 
       <div class="flex items-center gap-2">
-        <a href="/profile" class="sm:hidden flat-btn bg-[#E0F2FE] text-zinc-900 font-display font-bold text-xs px-3 py-2 rounded-xl no-underline">
-          👤 Profil
-        </a>
-        <button id="nav-auth-btn" type="button" class="flat-btn bg-white hover:bg-zinc-100 text-zinc-900 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
-          <span id="nav-auth-icon">🔐</span>
-          <span id="nav-auth-text">Login</span>
-        </button>
+        <div class="flex items-center bg-zinc-100 border-[3px] border-zinc-900 rounded-xl p-0.5 shadow-[3px_3px_0px_#18181B]">
+          <button id="lang-id" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer bg-zinc-900 text-white">ID</button>
+          <button id="lang-en" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer text-zinc-700">EN</button>
+        </div>
+        <a href="../" class="md:hidden flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-3 py-2 rounded-xl no-underline">🏠</a>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 bg-dot-grid py-10 sm:py-14 px-4 sm:px-6">
-    <div class="max-w-6xl mx-auto space-y-8">
+  <main class="flex-1 bg-dot-grid py-10 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto space-y-6">
 
-      <!-- Header -->
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <span class="inline-block px-3 py-1 rounded-lg bg-[#10B981] text-white border-2 border-zinc-900 font-bold text-xs uppercase tracking-wider mb-2">
-            Player Analytics
-          </span>
-          <h1 class="font-display text-3xl sm:text-5xl font-bold text-zinc-900">Statistik & Pencapaian</h1>
+      <!-- Visitor Banner -->
+      <div id="visitor-banner" class="hidden flat-card rounded-2xl p-4 bg-[#FFD166] flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm font-bold text-zinc-900">
+          📊 <span data-i18n="visitor_label">Melihat statistik milik teman</span>
         </div>
-        <a href="/profile" class="flat-btn bg-white text-zinc-900 font-display font-bold text-sm px-5 py-3 rounded-2xl no-underline inline-flex items-center gap-2 self-start sm:self-auto">
-          <span>👤 Edit Profil</span>
+        <div class="flex items-center gap-2">
+          <a id="btn-visitor-profile" href="../profile/" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_view_profile">👤 Lihat Profil</a>
+          <a href="./" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_my_stats">Stats Saya</a>
+        </div>
+      </div>
+
+      <!-- Player Header -->
+      <section class="flat-card rounded-3xl p-6 bg-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl border-[3px] border-zinc-900 bg-[#E0F2FE] flex items-center justify-center text-3xl overflow-hidden shrink-0">
+            <img id="stats-avatar" class="hidden w-full h-full object-cover" alt="Avatar" />
+            <span id="stats-avatar-fb">🕹️</span>
+          </div>
+          <div>
+            <h1 id="stats-name" class="font-display text-2xl font-bold text-zinc-900">Aether Adventurer</h1>
+            <div id="stats-rank" class="inline-block mt-1 px-2.5 py-0.5 rounded-lg bg-[#FEF3C7] border-2 border-zinc-900 font-display font-bold text-xs text-zinc-900">🏅 Rookie</div>
+          </div>
+        </div>
+        <a href="../sb3d/games.html" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-2xl no-underline" data-i18n="btn_play_sb3d">
+          🥊 Main Street Brawl 3D
         </a>
-      </div>
+      </section>
 
-      <!-- Guest Warning Banner -->
-      <div id="guest-banner" class="flat-card rounded-2xl p-4 bg-[#FEF3C7] flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs sm:text-sm font-bold text-zinc-800">
-          ⚠️ Kamu sedang dalam <strong>Mode Tamu</strong>. Login untuk memuat statistik asli dari akun Cloud kamu.
+      <!-- Stats Grid -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="flat-card rounded-3xl p-6 bg-[#E0F2FE]">
+          <div class="text-xs font-bold uppercase text-zinc-600 mb-2" data-i18n="stat_pvp">Total Menang PvP</div>
+          <div id="val-pvp" class="font-display text-4xl font-bold text-zinc-900">0</div>
+          <div class="text-xs font-semibold text-zinc-600 mt-1">Street Brawl 3D</div>
         </div>
-        <button id="btn-banner-login" type="button" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
-          Login Sekarang
-        </button>
-      </div>
-
-      <!-- Player Level & XP Summary Banner -->
-      <div class="flat-card rounded-3xl p-6 sm:p-8 bg-white">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div class="flex items-center gap-4">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#FFD166] border-[3px] border-zinc-900 shadow-[4px_4px_0px_#18181B] flex flex-col items-center justify-center shrink-0">
-              <span class="text-[10px] font-bold uppercase leading-none">LVL</span>
-              <span id="stat-level" class="font-display font-bold text-3xl leading-none">1</span>
-            </div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h2 id="stat-player-name" class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Aether Adventurer</h2>
-                <span id="stat-rank-title" class="px-2.5 py-0.5 rounded-lg bg-[#00B4D8] text-white border-2 border-zinc-900 font-display font-bold text-xs">NOVICE</span>
-              </div>
-              <p class="text-xs sm:text-sm text-zinc-600 font-medium mt-1">
-                Total XP terkumpul: <strong id="stat-total-xp" class="text-zinc-900">0 XP</strong>
-              </p>
-            </div>
-          </div>
-
-          <div class="w-full md:w-72">
-            <div class="flex justify-between text-xs font-bold text-zinc-600 mb-1.5">
-              <span>Progres Level Berikutnya</span>
-              <span id="stat-xp-percent">0%</span>
-            </div>
-            <div class="w-full h-5 rounded-full bg-zinc-100 border-[3px] border-zinc-900 overflow-hidden p-0.5">
-              <div id="stat-xp-bar" class="h-full rounded-full bg-[#10B981] transition-all duration-500" style="width: 0%;"></div>
-            </div>
-          </div>
+        <div class="flat-card rounded-3xl p-6 bg-[#DCFCE7]">
+          <div class="text-xs font-bold uppercase text-zinc-600 mb-2" data-i18n="stat_rush">Rekor Crystal Rush</div>
+          <div id="val-rush" class="font-display text-4xl font-bold text-zinc-900">0</div>
+          <div class="text-xs font-semibold text-zinc-600 mt-1">Mini-Game (15s)</div>
         </div>
-      </div>
-
-      <!-- Key Metrics Cards (4 Columns) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        <div class="flat-card rounded-3xl p-5 bg-[#E0F2FE]">
-          <div class="text-2xl mb-2">🥊</div>
-          <div id="val-pvp-wins" class="font-display font-bold text-3xl sm:text-4xl text-zinc-900">0</div>
-          <div class="text-xs font-bold text-zinc-700 mt-1">Street Brawl PvP Wins</div>
+        <div class="flat-card rounded-3xl p-6 bg-[#FEF3C7]">
+          <div class="text-xs font-bold uppercase text-zinc-600 mb-2" data-i18n="stat_power">Skor Kekuatan</div>
+          <div id="val-power" class="font-display text-4xl font-bold text-zinc-900">0</div>
+          <div class="text-xs font-semibold text-zinc-600 mt-1" data-i18n="stat_power_sub">Akumulasi Portal</div>
         </div>
-        <div class="flat-card rounded-3xl p-5 bg-[#FCE7F3]">
-          <div class="text-2xl mb-2">🔥</div>
-          <div id="val-survival-best" class="font-display font-bold text-3xl sm:text-4xl text-zinc-900">0</div>
-          <div class="text-xs font-bold text-zinc-700 mt-1">Best Survival Streak</div>
-        </div>
-        <div class="flat-card rounded-3xl p-5 bg-[#DCFCE7]">
-          <div class="text-2xl mb-2">🏆</div>
-          <div id="val-aetheria-wins" class="font-display font-bold text-3xl sm:text-4xl text-zinc-900">0</div>
-          <div class="text-xs font-bold text-zinc-700 mt-1">Aetheria 3D Wins</div>
-        </div>
-        <div class="flat-card rounded-3xl p-5 bg-[#FEF3C7]">
-          <div class="text-2xl mb-2">💎</div>
-          <div id="val-best-rush" class="font-display font-bold text-3xl sm:text-4xl text-zinc-900">0</div>
-          <div class="text-xs font-bold text-zinc-700 mt-1">Crystal Rush High Score</div>
-        </div>
-      </div>
+      </section>
 
-      <!-- Detailed Breakdown & Chart -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
-
-        <!-- Left: Breakdown per Game -->
-        <div class="lg:col-span-7 flat-card rounded-3xl p-6 bg-white space-y-5">
-          <h3 class="font-display text-xl font-bold text-zinc-900 border-b-[3px] border-zinc-900 pb-3">
-            📈 Distribusi Aktivitas Game
-          </h3>
-
-          <div class="space-y-4">
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span>🥊 Street Brawl 3D (PvP + Survival)</span>
-                <span id="bar-label-sb3d">0 pts</span>
-              </div>
-              <div class="w-full h-4 rounded-xl bg-zinc-100 border-2 border-zinc-900 overflow-hidden">
-                <div id="bar-sb3d" class="h-full bg-[#22D3EE] transition-all duration-500" style="width: 5%;"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span>⚔️ Aetheria 3D (Wins + <span id="val-total-kills">0</span> Slain)</span>
-                <span id="bar-label-aether">0 pts</span>
-              </div>
-              <div class="w-full h-4 rounded-xl bg-zinc-100 border-2 border-zinc-900 overflow-hidden">
-                <div id="bar-aether" class="h-full bg-[#FF5E5B] transition-all duration-500" style="width: 5%;"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span>💎 Crystal Rush Clicker</span>
-                <span id="bar-label-rush">0 pts</span>
-              </div>
-              <div class="w-full h-4 rounded-xl bg-zinc-100 border-2 border-zinc-900 overflow-hidden">
-                <div id="bar-rush" class="h-full bg-[#10B981] transition-all duration-500" style="width: 5%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="pt-3 flex flex-wrap gap-3">
-            <a href="sb3d/games.html" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs px-4 py-2.5 rounded-xl no-underline">
-              Main Street Brawl 3D →
-            </a>
-            <a href="aether/games.html" class="flat-btn bg-[#FF5E5B] text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl no-underline">
-              Main Aetheria 3D →
-            </a>
-          </div>
-        </div>
-
-        <!-- Right: Achievements / Badges -->
-        <div class="lg:col-span-5 flat-card rounded-3xl p-6 bg-white">
-          <h3 class="font-display text-xl font-bold text-zinc-900 border-b-[3px] border-zinc-900 pb-3 mb-4">
-            🏅 Lencana Pencapaian
-          </h3>
-          <div id="achievements-list" class="space-y-3">
-            <!-- Diisi otomatis oleh JavaScript -->
-          </div>
-        </div>
-
-      </div>
     </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-zinc-900 text-white py-6 border-t-[3px] border-zinc-900">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-      <div class="font-display font-bold text-base">oodienn<span class="text-[#FFD166]">.play</span></div>
-      <div class="text-zinc-400">Nur Faqih Imam 2026</div>
-    </div>
-  </footer>
-
-  <!-- Auth Modal -->
-  <div id="modal-auth" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-xs">
-    <div class="flat-card rounded-3xl max-w-md w-full p-6 bg-white">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-display text-xl font-bold text-zinc-900">Masuk ke Akun</h3>
-        <button id="btn-close-auth" type="button" class="w-8 h-8 rounded-lg bg-zinc-100 border-2 border-zinc-900 font-bold cursor-pointer">✕</button>
-      </div>
-      <form id="auth-form" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Email</label>
-          <input id="auth-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Password</label>
-          <input id="auth-pass" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm" />
-        </div>
-        <div id="auth-err" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border-2 border-rose-600 rounded-xl p-2.5"></div>
-        <button type="submit" class="flat-btn w-full py-3 rounded-xl bg-[#10B981] text-white font-display font-bold text-sm cursor-pointer">Masuk</button>
-      </form>
-      <div class="relative my-4 text-center">
-        <div class="border-t-2 border-zinc-200"></div>
-        <span class="bg-white px-3 text-[11px] font-bold text-zinc-400 uppercase -top-2.5 relative">atau</span>
-      </div>
-      <button id="btn-google" type="button" class="flat-btn w-full py-2.5 rounded-xl bg-white text-zinc-900 font-display font-bold text-xs cursor-pointer flex items-center justify-center gap-2">
-        <span>🌐</span><span>Lanjutkan dengan Google</span>
-      </button>
-    </div>
-  </div>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, signInWithPopup,
-      GoogleAuthProvider, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const translations = {
+      id: {
+        nav_home: 'Beranda', nav_profile: 'Profil', nav_stats: 'Statistik', nav_friends: 'Teman',
+        visitor_label: 'Melihat statistik milik teman',
+        btn_view_profile: '👤 Lihat Profil', btn_my_stats: 'Stats Saya',
+        btn_play_sb3d: '🥊 Main Street Brawl 3D',
+        stat_pvp: 'Total Menang PvP', stat_rush: 'Rekor Crystal Rush',
+        stat_power: 'Skor Kekuatan', stat_power_sub: 'Akumulasi Portal'
+      },
+      en: {
+        nav_home: 'Home', nav_profile: 'Profile', nav_stats: 'Stats', nav_friends: 'Friends',
+        visitor_label: 'Viewing friend\'s statistics',
+        btn_view_profile: '👤 View Profile', btn_my_stats: 'My Stats',
+        btn_play_sb3d: '🥊 Play Street Brawl 3D',
+        stat_pvp: 'Total PvP Wins', stat_rush: 'Best Crystal Rush',
+        stat_power: 'Power Score', stat_power_sub: 'Portal Total'
+      }
+    };
+
+    let currentLang = localStorage.getItem('oodienn_lang') || 'id';
+    function applyLang(lang) {
+      currentLang = translations[lang] ? lang : 'id';
+      localStorage.setItem('oodienn_lang', currentLang);
+      const dict = translations[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById('lang-id').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'id' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+      document.getElementById('lang-en').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'en' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+    }
+    document.getElementById('lang-id').addEventListener('click', () => applyLang('id'));
+    document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
+    applyLang(currentLang);
 
     const firebaseConfig = {
       apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
@@ -273,131 +150,63 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentUser = null;
+    const urlUid = new URLSearchParams(window.location.search).get('uid');
 
-    function renderStats(data) {
-      const name = data.name || 'Aether Adventurer';
-      const pvpWins = Number(data.pvpWins || 0);
-      const survivalBest = Number(data.survivalBest || 0);
-      const aetheriaWins = Number(data.aetheriaWins || 0);
-      const totalKills = Number(data.totalKills || 0);
-      const bestRush = Number(data.bestRush || 0);
-
-      // Hitung XP & Level
-      const sb3dPts = pvpWins * 50 + survivalBest * 30;
-      const aetherPts = aetheriaWins * 60 + totalKills * 5;
-      const rushPts = bestRush * 10;
-      const totalXp = sb3dPts + aetherPts + rushPts;
-
-      const level = Math.floor(totalXp / 200) + 1;
-      const xpInLevel = totalXp % 200;
-      const xpPercent = Math.round((xpInLevel / 200) * 100);
-
-      let rank = 'NOVICE';
-      if (level >= 15) rank = 'GRANDMASTER';
-      else if (level >= 8) rank = 'CHAMPION';
-      else if (level >= 4) rank = 'FIGHTER';
-
-      document.getElementById('stat-player-name').textContent = name;
-      document.getElementById('stat-level').textContent = level;
-      document.getElementById('stat-rank-title').textContent = rank;
-      document.getElementById('stat-total-xp').textContent = `${totalXp} XP`;
-      document.getElementById('stat-xp-percent').textContent = `${xpPercent}%`;
-      document.getElementById('stat-xp-bar').style.width = `${xpPercent}%`;
-
-      document.getElementById('val-pvp-wins').textContent = pvpWins;
-      document.getElementById('val-survival-best').textContent = survivalBest;
-      document.getElementById('val-aetheria-wins').textContent = aetheriaWins;
-      document.getElementById('val-total-kills').textContent = totalKills;
-      document.getElementById('val-best-rush').textContent = bestRush;
-
-      // Grafik bar
-      const maxPts = Math.max(100, sb3dPts, aetherPts, rushPts);
-      document.getElementById('bar-label-sb3d').textContent = `${sb3dPts} XP`;
-      document.getElementById('bar-sb3d').style.width = `${Math.max(4, (sb3dPts / maxPts) * 100)}%`;
-      document.getElementById('bar-label-aether').textContent = `${aetherPts} XP`;
-      document.getElementById('bar-aether').style.width = `${Math.max(4, (aetherPts / maxPts) * 100)}%`;
-      document.getElementById('bar-label-rush').textContent = `${rushPts} XP`;
-      document.getElementById('bar-rush').style.width = `${Math.max(4, (rushPts / maxPts) * 100)}%`;
-
-      // Daftar Pencapaian
-      const badges = [
-        { icon: '🥊', title: 'First K.O.', desc: 'Menangkan 1 duel PvP Street Brawl 3D', unlocked: pvpWins >= 1 },
-        { icon: '🔥', title: 'Unstoppable', desc: 'Capai streak 3+ di Survival Mode', unlocked: survivalBest >= 3 },
-        { icon: '⚔️', title: 'Aether Hero', desc: 'Selesaikan Aetheria 3D minimal 1 kali', unlocked: aetheriaWins >= 1 },
-        { icon: '💎', title: 'Lightning Reflex', desc: 'Cetak skor 15+ di Crystal Rush', unlocked: bestRush >= 15 }
-      ];
-
-      const listEl = document.getElementById('achievements-list');
-      listEl.innerHTML = badges.map(b => `
-        <div class="p-3 rounded-2xl border-2 border-zinc-900 flex items-center gap-3 ${b.unlocked ? 'bg-[#DCFCE7]' : 'bg-zinc-100 opacity-65'}">
-          <div class="w-10 h-10 rounded-xl bg-white border-2 border-zinc-900 flex items-center justify-center text-xl shrink-0">
-            ${b.unlocked ? b.icon : '🔒'}
-          </div>
-          <div class="min-w-0">
-            <div class="font-display font-bold text-sm text-zinc-900">${b.title}</div>
-            <div class="text-xs text-zinc-600">${b.desc}</div>
-          </div>
-        </div>
-      `).join('');
+    function getRank(power) {
+      if (power >= 500) return '👑 Legend';
+      if (power >= 200) return '🔥 Master';
+      if (power >= 80) return '⚔️ Fighter';
+      return '🏅 Rookie';
     }
 
-    // Auth logic
-    const authModal = document.getElementById('modal-auth');
-    const authErr = document.getElementById('auth-err');
+    function renderStats(data, uid, isVisitor) {
+      document.getElementById('visitor-banner').classList.toggle('hidden', !isVisitor);
+      if (isVisitor) {
+        document.getElementById('btn-visitor-profile').href = `../profile/?uid=${uid}`;
+      }
 
-    function handleAuthBtn() {
-      if (currentUser && !currentUser.isAnonymous) {
-        signOut(auth);
+      const pvp = Number(data.pvpWins || 0);
+      const rush = Number(data.bestRush || 0);
+      const power = pvp * 25 + rush * 2;
+
+      document.getElementById('stats-name').textContent = data.name || 'Aether Adventurer';
+      document.getElementById('stats-rank').textContent = getRank(power);
+      document.getElementById('val-pvp').textContent = pvp;
+      document.getElementById('val-rush').textContent = rush;
+      document.getElementById('val-power').textContent = power;
+
+      const img = document.getElementById('stats-avatar');
+      const fb = document.getElementById('stats-avatar-fb');
+      if (data.avatarDataUrl) {
+        img.src = data.avatarDataUrl;
+        img.classList.remove('hidden');
+        fb.classList.add('hidden');
       } else {
-        authErr.classList.add('hidden');
-        authModal.classList.remove('hidden');
+        img.classList.add('hidden');
+        fb.classList.remove('hidden');
       }
     }
-    document.getElementById('nav-auth-btn').addEventListener('click', handleAuthBtn);
-    document.getElementById('btn-banner-login').addEventListener('click', handleAuthBtn);
-    document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.add('hidden'));
-
-    document.getElementById('auth-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      authErr.classList.add('hidden');
-      try {
-        await signInWithEmailAndPassword(auth, document.getElementById('auth-email').value.trim(), document.getElementById('auth-pass').value);
-        authModal.classList.add('hidden');
-      } catch (err) {
-        authErr.textContent = err.message.replace('Firebase:', '').trim();
-        authErr.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('btn-google').addEventListener('click', async () => {
-      try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
-        authModal.classList.add('hidden');
-      } catch (err) {
-        authErr.textContent = err.message.replace('Firebase:', '').trim();
-        authErr.classList.remove('hidden');
-      }
-    });
 
     onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
       const loggedIn = user && !user.isAnonymous;
-      document.getElementById('nav-auth-icon').textContent = loggedIn ? '🟢' : '🔐';
-      document.getElementById('nav-auth-text').textContent = loggedIn ? 'Keluar' : 'Login';
-      document.getElementById('guest-banner').classList.toggle('hidden', loggedIn);
+      const isVisitor = Boolean(urlUid && (!loggedIn || urlUid !== user.uid));
+
+      if (isVisitor) {
+        const snap = await getDoc(doc(db, 'artifacts', appId, 'publicProfiles', urlUid));
+        renderStats(snap.exists() ? snap.data() : { name: 'Player' }, urlUid, true);
+        return;
+      }
 
       if (loggedIn) {
-        try {
-          const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
-          const snap = await getDoc(ref);
-          renderStats(snap.exists() ? snap.data() : { name: user.displayName || user.email?.split('@')[0] });
-        } catch (err) {
-          console.error(err);
-          renderStats({});
-        }
+        const snap = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main'));
+        const data = snap.exists() ? snap.data() : { name: user.displayName || 'Aether Knight' };
+        renderStats(data, user.uid, false);
       } else {
-        renderStats({});
+        renderStats({
+          name: 'Aether Adventurer',
+          pvpWins: 0,
+          bestRush: Number(localStorage.getItem('oodienn_best_rush') || 0)
+        }, '', false);
       }
     });
   </script>
