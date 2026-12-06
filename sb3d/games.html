@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Street Brawl 3D: PvP Arcade Fighter | oodienn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #09090b;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-arcade {
+      font-family: 'Black Ops One', cursive, sans-serif;
+      letter-spacing: 0.04em;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .street-panel {
+      background: linear-gradient(145deg, rgba(24, 24, 27, 0.9), rgba(9, 9, 11, 0.85));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+    .street-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%);
+      border: 2px solid #fef08a;
+      box-shadow: 0 4px 18px rgba(239, 68, 68, 0.5);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .street-btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    .street-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+    .touch-controls-hidden {
+      display: none !important;
+    }
+    #portrait-warning {
+      display: none;
+    }
+    @media screen and (max-width: 767px) and (orientation: portrait) {
+      #portrait-warning.active-warning {
+        display: flex;
+      }
+    }
+    @keyframes arcadePop {
+      0% { opacity: 0; transform: translate(-50%, -8px) scale(0.75) skewX(-8deg); }
+      18% { opacity: 1; transform: translate(-50%, 0) scale(1.08) skewX(-8deg); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1) skewX(-8deg); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.9) skewX(-8deg); }
+    }
+    .banner-anim {
+      animation: arcadePop 2.1s forwards ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root" class="relative w-screen h-screen overflow-hidden">
+    <!-- 3D Street Arena Canvas -->
+    <div id="canvas-wrapper" class="w-full h-full"></div>
+
+    <!-- Arcade Callout Banner (READY? FIGHT! / K.O.!) -->
+    <div id="arena-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-6 py-2 rounded-xl street-panel text-yellow-300 font-arcade text-base sm:text-2xl uppercase shadow-2xl">
+      READY? FIGHT!
+    </div>
+
+    <!-- Combo Counter Popup -->
+    <div id="combo-callout" class="hidden fixed left-4 sm:left-8 top-28 z-25 pointer-events-none">
+      <div id="combo-count-text" class="font-arcade text-3xl sm:text-5xl text-yellow-400 drop-shadow-[0_4px_0_#991b1b] italic">2 HITS!</div>
+      <div class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-rose-400">STREET COMBO</div>
+    </div>
+
+    <!-- Portrait Orientation Helper on Mobile -->
+    <div id="portrait-warning" class="fixed inset-0 z-50 bg-zinc-950/95 backdrop-blur-md flex-col items-center justify-center p-6 text-center">
+      <div class="text-5xl mb-3 animate-bounce">🥊📱</div>
+      <h3 class="font-arcade text-xl text-yellow-400 mb-2">PUTAR HP KE LANSKAP</h3>
+      <p class="text-xs text-zinc-300 max-w-xs mb-5">
+        Tampilan arena Street Fighter dan tombol kombo arcade jauh lebih nyaman dimainkan dalam posisi horizontal.
+      </p>
+      <button id="btn-dismiss-portrait" type="button" class="px-4 py-2 rounded-xl bg-zinc-800 border border-zinc-600 text-xs text-zinc-200 font-bold cursor-pointer">
+        Tetap Potret
+      </button>
+    </div>
+
+    <!-- ==================== STREET FIGHTER ARCADE HUD ==================== -->
+    <div id="hud" class="hidden fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2 sm:p-5">
+      <!-- Top Arcade Health Bars (P1 vs P2) -->
+      <div class="w-full max-w-5xl mx-auto">
+        <div class="grid grid-cols-11 items-center gap-1.5 sm:gap-3">
+          <!-- Player 1 (Left) -->
+          <div class="col-span-5 street-panel rounded-xl p-2 sm:p-3 border-red-500/70">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-arcade text-[9px] sm:text-xs">1P</span>
+                <span id="p1-hud-name" class="font-arcade text-[11px] sm:text-base text-yellow-300 truncate">RYUJI</span>
+              </div>
+              <span id="p1-hp-text" class="text-[10px] sm:text-xs font-black text-white">100</span>
+            </div>
+            <!-- Classic Yellow-to-Red Street Fighter HP Bar -->
+            <div class="w-full h-3 sm:h-4 bg-zinc-950 rounded-sm overflow-hidden border-2 border-zinc-700 p-0.5 mb-1">
+              <div id="p1-hp-bar" class="h-full bg-gradient-to-r from-red-600 via-amber-500 to-yellow-300 transition-all duration-150" style="width: 100%;"></div>
+            </div>
+            <!-- EX / Super Combo Meter -->
+            <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-black text-cyan-300 mb-0.5">
+              <span>SUPER METER</span>
+              <span id="p1-super-ready">0%</span>
+            </div>
+            <div class="w-full h-1.5 sm:h-2 bg-zinc-950 rounded-sm overflow-hidden border border-zinc-800">
+              <div id="p1-energy-bar" class="h-full bg-gradient-to-r from-blue-600 via-cyan-400 to-white transition-all duration-150" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Center Arcade Timer & Room Badge -->
+          <div class="col-span-1 flex flex-col items-center justify-center text-center">
+            <div class="text-[9px] sm:text-[11px] font-arcade text-red-500 leading-none mb-0.5">TIME</div>
+            <div id="match-timer" class="font-arcade text-base sm:text-3xl text-yellow-300 drop-shadow-[0_2px_0_#991b1b] leading-none">99</div>
+            <div id="room-code-hud" class="text-[8px] sm:text-[10px] font-black text-zinc-200 bg-zinc-900 px-1.5 py-0.5 rounded mt-1 border border-yellow-500/40">CPU</div>
+          </div>
+
+          <!-- Player 2 (Right) -->
+          <div class="col-span-5 street-panel rounded-xl p-2 sm:p-3 border-purple-500/70">
+            <div class="flex items-center justify-between mb-1">
+              <span id="p2-hp-text" class="text-[10px] sm:text-xs font-black text-white">100</span>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="p2-hud-name" class="font-arcade text-[11px] sm:text-base text-rose-400 truncate">KENJI</span>
+                <span class="px-1.5 py-0.5 rounded bg-purple-600 text-white font-arcade text-[9px] sm:text-xs">2P</span>
+              </div>
+            </div>
+            <div class="w-full h-3 sm:h-4 bg-zinc-950 rounded-sm overflow-hidden border-2 border-zinc-700 p-0.5 mb-1 flex justify-end">
+              <div id="p2-hp-bar" class="h-full bg-gradient-to-l from-red-600 via-amber-500 to-yellow-300 transition-all duration-150" style="width: 100%;"></div>
+            </div>
+            <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-black text-fuchsia-300 mb-0.5">
+              <span id="p2-super-ready">0%</span>
+              <span>SUPER METER</span>
+            </div>
+            <div class="w-full h-1.5 sm:h-2 bg-zinc-950 rounded-sm overflow-hidden border border-zinc-800 flex justify-end">
+              <div id="p2-energy-bar" class="h-full bg-gradient-to-l from-purple-600 via-fuchsia-400 to-white transition-all duration-150" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Arcade Joystick & Action Buttons -->
+      <div class="w-full flex items-end justify-between">
+        <!-- Left Bottom: Arcade Stick + Back Button -->
+        <div class="flex flex-col items-start gap-2 pointer-events-auto">
+          <div id="pvp-joystick-zone" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-zinc-900/70 border-2 border-yellow-400/60 backdrop-blur-sm flex items-center justify-center shadow-xl">
+            <div id="pvp-joystick-knob" class="w-11 h-11 rounded-full bg-gradient-to-b from-red-500 to-red-700 border-2 border-yellow-200 shadow-lg"></div>
+          </div>
+          <a href="../index.html" id="btn-hud-exit" class="street-panel hover:border-yellow-300 rounded-xl px-3 py-1.5 text-yellow-300 font-bold text-xs no-underline flex items-center gap-1.5">
+            <span>←</span>
+            <span>Kembali</span>
+          </a>
+        </div>
+
+        <!-- Desktop Keyboard Hints -->
+        <div id="pvp-desktop-hints" class="hidden md:flex mx-auto street-panel rounded-full px-5 py-2 items-center gap-4 text-xs text-zinc-200">
+          <span><kbd class="px-1.5 py-0.5 bg-zinc-800 border border-zinc-600 rounded text-yellow-300 font-bold">WASD</kbd> Gerak & Lompat</span>
+          <span><kbd class="px-1.5 py-0.5 bg-zinc-800 border border-zinc-600 rounded text-yellow-300 font-bold">J / Klik</kbd> Punch/Kick</span>
+          <span><kbd class="px-1.5 py-0.5 bg-zinc-800 border border-zinc-600 rounded text-yellow-300 font-bold">K</kbd> Guard</span>
+          <span><kbd class="px-1.5 py-0.5 bg-zinc-800 border border-zinc-600 rounded text-yellow-300 font-bold">Shift / L</kbd> Dash</span>
+          <span><kbd class="px-1.5 py-0.5 bg-zinc-800 border border-zinc-600 rounded text-yellow-300 font-bold">U</kbd> Hadouken</span>
+        </div>
+
+        <!-- Mobile Arcade Fighting Buttons -->
+        <div id="pvp-mobile-buttons" class="pointer-events-auto flex items-center gap-2">
+          <button id="btn-pvp-ult" class="w-11 h-11 rounded-full bg-gradient-to-b from-cyan-500 to-blue-700 border-2 border-cyan-200 text-white font-arcade text-[10px] shadow-lg active:scale-90">SUPER</button>
+          <button id="btn-pvp-guard" class="w-11 h-11 rounded-full bg-zinc-700 border-2 border-zinc-300 text-white font-arcade text-[10px] shadow-lg active:scale-90">GUARD</button>
+          <button id="btn-pvp-dash" class="w-11 h-11 rounded-full bg-emerald-600 border-2 border-emerald-200 text-white font-arcade text-[10px] shadow-lg active:scale-90">DASH</button>
+          <button id="btn-pvp-slash" class="w-14 h-14 rounded-full bg-gradient-to-b from-red-500 to-amber-500 border-2 border-yellow-200 text-zinc-950 font-arcade text-xs shadow-xl active:scale-90">PUNCH</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ARCADE LOBBY / CHARACTER & ROOM SELECT ==================== -->
+    <div id="lobby-screen" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-zinc-950/75 backdrop-blur-sm overflow-y-auto">
+      <div class="street-panel rounded-3xl max-w-xl w-full p-4 sm:p-6 text-center my-auto max-h-[94vh] overflow-y-auto">
+        <div class="inline-block px-3 py-0.5 rounded bg-red-600 border border-yellow-300 text-yellow-200 text-[10px] sm:text-xs font-arcade uppercase mb-1.5">
+          1v1 Online Urban Fighting
+        </div>
+        <h1 class="font-arcade text-2xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-red-600 drop-shadow mb-0.5">
+          STREET BRAWL 3D
+        </h1>
+        <p class="font-arcade text-[10px] sm:text-xs text-cyan-300 tracking-widest uppercase mb-3">
+          URBAN CLASH EDITION
+        </p>
+
+        <!-- Account Sync Status Badge & Direct Login Button -->
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/95 border border-yellow-400/45 text-[11px] text-zinc-200 mb-3.5">
+          <span id="pvp-auth-status">👤 Mode Tamu</span>
+          <button id="btn-open-pvp-auth" type="button" class="px-2.5 py-0.5 rounded-full bg-yellow-400/20 hover:bg-yellow-400/35 border border-yellow-400/60 text-yellow-200 font-bold cursor-pointer transition">
+            Login / Daftar
+          </button>
+        </div>
+
+        <!-- Fighter Name Input (Synced with Account) -->
+        <div class="bg-zinc-900/90 border border-zinc-700 rounded-2xl p-3 mb-3 text-left">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[10px] font-black uppercase tracking-wider text-yellow-400">Nama Petarung (Fighter Tag)</label>
+            <span id="name-sync-hint" class="text-[10px] text-zinc-400">Mode Tamu</span>
+          </div>
+          <input id="fighter-name-input" type="text" maxlength="16" placeholder="RYUJI" class="w-full px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white font-arcade text-sm uppercase focus:outline-none focus:border-yellow-400" />
+        </div>
+
+        <!-- Custom Karakter & Pilih Arena Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5 text-left">
+          <!-- Custom Karakter Panel -->
+          <div class="bg-zinc-900/90 border border-cyan-500/40 rounded-2xl p-3">
+            <div class="font-arcade text-[11px] text-cyan-300 mb-2">🥋 CUSTOM KARAKTER</div>
+
+            <!-- Warna Seragam (Gi) -->
+            <div class="mb-2">
+              <div class="text-[10px] text-zinc-400 font-bold mb-1">Seragam (Gi)</div>
+              <div id="gi-color-picker" class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-gi="#f8fafc" class="w-6 h-6 rounded-full bg-slate-50 border-2 border-yellow-300 cursor-pointer ring-2 ring-yellow-400" title="Putih Karate"></button>
+                <button type="button" data-gi="#18181b" class="w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-500 cursor-pointer" title="Hitam Shadow"></button>
+                <button type="button" data-gi="#b91c1c" class="w-6 h-6 rounded-full bg-red-700 border-2 border-zinc-500 cursor-pointer" title="Merah Crimson"></button>
+                <button type="button" data-gi="#1d4ed8" class="w-6 h-6 rounded-full bg-blue-700 border-2 border-zinc-500 cursor-pointer" title="Biru Cobalt"></button>
+                <button type="button" data-gi="#047857" class="w-6 h-6 rounded-full bg-emerald-700 border-2 border-zinc-500 cursor-pointer" title="Hijau Jade"></button>
+              </div>
+            </div>
+
+            <!-- Warna Ikat Kepala & Sarung -->
+            <div class="mb-2">
+              <div class="text-[10px] text-zinc-400 font-bold mb-1">Aksen & Sarung Tinju</div>
+              <div id="accent-color-picker" class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-accent="#ef4444" class="w-6 h-6 rounded-full bg-red-500 border-2 border-yellow-300 cursor-pointer ring-2 ring-yellow-400" title="Merah Api"></button>
+                <button type="button" data-accent="#facc15" class="w-6 h-6 rounded-full bg-yellow-400 border-2 border-zinc-500 cursor-pointer" title="Emas Petir"></button>
+                <button type="button" data-accent="#06b6d4" class="w-6 h-6 rounded-full bg-cyan-400 border-2 border-zinc-500 cursor-pointer" title="Biru Neon"></button>
+                <button type="button" data-accent="#a855f7" class="w-6 h-6 rounded-full bg-purple-500 border-2 border-zinc-500 cursor-pointer" title="Ungu Viper"></button>
+                <button type="button" data-accent="#f97316" class="w-6 h-6 rounded-full bg-orange-500 border-2 border-zinc-500 cursor-pointer" title="Oranye Blaze"></button>
+              </div>
+            </div>
+
+            <!-- Gaya Wajah -->
+            <div>
+              <div class="text-[10px] text-zinc-400 font-bold mb-1">Gaya Wajah</div>
+              <div id="face-style-picker" class="grid grid-cols-3 gap-1">
+                <button type="button" data-face="fierce" class="py-1 rounded-lg bg-yellow-400 text-zinc-950 font-bold text-[10px] cursor-pointer">Garang</button>
+                <button type="button" data-face="scar" class="py-1 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 font-bold text-[10px] cursor-pointer">Rival Scar</button>
+                <button type="button" data-face="shades" class="py-1 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 font-bold text-[10px] cursor-pointer">Kacamata</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilih Arena Panel -->
+          <div class="bg-zinc-900/90 border border-amber-500/40 rounded-2xl p-3 flex flex-col justify-between">
+            <div class="font-arcade text-[11px] text-amber-300 mb-2">🏟️ PILIH ARENA</div>
+            <div id="arena-selector" class="space-y-1.5">
+              <button type="button" data-arena="neon" class="w-full px-2.5 py-2 rounded-xl bg-red-600/30 border-2 border-yellow-400 text-left flex items-center justify-between cursor-pointer transition">
+                <div>
+                  <div class="font-arcade text-xs text-yellow-300">🌃 NEON ALLEY</div>
+                  <div class="text-[10px] text-zinc-300">Gang malam & lampu arcade</div>
+                </div>
+                <span class="text-xs">✓</span>
+              </button>
+              <button type="button" data-arena="dojo" class="w-full px-2.5 py-2 rounded-xl bg-zinc-950/80 border border-zinc-700 hover:border-amber-400 text-left flex items-center justify-between cursor-pointer transition">
+                <div>
+                  <div class="font-arcade text-xs text-amber-200">⛩️ SUNSET DOJO</div>
+                  <div class="text-[10px] text-zinc-400">Dojo kayu senja klasik</div>
+                </div>
+                <span class="text-xs opacity-0">✓</span>
+              </button>
+              <button type="button" data-arena="rooftop" class="w-full px-2.5 py-2 rounded-xl bg-zinc-950/80 border border-zinc-700 hover:border-cyan-400 text-left flex items-center justify-between cursor-pointer transition">
+                <div>
+                  <div class="font-arcade text-xs text-cyan-300">🌆 CYBER ROOFTOP</div>
+                  <div class="text-[10px] text-zinc-400">Atap gedung futuristik</div>
+                </div>
+                <span class="text-xs opacity-0">✓</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Online PvP Room Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5">
+          <!-- Create Room -->
+          <div class="bg-zinc-900/90 border border-red-500/40 rounded-2xl p-3 flex flex-col justify-between">
+            <div>
+              <div class="font-arcade text-xs text-red-400 mb-1">🥊 BUAT ARENA PVP</div>
+              <p class="text-[11px] text-zinc-400 mb-2.5">Buat room 1v1 (arena & kostum otomatis tersinkron).</p>
+            </div>
+            <button id="btn-create-room" type="button" class="w-full py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-arcade text-xs uppercase cursor-pointer transition border border-red-300">
+              Buat Room Baru
+            </button>
+          </div>
+
+          <!-- Join Room -->
+          <div class="bg-zinc-900/90 border border-yellow-500/40 rounded-2xl p-3 flex flex-col justify-between">
+            <div>
+              <div class="font-arcade text-xs text-yellow-400 mb-1">🔥 MASUK ARENA</div>
+              <input id="join-room-input" type="text" maxlength="4" placeholder="KODE (Mis: KO99)" class="w-full px-3 py-1.5 mb-2 rounded-lg bg-zinc-950 border border-zinc-700 text-center font-arcade uppercase text-yellow-300 tracking-widest text-sm focus:outline-none focus:border-yellow-400" />
+            </div>
+            <button id="btn-join-room" type="button" class="w-full py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-arcade text-xs uppercase cursor-pointer transition border border-yellow-100">
+              Gabung Duel
+            </button>
+          </div>
+        </div>
+
+        <!-- Waiting Room Box -->
+        <div id="waiting-box" class="hidden bg-red-950/75 border-2 border-yellow-400/70 rounded-2xl p-3 mb-3.5">
+          <div class="text-xs text-yellow-200 mb-1">Kode Arena PvP (Bagikan ke Teman):</div>
+          <div id="display-room-code" class="font-arcade text-3xl text-yellow-300 tracking-[0.25em] mb-1">----</div>
+          <div class="text-[11px] text-amber-200 animate-pulse">⏳ Menunggu penantang masuk ke ring...</div>
+        </div>
+
+        <div id="lobby-error" class="hidden text-xs font-bold text-rose-300 bg-rose-950/85 border border-rose-500 rounded-xl p-2.5 mb-3"></div>
+
+        <!-- Arcade Mode vs CPU -->
+        <button id="btn-start-bot" type="button" class="street-btn w-full py-3 rounded-2xl text-zinc-950 font-arcade text-base uppercase cursor-pointer">
+          ⚡ ARCADE VS CPU RIVAL
+        </button>
+
+        <div class="mt-3">
+          <a href="../index.html" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-yellow-300 transition no-underline">
+            <span>←</span>
+            <span>Kembali ke Halaman Utama</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== IN-GAME LOGIN / REGISTER MODAL ==================== -->
+    <div id="pvp-auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/85 backdrop-blur-md">
+      <div class="street-panel rounded-3xl max-w-md w-full p-6 text-left">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="pvp-auth-title" class="font-arcade text-lg text-yellow-300">MASUK AKUN FIGHTER</h2>
+          <button id="btn-close-pvp-auth" type="button" class="w-8 h-8 rounded-xl bg-zinc-800 border border-zinc-600 text-zinc-200 font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 bg-zinc-900 border border-zinc-700 rounded-2xl mb-4">
+          <button id="pvp-tab-login" type="button" class="py-2 rounded-xl bg-yellow-400 text-zinc-950 font-bold text-xs cursor-pointer transition">
+            Masuk (Login)
+          </button>
+          <button id="pvp-tab-register" type="button" class="py-2 rounded-xl text-zinc-300 font-bold text-xs cursor-pointer transition">
+            Daftar Baru
+          </button>
+        </div>
+
+        <form id="pvp-auth-form" class="space-y-3">
+          <div id="pvp-auth-name-group" class="hidden">
+            <label class="block text-[11px] font-bold uppercase text-yellow-300 mb-1">Nama Fighter / Profil</label>
+            <input id="pvp-auth-name" type="text" placeholder="Contoh: RYUJI" class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-yellow-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-yellow-300 mb-1">Email</label>
+            <input id="pvp-auth-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-yellow-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-yellow-300 mb-1">Password</label>
+            <input id="pvp-auth-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-yellow-400" />
+          </div>
+          <div id="pvp-auth-error" class="hidden text-xs font-bold text-rose-300 bg-rose-950/85 border border-rose-500 rounded-xl p-2.5"></div>
+          <button id="pvp-auth-submit" type="submit" class="street-btn w-full py-2.5 rounded-xl text-zinc-950 font-arcade text-sm uppercase cursor-pointer">
+            Masuk Sekarang
+          </button>
+        </form>
+
+        <div class="relative my-4 text-center">
+          <div class="border-t border-zinc-700"></div>
+          <span class="bg-zinc-900 px-3 text-[11px] font-bold text-zinc-400 uppercase -top-2.5 relative rounded-full">atau</span>
+        </div>
+
+        <button id="btn-pvp-google-login" type="button" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 shadow transition">
+          <span>🌐</span>
+          <span>Lanjutkan dengan Google</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MATCH RESULT MODAL (K.O. SCREEN) ==================== -->
+    <div id="result-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-zinc-950/85 backdrop-blur-md">
+      <div class="street-panel rounded-3xl max-w-md w-full p-7 text-center">
+        <div id="result-badge" class="inline-block px-4 py-1 rounded bg-red-600 border border-yellow-300 text-yellow-200 font-arcade text-xs uppercase mb-3">
+          K.O.!
+        </div>
+        <h2 id="result-title" class="font-arcade text-3xl sm:text-5xl text-yellow-300 drop-shadow mb-2">
+          YOU WIN!
+        </h2>
+        <p id="result-desc" class="text-zinc-300 text-sm mb-6">
+          Pertarungan jalanan dimenangkan dengan telak!
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="btn-rematch" type="button" class="street-btn flex-1 py-3 rounded-2xl text-zinc-950 font-arcade text-sm uppercase cursor-pointer">
+            Rematch
+          </button>
+          <a href="../index.html" class="flex-1 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 text-white font-arcade text-sm uppercase no-underline flex items-center justify-center">
+            ← Beranda
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE MULTIPLAYER SYNC MODULE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      GoogleAuthProvider,
+      signOut,
+      updateProfile,
+      onAuthStateChanged,
+      signInWithCustomToken
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const defaultFirebaseConfig = {
+      apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
+      authDomain: "aetheria-4a824.firebaseapp.com",
+      projectId: "aetheria-4a824",
+      storageBucket: "aetheria-4a824.firebasestorage.app",
+      messagingSenderId: "446418389094",
+      appId: "1:446418389094:web:d167915d258facbbbac5a7"
+    };
+
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : defaultFirebaseConfig;
+    const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'aetheria-web-portal';
+    const safeAppId = String(rawAppId).split('/')[0] || 'aetheria-web-portal';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUid = null;
+    let loggedInAccount = null;
+    let roomUnsubscribe = null;
+    let activeRoomCode = null;
+    let localRole = 'bot';
+    let isPvpRegisterMode = false;
+
+    function getRoomDocRef(code) {
+      return doc(db, 'artifacts', safeAppId, 'public', 'data', 'pvp_rooms', code);
+    }
+
+    function getUserProfileDocRef(uid) {
+      return doc(db, 'artifacts', safeAppId, 'users', uid, 'profile', 'main');
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    async function ensureAuth() {
+      if (auth.currentUser) {
+        currentUid = auth.currentUser.uid;
+        return auth.currentUser;
+      }
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+        currentUid = cred.user.uid;
+        return cred.user;
+      }
+      const cred = await signInAnonymously(auth);
+      currentUid = cred.user.uid;
+      return cred.user;
+    }
+
+    // Sinkronisasi Akun (Ambil nama dari profil Cloud / Landing Page)
+    async function syncAccountProfile(user) {
+      const statusEl = document.getElementById('pvp-auth-status');
+      const authBtn = document.getElementById('btn-open-pvp-auth');
+      const syncHint = document.getElementById('name-sync-hint');
+      const nameInput = document.getElementById('fighter-name-input');
+
+      if (!user || user.isAnonymous) {
+        loggedInAccount = null;
+        statusEl.textContent = '👤 Mode Tamu';
+        authBtn.textContent = 'Login / Daftar';
+        syncHint.textContent = 'Mode Tamu';
+        syncHint.className = 'text-[10px] text-zinc-400';
+        return;
+      }
+
+      loggedInAccount = user;
+      let accountName = user.displayName || (user.email ? user.email.split('@')[0] : 'RYUJI');
+      statusEl.textContent = `☁️ Akun: ${accountName}`;
+      authBtn.textContent = 'Keluar';
+      syncHint.textContent = '☁️ Terintegrasi Akun';
+      syncHint.className = 'text-[10px] text-emerald-400 font-bold';
+      nameInput.value = accountName.slice(0, 16).toUpperCase();
+
+      try {
+        const snap = await getDoc(getUserProfileDocRef(user.uid));
+        if (snap.exists() && snap.data().name) {
+          accountName = snap.data().name;
+          statusEl.textContent = `☁️ Akun: ${accountName}`;
+          nameInput.value = accountName.slice(0, 16).toUpperCase();
+        }
+      } catch (_) {}
+    }
+
+    window.savePvpWinToCloud = async function() {
+      if (!loggedInAccount || loggedInAccount.isAnonymous) return;
+      try {
+        const ref = getUserProfileDocRef(loggedInAccount.uid);
+        const snap = await getDoc(ref);
+        const prevWins = snap.exists() ? (snap.data().pvpWins || 0) : 0;
+        await setDoc(ref, {
+          pvpWins: prevWins + 1,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (_) {}
+    };
+
+    // Pop-up Login / Daftar di Lobi Street Brawl 3D
+    const pvpAuthModal = document.getElementById('pvp-auth-modal');
+    const pvpAuthError = document.getElementById('pvp-auth-error');
+
+    function setPvpAuthTab(register) {
+      isPvpRegisterMode = register;
+      pvpAuthError.classList.add('hidden');
+      const tabLogin = document.getElementById('pvp-tab-login');
+      const tabReg = document.getElementById('pvp-tab-register');
+      const nameGroup = document.getElementById('pvp-auth-name-group');
+      const titleEl = document.getElementById('pvp-auth-title');
+      const submitBtn = document.getElementById('pvp-auth-submit');
+
+      if (register) {
+        tabReg.classList.add('bg-yellow-400', 'text-zinc-950');
+        tabReg.classList.remove('text-zinc-300');
+        tabLogin.classList.remove('bg-yellow-400', 'text-zinc-950');
+        tabLogin.classList.add('text-zinc-300');
+        nameGroup.classList.remove('hidden');
+        titleEl.textContent = 'DAFTAR AKUN FIGHTER';
+        submitBtn.textContent = 'Daftar & Sinkron';
+      } else {
+        tabLogin.classList.add('bg-yellow-400', 'text-zinc-950');
+        tabLogin.classList.remove('text-zinc-300');
+        tabReg.classList.remove('bg-yellow-400', 'text-zinc-950');
+        tabReg.classList.add('text-zinc-300');
+        nameGroup.classList.add('hidden');
+        titleEl.textContent = 'MASUK AKUN FIGHTER';
+        submitBtn.textContent = 'Masuk Sekarang';
+      }
+    }
+
+    document.getElementById('btn-open-pvp-auth').addEventListener('click', async () => {
+      if (loggedInAccount && !loggedInAccount.isAnonymous) {
+        await signOut(auth);
+      } else {
+        setPvpAuthTab(false);
+        pvpAuthModal.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-close-pvp-auth').addEventListener('click', () => {
+      pvpAuthModal.classList.add('hidden');
+    });
+    document.getElementById('pvp-tab-login').addEventListener('click', () => setPvpAuthTab(false));
+    document.getElementById('pvp-tab-register').addEventListener('click', () => setPvpAuthTab(true));
+
+    document.getElementById('pvp-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      pvpAuthError.classList.add('hidden');
+      const email = document.getElementById('pvp-auth-email').value.trim();
+      const password = document.getElementById('pvp-auth-password').value;
+      const customName = document.getElementById('pvp-auth-name').value.trim();
+
+      try {
+        if (isPvpRegisterMode) {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const finalName = customName || email.split('@')[0];
+          await updateProfile(cred.user, { displayName: finalName });
+          await setDoc(getUserProfileDocRef(cred.user.uid), {
+            name: finalName,
+            email,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+        pvpAuthModal.classList.add('hidden');
+      } catch (err) {
+        pvpAuthError.textContent = err.message || 'Gagal login/daftar. Periksa email & password.';
+        pvpAuthError.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-pvp-google-login').addEventListener('click', async () => {
+      pvpAuthError.classList.add('hidden');
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(auth, provider);
+        pvpAuthModal.classList.add('hidden');
+      } catch (err) {
+        if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/popup-closed-by-user') {
+          try { await signInWithRedirect(auth, provider); return; } catch (_) {}
+        }
+        pvpAuthError.textContent = err.message || 'Login Google gagal.';
+        pvpAuthError.classList.remove('hidden');
+      }
+    });
+
+    getRedirectResult(auth).catch(() => {});
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUid = user.uid;
+      }
+      syncAccountProfile(user);
+    });
+
+    function showLobbyError(msg) {
+      const el = document.getElementById('lobby-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-create-room').addEventListener('click', async () => {
+      document.getElementById('lobby-error').classList.add('hidden');
+      try {
+        await ensureAuth();
+        const code = generateRoomCode();
+        const myName = (document.getElementById('fighter-name-input').value.trim() || 'RYUJI').toUpperCase();
+        const myStyle = window.getLocalFighterStyle ? window.getLocalFighterStyle() : { gi: '#f8fafc', accent: '#ef4444', face: 'fierce' };
+        const chosenArena = window.getSelectedArena ? window.getSelectedArena() : 'neon';
+        activeRoomCode = code;
+        localRole = 'host';
+
+        const initialRoomData = {
+          code,
+          arena: chosenArena,
+          status: 'waiting',
+          createdAt: Date.now(),
+          p1: {
+            uid: currentUid,
+            name: myName,
+            style: myStyle,
+            x: -5.5,
+            y: 0,
+            z: 0,
+            rotY: Math.PI / 2,
+            hp: 100,
+            energy: 0,
+            guarding: false,
+            attackSeq: 0,
+            ultSeq: 0
+          },
+          p2: null
+        };
+
+        await setDoc(getRoomDocRef(code), initialRoomData);
+        document.getElementById('display-room-code').textContent = code;
+        document.getElementById('waiting-box').classList.remove('hidden');
+
+        if (roomUnsubscribe) roomUnsubscribe();
+        roomUnsubscribe = onSnapshot(getRoomDocRef(code), (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (data.status === 'active' && data.p2 && window.onOnlineMatchReady) {
+            window.onOnlineMatchReady('host', code, data);
+          } else if (data.status === 'active' && window.onRemoteStateUpdate) {
+            window.onRemoteStateUpdate(data);
+          }
+        }, (err) => {
+          showLobbyError('Koneksi arena terputus: ' + err.message);
+        });
+      } catch (err) {
+        showLobbyError('Gagal membuat room: ' + err.message);
+      }
+    });
+
+    document.getElementById('btn-join-room').addEventListener('click', async () => {
+      document.getElementById('lobby-error').classList.add('hidden');
+      const code = document.getElementById('join-room-input').value.trim().toUpperCase();
+      if (code.length < 4) {
+        showLobbyError('Masukkan 4 karakter Kode Room yang valid.');
+        return;
+      }
+      try {
+        await ensureAuth();
+        const snap = await getDoc(getRoomDocRef(code));
+        if (!snap.exists()) {
+          showLobbyError(`Room "${code}" tidak ditemukan!`);
+          return;
+        }
+        const roomData = snap.data();
+        if (roomData.status !== 'waiting') {
+          showLobbyError(`Room "${code}" sudah penuh atau sedang bertarung.`);
+          return;
+        }
+
+        const myName = (document.getElementById('fighter-name-input').value.trim() || 'KENJI').toUpperCase();
+        const myStyle = window.getLocalFighterStyle ? window.getLocalFighterStyle() : { gi: '#18181b', accent: '#facc15', face: 'scar' };
+        activeRoomCode = code;
+        localRole = 'guest';
+
+        const p2Payload = {
+          uid: currentUid,
+          name: myName,
+          style: myStyle,
+          x: 5.5,
+          y: 0,
+          z: 0,
+          rotY: -Math.PI / 2,
+          hp: 100,
+          energy: 0,
+          guarding: false,
+          attackSeq: 0,
+          ultSeq: 0
+        };
+
+        await updateDoc(getRoomDocRef(code), {
+          status: 'active',
+          p2: p2Payload
+        });
+
+        const updatedData = { ...roomData, status: 'active', p2: p2Payload };
+        if (window.onOnlineMatchReady) {
+          window.onOnlineMatchReady('guest', code, updatedData);
+        }
+
+        if (roomUnsubscribe) roomUnsubscribe();
+        roomUnsubscribe = onSnapshot(getRoomDocRef(code), (s) => {
+          if (s.exists() && window.onRemoteStateUpdate) {
+            window.onRemoteStateUpdate(s.data());
+          }
+        }, (err) => {
+          console.warn('Sync listener error:', err.message);
+        });
+      } catch (err) {
+        showLobbyError('Gagal bergabung ke room: ' + err.message);
+      }
+    });
+
+    let lastSyncTime = 0;
+    window.pushLocalFighterState = async function(statePayload, force = false) {
+      if (!activeRoomCode || localRole === 'bot' || !currentUid) return;
+      const now = performance.now();
+      if (!force && now - lastSyncTime < 85) return;
+      lastSyncTime = now;
+
+      const fieldKey = localRole === 'host' ? 'p1' : 'p2';
+      try {
+        await updateDoc(getRoomDocRef(activeRoomCode), {
+          [fieldKey]: {
+            uid: currentUid,
+            ...statePayload
+          }
+        });
+      } catch (_) {}
+    };
+
+    window.applyDamageToRemoteOpponent = async function(newOpponentHp) {
+      if (!activeRoomCode || localRole === 'bot') return;
+      const oppField = localRole === 'host' ? 'p2.hp' : 'p1.hp';
+      try {
+        await updateDoc(getRoomDocRef(activeRoomCode), {
+          [oppField]: Math.max(0, Math.round(newOpponentHp))
+        });
+      } catch (_) {}
+    };
+  </script>
+
+  <!-- ==================== 3D STREET FIGHTING ENGINE (THREE.JS) ==================== -->
+  <script>
+    class StreetSFX {
+      constructor() { this.ctx = null; }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      tone(f1, f2, dur, type = 'sawtooth', vol = 0.16) {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(25, f2), now + dur);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      }
+      punch() { this.tone(340, 85, 0.13, 'triangle', 0.16); }
+      hit() { this.tone(150, 38, 0.22, 'square', 0.24); }
+      block() { this.tone(620, 260, 0.12, 'triangle', 0.18); }
+      hadouken() { this.tone(190, 760, 0.42, 'sawtooth', 0.22); }
+      ko() { this.tone(280, 42, 0.75, 'sawtooth', 0.28); }
+    }
+    const sfx = new StreetSFX();
+
+    // Three.js Urban Night Alley / Dojo / Rooftop Arena Setup
+    const wrapper = document.getElementById('canvas-wrapper');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c0a18);
+    scene.fog = new THREE.FogExp2(0x0c0a18, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 180);
+    camera.position.set(0, 5.2, 16.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    wrapper.appendChild(renderer.domElement);
+
+    // Urban Neon Lighting
+    const hemiLight = new THREE.HemisphereLight(0xfde68a, 0x18181b, 0.75);
+    scene.add(hemiLight);
+    const streetSpot = new THREE.DirectionalLight(0xfffbeb, 1.2);
+    streetSpot.position.set(8, 22, 14);
+    streetSpot.castShadow = true;
+    scene.add(streetSpot);
+
+    const neonRed = new THREE.PointLight(0xef4444, 2.2, 30);
+    neonRed.position.set(-12, 6, -5);
+    scene.add(neonRed);
+
+    const neonCyan = new THREE.PointLight(0x06b6d4, 2.2, 30);
+    neonCyan.position.set(12, 6, -5);
+    scene.add(neonCyan);
+
+    // Urban Street Stage Floor & Swappable Arena Props
+    const STAGE_WIDTH = 24;
+    const STAGE_DEPTH = 10;
+    const stageFloorMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.75, metalness: 0.15 });
+    const stageFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(STAGE_WIDTH, 1.2, STAGE_DEPTH),
+      stageFloorMat
+    );
+    stageFloor.position.y = -0.6;
+    stageFloor.receiveShadow = true;
+    scene.add(stageFloor);
+
+    const hazardLineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true });
+    const hazardLine = new THREE.Mesh(
+      new THREE.PlaneGeometry(STAGE_WIDTH - 1.2, STAGE_DEPTH - 1.2),
+      hazardLineMat
+    );
+    hazardLine.rotation.x = -Math.PI / 2;
+    hazardLine.position.y = 0.02;
+    scene.add(hazardLine);
+
+    const arenaPropsGroup = new THREE.Group();
+    scene.add(arenaPropsGroup);
+
+    let selectedArenaId = 'neon';
+    window.getSelectedArena = () => selectedArenaId;
+
+    function buildArenaEnvironment(arenaId) {
+      selectedArenaId = arenaId || 'neon';
+      while (arenaPropsGroup.children.length > 0) {
+        arenaPropsGroup.remove(arenaPropsGroup.children[0]);
+      }
+
+      if (selectedArenaId === 'dojo') {
+        // ⛩️ SUNSET DOJO ARENA
+        scene.background = new THREE.Color(0x431407);
+        scene.fog = new THREE.FogExp2(0x7c2d12, 0.015);
+        hemiLight.color.setHex(0xfed7aa);
+        hemiLight.groundColor.setHex(0x451a03);
+        streetSpot.color.setHex(0xfdba74);
+        neonRed.color.setHex(0xf97316);
+        neonCyan.color.setHex(0xfacc15);
+
+        stageFloorMat.color.setHex(0x92400e);
+        stageFloorMat.roughness = 0.55;
+        hazardLineMat.color.setHex(0xfef3c7);
+
+        const shojiWall = new THREE.Mesh(
+          new THREE.BoxGeometry(28, 11, 0.8),
+          new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 })
+        );
+        shojiWall.position.set(0, 5.2, -5.8);
+        arenaPropsGroup.add(shojiWall);
+
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.6 });
+        [-10, -3.5, 3.5, 10].forEach((px) => {
+          const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 11, 12), woodMat);
+          pillar.position.set(px, 5.5, -5.2);
+          arenaPropsGroup.add(pillar);
+        });
+        const topBeam = new THREE.Mesh(new THREE.BoxGeometry(28, 1.1, 1.3), woodMat);
+        topBeam.position.set(0, 10.2, -5.1);
+        arenaPropsGroup.add(topBeam);
+
+        const lanternMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+        [-6.8, 0, 6.8].forEach((lx) => {
+          const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 12), lanternMat);
+          lantern.scale.set(0.85, 1.25, 0.85);
+          lantern.position.set(lx, 7.6, -4.6);
+          arenaPropsGroup.add(lantern);
+        });
+      } else if (selectedArenaId === 'rooftop') {
+        // 🌆 CYBER ROOFTOP ARENA
+        scene.background = new THREE.Color(0x020617);
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.016);
+        hemiLight.color.setHex(0x38bdf8);
+        hemiLight.groundColor.setHex(0x1e1b4b);
+        streetSpot.color.setHex(0xe0f2fe);
+        neonRed.color.setHex(0xd946ef);
+        neonCyan.color.setHex(0x06b6d4);
+
+        stageFloorMat.color.setHex(0x0f172a);
+        stageFloorMat.roughness = 0.35;
+        hazardLineMat.color.setHex(0x22d3ee);
+
+        const towerMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+        const winCyan = new THREE.MeshBasicMaterial({ color: 0x06b6d4 });
+        const winPink = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
+        [-14, -9, -4, 2, 8, 14].forEach((tx, idx) => {
+          const h = 14 + (idx % 3) * 6;
+          const tower = new THREE.Mesh(new THREE.BoxGeometry(4.2, h, 3.8), towerMat);
+          tower.position.set(tx, h / 2 - 4, -13 - (idx % 2) * 3);
+          arenaPropsGroup.add(tower);
+
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.25, h * 0.75, 0.25), idx % 2 === 0 ? winCyan : winPink);
+          strip.position.set(tx, h / 2 - 3, -11 - (idx % 2) * 3);
+          arenaPropsGroup.add(strip);
+        });
+
+        const railMat = new THREE.MeshBasicMaterial({ color: 0xd946ef });
+        const backRail = new THREE.Mesh(new THREE.BoxGeometry(24, 0.16, 0.16), railMat);
+        backRail.position.set(0, 1.4, -4.9);
+        arenaPropsGroup.add(backRail);
+      } else {
+        // 🌃 NEON ALLEY ARENA (Default)
+        scene.background = new THREE.Color(0x0c0a18);
+        scene.fog = new THREE.FogExp2(0x0c0a18, 0.018);
+        hemiLight.color.setHex(0xfde68a);
+        hemiLight.groundColor.setHex(0x18181b);
+        streetSpot.color.setHex(0xfffbeb);
+        neonRed.color.setHex(0xef4444);
+        neonCyan.color.setHex(0x06b6d4);
+
+        stageFloorMat.color.setHex(0x27272a);
+        stageFloorMat.roughness = 0.75;
+        hazardLineMat.color.setHex(0xfacc15);
+
+        const backWall = new THREE.Mesh(
+          new THREE.BoxGeometry(28, 12, 1),
+          new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 })
+        );
+        backWall.position.set(0, 5.5, -5.8);
+        arenaPropsGroup.add(backWall);
+
+        [[0xef4444, -7.5, 6.2, 4.2, 1.3], [0x06b6d4, 7.5, 6.2, 4.2, 1.3], [0xfacc15, 0, 7.8, 5.6, 1.1]].forEach(([c, x, y, w, h]) => {
+          const sign = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.25), new THREE.MeshBasicMaterial({ color: c }));
+          sign.position.set(x, y, -5.15);
+          arenaPropsGroup.add(sign);
+        });
+
+        const barrelMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5, metalness: 0.4 });
+        [[-10.2, -3.2], [-10.5, 2.8], [10.2, -3.2], [10.5, 2.8]].forEach(([bx, bz]) => {
+          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.6, 12), barrelMat);
+          barrel.position.set(bx, 0.8, bz);
+          barrel.castShadow = true;
+          arenaPropsGroup.add(barrel);
+        });
+      }
+    }
+
+    buildArenaEnvironment('neon');
+
+    // Generate Expressive Anime / Arcade Fighter Face Texture (Fierce / Rival Scar / Cool Shades)
+    function createFighterFaceTexture(faceStyle = 'fierce', headbandHex = '#dc2626') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      const isScar = faceStyle === 'scar';
+      const isShades = faceStyle === 'shades';
+
+      ctx.fillStyle = isScar ? '#eab084' : '#f6bd8e';
+      ctx.fillRect(0, 0, 512, 256);
+
+      const faceGrad = ctx.createRadialGradient(256, 132, 18, 256, 132, 115);
+      faceGrad.addColorStop(0, isScar ? '#f4c39b' : '#fdd4b0');
+      faceGrad.addColorStop(1, 'rgba(180, 105, 65, 0.25)');
+      ctx.fillStyle = faceGrad;
+      ctx.fillRect(140, 40, 232, 195);
+
+      ctx.fillStyle = isScar ? '#27272a' : '#1c1917';
+      ctx.fillRect(0, 0, 512, 58);
+      ctx.fillRect(0, 54, 150, 125);
+      ctx.fillRect(362, 54, 150, 125);
+
+      ctx.fillStyle = headbandHex;
+      ctx.fillRect(0, 52, 512, 24);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(0, 72, 512, 4);
+
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(208, 104);
+      ctx.lineTo(240, 115);
+      ctx.moveTo(304, 104);
+      ctx.lineTo(272, 115);
+      ctx.stroke();
+
+      if (isShades) {
+        ctx.fillStyle = '#09090b';
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(198, 112, 50, 26, 6);
+        ctx.roundRect(264, 112, 50, 26, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillRect(246, 120, 20, 6);
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(206, 130); ctx.lineTo(222, 116);
+        ctx.moveTo(272, 130); ctx.lineTo(288, 116);
+        ctx.stroke();
+      } else {
+        [226, 286].forEach((ex, idx) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(ex, 125, 14, 9, idx === 0 ? 0.12 : -0.12, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = isScar ? '#7e22ce' : '#1e293b';
+          ctx.beginPath();
+          ctx.arc(ex + (idx === 0 ? 2 : -2), 125, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#09090b';
+          ctx.beginPath();
+          ctx.arc(ex + (idx === 0 ? 2 : -2), 125, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex - 2, 122, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#18181b';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(ex - 14, 123);
+          ctx.quadraticCurveTo(ex, 113, ex + 14, 123);
+          ctx.stroke();
+        });
+      }
+
+      if (isScar) {
+        ctx.strokeStyle = '#b91c1c';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(295, 138);
+        ctx.lineTo(312, 158);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#a16247';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(256, 126);
+      ctx.lineTo(253, 148);
+      ctx.lineTo(261, 150);
+      ctx.stroke();
+
+      if (faceStyle === 'fierce') {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(236, 166, 40, 12, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(238, 172);
+        ctx.lineTo(274, 172);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(238, 172);
+        ctx.quadraticCurveTo(258, 178, 278, 164);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Build Sculpted, Expressive 3D Street Fighter Character Mesh
+    function createStreetFighterMesh(giHex, accentHex, faceStyle = 'fierce') {
+      const root = new THREE.Group();
+      const giMat = new THREE.MeshStandardMaterial({ color: giHex, roughness: 0.6 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: faceStyle === 'scar' ? 0xeab084 : 0xf6bd8e, roughness: 0.5 });
+      const beltMat = new THREE.MeshStandardMaterial({ color: 0x111113, roughness: 0.75 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: faceStyle === 'scar' ? 0x27272a : 0x1c1917, roughness: 0.65 });
+      const bandMat = new THREE.MeshBasicMaterial({ color: accentHex });
+      const gloveMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.35, metalness: 0.15 });
+      const tapeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
+
+      const torsoGroup = new THREE.Group();
+      torsoGroup.position.y = 1.55;
+
+      const upperTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.44, 0.92, 16), giMat);
+      upperTorso.position.y = 0.08;
+      upperTorso.scale.set(1.08, 1, 0.72);
+      upperTorso.castShadow = true;
+      torsoGroup.add(upperTorso);
+
+      const chestV = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.46, 8), skinMat);
+      chestV.rotation.x = Math.PI;
+      chestV.position.set(0, 0.32, 0.34);
+      torsoGroup.add(chestV);
+
+      const giSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 0.38, 14), giMat);
+      giSkirt.position.y = -0.48;
+      giSkirt.scale.set(1.05, 1, 0.75);
+      torsoGroup.add(giSkirt);
+
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.16, 16), beltMat);
+      belt.position.y = -0.34;
+      belt.scale.set(1.08, 1, 0.78);
+      torsoGroup.add(belt);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 0.26, 12), skinMat);
+      neck.position.y = 0.62;
+      torsoGroup.add(neck);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.02;
+
+      const faceMat = new THREE.MeshStandardMaterial({ map: createFighterFaceTexture(faceStyle, accentHex), roughness: 0.5 });
+      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), faceMat);
+      headMesh.scale.set(0.96, 1.06, 0.98);
+      headMesh.rotation.y = -Math.PI / 2;
+      headMesh.castShadow = true;
+      headGroup.add(headMesh);
+
+      const spikeConfigs = [
+        [0, 0.44, -0.04, 0.24, 0.36, -0.2, 0],
+        [-0.22, 0.4, -0.08, 0.2, 0.34, -0.25, 0.45],
+        [0.22, 0.4, -0.08, 0.2, 0.34, -0.25, -0.45],
+        [-0.14, 0.34, -0.28, 0.22, 0.36, -0.7, 0.25],
+        [0.14, 0.34, -0.28, 0.22, 0.36, -0.7, -0.25],
+        [0, 0.26, -0.36, 0.22, 0.34, -1.0, 0]
+      ];
+      spikeConfigs.forEach(([sx, sy, sz, rad, h, rx, rz]) => {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 7), hairMat);
+        spike.position.set(sx, sy, sz);
+        spike.rotation.set(rx, 0, rz);
+        headGroup.add(spike);
+      });
+
+      const bandTails = new THREE.Group();
+      bandTails.position.set(0, 0.14, -0.41);
+      const tail1 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.48, 0.04), bandMat);
+      tail1.position.set(-0.08, -0.18, -0.12);
+      tail1.rotation.set(0.55, 0, 0.18);
+      const tail2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, 0.04), bandMat);
+      tail2.position.set(0.08, -0.16, -0.1);
+      tail2.rotation.set(0.45, 0, -0.22);
+      bandTails.add(tail1, tail2);
+      headGroup.add(bandTails);
+
+      torsoGroup.add(headGroup);
+      root.add(torsoGroup);
+
+      function createFighterLeg(xPos) {
+        const legGroup = new THREE.Group();
+        legGroup.position.set(xPos, 0.96, 0);
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.19, 0.54, 12), giMat);
+        thigh.position.y = -0.26;
+        thigh.castShadow = true;
+        legGroup.add(thigh);
+        const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.42, 12), giMat);
+        shin.position.y = -0.68;
+        shin.castShadow = true;
+        legGroup.add(shin);
+        const foot = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), skinMat);
+        foot.scale.set(0.95, 0.55, 1.45);
+        foot.position.set(0, -0.89, 0.08);
+        legGroup.add(foot);
+        return legGroup;
+      }
+
+      const leftLeg = createFighterLeg(-0.27);
+      const rightLeg = createFighterLeg(0.27);
+      root.add(leftLeg, rightLeg);
+
+      function createFighterArm(xPos) {
+        const armGroup = new THREE.Group();
+        armGroup.position.set(xPos, 1.96, 0);
+        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), skinMat);
+        shoulder.castShadow = true;
+        armGroup.add(shoulder);
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.46, 12), skinMat);
+        upperArm.position.y = -0.24;
+        upperArm.castShadow = true;
+        armGroup.add(upperArm);
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.36, 12), skinMat);
+        forearm.position.set(0, -0.5, 0.14);
+        forearm.rotation.x = -0.75;
+        armGroup.add(forearm);
+        const wristTape = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.13, 0.12, 12), tapeMat);
+        wristTape.position.set(0, -0.58, 0.22);
+        wristTape.rotation.x = -0.75;
+        armGroup.add(wristTape);
+        const glove = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), gloveMat);
+        glove.scale.set(1.05, 0.95, 1.15);
+        glove.position.set(0, -0.64, 0.32);
+        glove.castShadow = true;
+        armGroup.add(glove);
+        return armGroup;
+      }
+
+      const leftArm = createFighterArm(-0.68);
+      const rightArm = createFighterArm(0.68);
+      root.add(leftArm, rightArm);
+
+      const guardDome = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.15, 1.15, 2.85, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
+      );
+      guardDome.position.y = 1.45;
+      root.add(guardDome);
+
+      return {
+        root, torso: torsoGroup, headGroup, bandTails, leftLeg, rightLeg, leftArm, rightArm, guardDome,
+        mats: { giMat, bandMat, gloveMat, faceMat }
+      };
+    }
+
+    function applyStyleToRig(rig, style) {
+      if (!rig || !style) return;
+      if (style.gi) rig.mats.giMat.color.set(style.gi);
+      if (style.accent) {
+        rig.mats.bandMat.color.set(style.accent);
+        rig.mats.gloveMat.color.set(style.accent);
+      }
+      const newTex = createFighterFaceTexture(style.face || 'fierce', style.accent || '#ef4444');
+      if (rig.mats.faceMat.map) rig.mats.faceMat.map.dispose();
+      rig.mats.faceMat.map = newTex;
+      rig.mats.faceMat.needsUpdate = true;
+    }
+
+    const localStyle = { gi: '#f8fafc', accent: '#ef4444', face: 'fierce' };
+    window.getLocalFighterStyle = () => ({ ...localStyle });
+
+    const p1Rig = createStreetFighterMesh(localStyle.gi, localStyle.accent, localStyle.face);
+    const p2Rig = createStreetFighterMesh('#18181b', '#facc15', 'scar');
+    scene.add(p1Rig.root);
+    scene.add(p2Rig.root);
+
+    // Interactive Lobby Customizer Listeners (Live 3D Preview behind Lobby)
+    document.querySelectorAll('#gi-color-picker button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        localStyle.gi = btn.dataset.gi;
+        document.querySelectorAll('#gi-color-picker button').forEach(b => b.classList.remove('ring-2', 'ring-yellow-400', 'border-yellow-300'));
+        btn.classList.add('ring-2', 'ring-yellow-400', 'border-yellow-300');
+        applyStyleToRig(p1Rig, localStyle);
+      });
+    });
+
+    document.querySelectorAll('#accent-color-picker button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        localStyle.accent = btn.dataset.accent;
+        document.querySelectorAll('#accent-color-picker button').forEach(b => b.classList.remove('ring-2', 'ring-yellow-400', 'border-yellow-300'));
+        btn.classList.add('ring-2', 'ring-yellow-400', 'border-yellow-300');
+        applyStyleToRig(p1Rig, localStyle);
+      });
+    });
+
+    document.querySelectorAll('#face-style-picker button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        localStyle.face = btn.dataset.face;
+        document.querySelectorAll('#face-style-picker button').forEach(b => {
+          b.className = 'py-1 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 font-bold text-[10px] cursor-pointer';
+        });
+        btn.className = 'py-1 rounded-lg bg-yellow-400 text-zinc-950 font-bold text-[10px] cursor-pointer';
+        applyStyleToRig(p1Rig, localStyle);
+      });
+    });
+
+    document.querySelectorAll('#arena-selector button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const arena = btn.dataset.arena;
+        document.querySelectorAll('#arena-selector button').forEach(b => {
+          b.className = 'w-full px-2.5 py-2 rounded-xl bg-zinc-950/80 border border-zinc-700 hover:border-amber-400 text-left flex items-center justify-between cursor-pointer transition';
+          const chk = b.querySelector('span');
+          if (chk) chk.classList.add('opacity-0');
+        });
+        btn.className = 'w-full px-2.5 py-2 rounded-xl bg-red-600/30 border-2 border-yellow-400 text-left flex items-center justify-between cursor-pointer transition';
+        const chk = btn.querySelector('span');
+        if (chk) chk.classList.remove('opacity-0');
+        buildArenaEnvironment(arena);
+      });
+    });
+
+    const hadoukenOrbs = [];
+    const hitSparks = [];
+
+    const match = {
+      active: false,
+      ended: false,
+      mode: 'bot',
+      timer: 99,
+      shake: 0,
+      p1: {
+        name: 'RYUJI', x: -5, y: 0, z: 0, vy: 0, rotY: Math.PI / 2,
+        hp: 100, energy: 0, combo: 0, comboTimer: 0, guarding: false,
+        dashTimer: 0, attackTimer: 0, attackCooldown: 0, attackSeq: 0, ultSeq: 0, onGround: true
+      },
+      p2: {
+        name: 'KENJI', x: 5, y: 0, z: 0, vy: 0, rotY: -Math.PI / 2,
+        hp: 100, energy: 0, combo: 0, comboTimer: 0, guarding: false,
+        dashTimer: 0, attackTimer: 0, attackCooldown: 0, attackSeq: 0, ultSeq: 0, onGround: true, aiTimer: 0
+      }
+    };
+
+    function showBanner(text) {
+      const b = document.getElementById('arena-banner');
+      b.textContent = text;
+      b.classList.remove('hidden', 'banner-anim');
+      void b.offsetWidth;
+      b.classList.add('banner-anim');
+    }
+
+    function triggerComboPopup(hits) {
+      if (hits < 2) return;
+      const box = document.getElementById('combo-callout');
+      document.getElementById('combo-count-text').textContent = `${hits} HITS!`;
+      box.classList.remove('hidden');
+      clearTimeout(window._comboHideTimer);
+      window._comboHideTimer = setTimeout(() => box.classList.add('hidden'), 1300);
+    }
+
+    function spawnSparks(x, y, z, colorHex) {
+      const geo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      for (let i = 0; i < 12; i++) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        scene.add(m);
+        hitSparks.push({
+          mesh: m,
+          vx: (Math.random() - 0.5) * 11,
+          vy: 2.5 + Math.random() * 7.5,
+          vz: (Math.random() - 0.5) * 11,
+          life: 0.35
+        });
+      }
+    }
+
+    function launchHadouken(ownerKey, x, y, z, dirX, dirZ, colorHex) {
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.72, 14, 14),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+      orb.position.set(x + dirX * 1.3, y + 1.5, z + dirZ * 1.3);
+      scene.add(orb);
+      hadoukenOrbs.push({ ownerKey, mesh: orb, vx: dirX * 22, vz: dirZ * 22, life: 1.5 });
+    }
+
+    function getLocalFighter() {
+      return match.mode === 'guest' ? match.p2 : match.p1;
+    }
+
+    function getRemoteFighter() {
+      return match.mode === 'guest' ? match.p1 : match.p2;
+    }
+
+    function updateFightHUD() {
+      document.getElementById('p1-hud-name').textContent = match.p1.name;
+      document.getElementById('p2-hud-name').textContent = match.p2.name;
+      document.getElementById('p1-hp-text').textContent = Math.max(0, Math.ceil(match.p1.hp));
+      document.getElementById('p2-hp-text').textContent = Math.max(0, Math.ceil(match.p2.hp));
+      document.getElementById('p1-hp-bar').style.width = `${Math.max(0, match.p1.hp)}%`;
+      document.getElementById('p2-hp-bar').style.width = `${Math.max(0, match.p2.hp)}%`;
+
+      const p1Eng = Math.min(100, Math.round(match.p1.energy));
+      const p2Eng = Math.min(100, Math.round(match.p2.energy));
+      document.getElementById('p1-energy-bar').style.width = `${p1Eng}%`;
+      document.getElementById('p2-energy-bar').style.width = `${p2Eng}%`;
+      document.getElementById('p1-super-ready').textContent = p1Eng >= 100 ? 'MAX!' : `${p1Eng}%`;
+      document.getElementById('p2-super-ready').textContent = p2Eng >= 100 ? 'MAX!' : `${p2Eng}%`;
+      document.getElementById('match-timer').textContent = String(Math.ceil(match.timer)).padStart(2, '0');
+    }
+
+    function finishMatch(winnerText, descText, localWon = false) {
+      if (match.ended) return;
+      match.ended = true;
+      match.active = false;
+      sfx.ko();
+      showBanner('K.O.!');
+      if (localWon && window.savePvpWinToCloud) {
+        window.savePvpWinToCloud();
+      }
+      setTimeout(() => {
+        document.getElementById('result-title').textContent = winnerText;
+        document.getElementById('result-desc').textContent = descText;
+        document.getElementById('result-modal').classList.remove('hidden');
+      }, 650);
+    }
+
+    function performPunchCombo(attacker, defender, attackerKey) {
+      if (attacker.attackCooldown > 0 || attacker.guarding) return;
+      attacker.attackTimer = 0.22;
+      attacker.attackCooldown = 0.34;
+      attacker.attackSeq++;
+      sfx.punch();
+
+      const dist = Math.hypot(defender.x - attacker.x, defender.z - attacker.z);
+      if (dist <= 3.1 && Math.abs(defender.y - attacker.y) < 1.8) {
+        attacker.combo = attacker.comboTimer > 0 ? attacker.combo + 1 : 1;
+        attacker.comboTimer = 1.6;
+        if (attackerKey === (match.mode === 'guest' ? 'p2' : 'p1')) {
+          triggerComboPopup(attacker.combo);
+        }
+
+        const comboBonus = Math.min(6, (attacker.combo - 1) * 2);
+        const dmg = defender.guarding ? 3 : (12 + comboBonus);
+        defender.hp = Math.max(0, defender.hp - dmg);
+        attacker.energy = Math.min(100, attacker.energy + 25);
+        match.shake = 0.24;
+
+        if (defender.guarding) {
+          sfx.block();
+          spawnSparks(defender.x, defender.y + 1.5, defender.z, 0x38bdf8);
+        } else {
+          sfx.hit();
+          spawnSparks(defender.x, defender.y + 1.5, defender.z, 0xfacc15);
+          const pushAngle = Math.atan2(defender.x - attacker.x, defender.z - attacker.z);
+          defender.x += Math.sin(pushAngle) * 1.25;
+          defender.z += Math.cos(pushAngle) * 1.25;
+        }
+
+        if (match.mode !== 'bot' && attackerKey === (match.mode === 'guest' ? 'p2' : 'p1')) {
+          if (window.applyDamageToRemoteOpponent) window.applyDamageToRemoteOpponent(defender.hp);
+        }
+        updateFightHUD();
+      }
+    }
+
+    function performSuperHadouken(attacker, attackerKey) {
+      if (attacker.energy < 100) {
+        showBanner('⚡ SUPER METER BELUM PENUH!');
+        return;
+      }
+      attacker.energy = 0;
+      attacker.ultSeq++;
+      sfx.hadouken();
+      const dirX = Math.sin(attacker.rotY);
+      const dirZ = Math.cos(attacker.rotY);
+      const color = attackerKey === 'p1' ? 0x38bdf8 : 0xd946ef;
+      launchHadouken(attackerKey, attacker.x, attacker.y, attacker.z, dirX, dirZ, color);
+      showBanner('🔥 SHINKU HADOUKEN!');
+      updateFightHUD();
+    }
+
+    // Input Controls (Keyboard + Touch Arcade Stick)
+    const keys = {};
+    const joy = { x: 0, y: 0, active: false, id: null };
+
+    const joyZone = document.getElementById('pvp-joystick-zone');
+    const joyKnob = document.getElementById('pvp-joystick-knob');
+    const mobBtns = document.getElementById('pvp-mobile-buttons');
+    const deskHints = document.getElementById('pvp-desktop-hints');
+
+    function setPvpTouchVisible(show) {
+      if (show) {
+        joyZone.classList.remove('touch-controls-hidden');
+        mobBtns.classList.remove('touch-controls-hidden');
+        deskHints.classList.add('touch-controls-hidden');
+      } else {
+        joyZone.classList.add('touch-controls-hidden');
+        mobBtns.classList.add('touch-controls-hidden');
+        deskHints.classList.remove('touch-controls-hidden');
+      }
+    }
+
+    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    setPvpTouchVisible(isTouch);
+    window.addEventListener('touchstart', () => setPvpTouchVisible(true), { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyJ', 'KeyK', 'KeyL', 'KeyU'].includes(e.code)) {
+        setPvpTouchVisible(false);
+      }
+      if (!match.active || match.ended) return;
+      const me = getLocalFighter();
+      const opp = getRemoteFighter();
+      const myKey = match.mode === 'guest' ? 'p2' : 'p1';
+
+      if ((e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') && me.onGround) {
+        me.vy = 14.2;
+        me.onGround = false;
+      }
+      if (e.code === 'KeyJ') performPunchCombo(me, opp, myKey);
+      if (e.code === 'KeyK') me.guarding = true;
+      if ((e.code === 'ShiftLeft' || e.code === 'KeyL') && me.dashTimer <= 0) me.dashTimer = 0.18;
+      if (e.code === 'KeyU') performSuperHadouken(me, myKey);
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'KeyK') {
+        getLocalFighter().guarding = false;
+      }
+    });
+
+    renderer.domElement.addEventListener('mousedown', (e) => {
+      if (e.button === 0 && match.active && !match.ended) {
+        const myKey = match.mode === 'guest' ? 'p2' : 'p1';
+        performPunchCombo(getLocalFighter(), getRemoteFighter(), myKey);
+      }
+    });
+
+    // Mobile Arcade Joystick
+    joyZone.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      joy.active = true;
+      joy.id = t.identifier;
+      moveJoy(t);
+    }, { passive: false });
+
+    joyZone.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joy.id) moveJoy(e.changedTouches[i]);
+      }
+    }, { passive: false });
+
+    const endJoy = () => {
+      joy.active = false; joy.id = null; joy.x = 0; joy.y = 0;
+      joyKnob.style.transform = 'translate(0px, 0px)';
+    };
+    joyZone.addEventListener('touchend', endJoy);
+    joyZone.addEventListener('touchcancel', endJoy);
+
+    function moveJoy(t) {
+      const r = joyZone.getBoundingClientRect();
+      const maxR = r.width * 0.36;
+      let dx = t.clientX - (r.left + r.width / 2);
+      let dy = t.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joy.x = dx / maxR;
+      joy.y = dy / maxR;
+      if (joy.y < -0.65 && getLocalFighter().onGround) {
+        getLocalFighter().vy = 14.2;
+        getLocalFighter().onGround = false;
+      }
+    }
+
+    document.getElementById('btn-pvp-slash').addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const myKey = match.mode === 'guest' ? 'p2' : 'p1';
+      performPunchCombo(getLocalFighter(), getRemoteFighter(), myKey);
+    }, { passive: false });
+
+    document.getElementById('btn-pvp-dash').addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (getLocalFighter().dashTimer <= 0) getLocalFighter().dashTimer = 0.18;
+    }, { passive: false });
+
+    const guardBtn = document.getElementById('btn-pvp-guard');
+    guardBtn.addEventListener('touchstart', (e) => { e.preventDefault(); getLocalFighter().guarding = true; }, { passive: false });
+    guardBtn.addEventListener('touchend', () => { getLocalFighter().guarding = false; });
+
+    document.getElementById('btn-pvp-ult').addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const myKey = match.mode === 'guest' ? 'p2' : 'p1';
+      performSuperHadouken(getLocalFighter(), myKey);
+    }, { passive: false });
+
+    async function enterArenaLandscape() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (_) {}
+      const pw = document.getElementById('portrait-warning');
+      if (window.innerWidth < 768 && window.innerHeight > window.innerWidth) {
+        pw.classList.add('active-warning');
+      }
+    }
+
+    document.getElementById('btn-dismiss-portrait').addEventListener('click', () => {
+      document.getElementById('portrait-warning').classList.remove('active-warning');
+    });
+
+    function beginMatch(mode, roomCode, p1Name, p2Name) {
+      sfx.init();
+      enterArenaLandscape();
+      match.mode = mode;
+      match.active = true;
+      match.ended = false;
+      match.timer = 99;
+
+      Object.assign(match.p1, { name: p1Name, x: -5, y: 0, z: 0, vy: 0, rotY: Math.PI / 2, hp: 100, energy: 0, combo: 0, comboTimer: 0, guarding: false, attackTimer: 0, attackSeq: 0, ultSeq: 0 });
+      Object.assign(match.p2, { name: p2Name, x: 5, y: 0, z: 0, vy: 0, rotY: -Math.PI / 2, hp: 100, energy: 0, combo: 0, comboTimer: 0, guarding: false, attackTimer: 0, attackSeq: 0, ultSeq: 0 });
+
+      document.getElementById('room-code-hud').textContent = roomCode || 'CPU';
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      updateFightHUD();
+      showBanner('ROUND 1 — FIGHT!');
+    }
+
+    document.getElementById('btn-start-bot').addEventListener('click', () => {
+      const myName = (document.getElementById('fighter-name-input').value.trim() || 'RYUJI').toUpperCase();
+      applyStyleToRig(p1Rig, localStyle);
+      applyStyleToRig(p2Rig, { gi: '#18181b', accent: '#facc15', face: 'scar' });
+      beginMatch('bot', 'CPU', myName, 'KENJI (CPU)');
+    });
+
+    document.getElementById('btn-rematch').addEventListener('click', () => {
+      if (match.mode === 'bot') {
+        beginMatch('bot', 'CPU', match.p1.name, 'KENJI (CPU)');
+      } else {
+        location.reload();
+      }
+    });
+
+    window.onOnlineMatchReady = function(role, code, roomData) {
+      if (match.active) return;
+      if (roomData.arena) buildArenaEnvironment(roomData.arena);
+      if (roomData.p1?.style) applyStyleToRig(p1Rig, roomData.p1.style);
+      if (roomData.p2?.style) applyStyleToRig(p2Rig, roomData.p2.style);
+      beginMatch(role, code, roomData.p1.name, roomData.p2.name);
+    };
+
+    window.onRemoteStateUpdate = function(roomData) {
+      if (!match.active) return;
+      const isHost = match.mode === 'host';
+      const remoteSrc = isHost ? roomData.p2 : roomData.p1;
+      const localSrc = isHost ? roomData.p1 : roomData.p2;
+      if (!remoteSrc) return;
+
+      const remFighter = getRemoteFighter();
+      const locFighter = getLocalFighter();
+
+      remFighter.x = remoteSrc.x;
+      remFighter.y = remoteSrc.y;
+      remFighter.z = remoteSrc.z;
+      remFighter.rotY = remoteSrc.rotY;
+      remFighter.guarding = !!remoteSrc.guarding;
+      remFighter.energy = remoteSrc.energy || 0;
+
+      if (typeof localSrc?.hp === 'number' && localSrc.hp < locFighter.hp) {
+        locFighter.hp = localSrc.hp;
+        match.shake = 0.25;
+        sfx.hit();
+      }
+      if (typeof remoteSrc.hp === 'number') {
+        remFighter.hp = remoteSrc.hp;
+      }
+
+      if (remoteSrc.attackSeq > remFighter.attackSeq) {
+        remFighter.attackSeq = remoteSrc.attackSeq;
+        remFighter.attackTimer = 0.22;
+        sfx.punch();
+      }
+      if (remoteSrc.ultSeq > remFighter.ultSeq) {
+        remFighter.ultSeq = remoteSrc.ultSeq;
+        const oppKey = isHost ? 'p2' : 'p1';
+        const col = oppKey === 'p1' ? 0x38bdf8 : 0xd946ef;
+        launchHadouken(oppKey, remFighter.x, remFighter.y, remFighter.z, Math.sin(remFighter.rotY), Math.cos(remFighter.rotY), col);
+        sfx.hadouken();
+      }
+      updateFightHUD();
+    };
+
+    // CPU Rival AI Logic
+    function updateBotAI(dt) {
+      const bot = match.p2;
+      const target = match.p1;
+      bot.aiTimer -= dt;
+      const dx = target.x - bot.x;
+      const dz = target.z - bot.z;
+      const dist = Math.hypot(dx, dz);
+
+      if (dist > 2.5) {
+        bot.guarding = false;
+        bot.x += (dx / dist) * 8.2 * dt;
+        bot.z += (dz / dist) * 8.2 * dt;
+      } else if (bot.aiTimer <= 0) {
+        bot.aiTimer = 0.58 + Math.random() * 0.42;
+        if (bot.energy >= 100) {
+          performSuperHadouken(bot, 'p2');
+        } else if (Math.random() < 0.75) {
+          bot.guarding = false;
+          performPunchCombo(bot, target, 'p2');
+        } else {
+          bot.guarding = true;
+        }
+      }
+    }
+
+    function updateFighterPhysics(f, dt, isLocal) {
+      if (f.attackTimer > 0) f.attackTimer -= dt;
+      if (f.attackCooldown > 0) f.attackCooldown -= dt;
+      if (f.dashTimer > 0) f.dashTimer -= dt;
+      if (f.comboTimer > 0) {
+        f.comboTimer -= dt;
+        if (f.comboTimer <= 0) f.combo = 0;
+      }
+
+      if (isLocal) {
+        let mx = 0, mz = 0;
+        if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+        if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+        if (joy.active) { mx += joy.x; mz += joy.y; }
+
+        const len = Math.hypot(mx, mz);
+        if (len > 0.05 && !f.guarding) {
+          const spd = f.dashTimer > 0 ? 23 : 11;
+          f.x += (mx / Math.max(1, len)) * spd * dt;
+          f.z += (mz / Math.max(1, len)) * spd * dt;
+        }
+
+        f.vy -= 36 * dt;
+        f.y += f.vy * dt;
+        if (f.y <= 0) { f.y = 0; f.vy = 0; f.onGround = true; }
+      }
+
+      f.x = Math.max(-STAGE_WIDTH * 0.44, Math.min(STAGE_WIDTH * 0.44, f.x));
+      f.z = Math.max(-STAGE_DEPTH * 0.4, Math.min(STAGE_DEPTH * 0.4, f.z));
+    }
+
+    function syncRigVisuals(f, rig, time) {
+      rig.root.position.set(f.x, f.y, f.z);
+      rig.root.rotation.y = f.rotY;
+      rig.guardDome.material.opacity = f.guarding ? 0.42 : 0.0;
+
+      const stanceBob = Math.sin(time * 7) * 0.05;
+      rig.torso.position.y = 1.55 + stanceBob;
+      if (rig.bandTails) {
+        rig.bandTails.rotation.x = 0.2 + Math.sin(time * 11) * 0.22;
+      }
+
+      if (f.attackTimer > 0) {
+        const p = 1 - (f.attackTimer / 0.22);
+        const punchExtend = Math.sin(p * Math.PI);
+        rig.rightArm.rotation.x = -1.45 * punchExtend;
+        rig.rightArm.position.z = 0.45 * punchExtend;
+        rig.torso.rotation.y = -0.35 * punchExtend;
+        rig.rightLeg.rotation.x = (f.attackSeq % 2 === 0) ? -1.15 * punchExtend : 0;
+      } else {
+        rig.torso.rotation.y = f.guarding ? 0.25 : 0;
+        rig.rightArm.rotation.x = f.guarding ? -1.1 : (-0.35 + stanceBob);
+        rig.rightArm.position.z = f.guarding ? 0.2 : 0;
+        rig.leftArm.rotation.x = f.guarding ? -1.1 : (-0.55 - stanceBob);
+        rig.rightLeg.rotation.x = 0;
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let lastFrame = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastFrame) / 1000, 0.05);
+      lastFrame = now;
+
+      if (match.active && !match.ended) {
+        match.timer = Math.max(0, match.timer - dt);
+        const isGuest = match.mode === 'guest';
+
+        updateFighterPhysics(match.p1, dt, !isGuest);
+        updateFighterPhysics(match.p2, dt, isGuest);
+        if (match.mode === 'bot') updateBotAI(dt);
+
+        match.p1.rotY = Math.atan2(match.p2.x - match.p1.x, match.p2.z - match.p1.z);
+        match.p2.rotY = Math.atan2(match.p1.x - match.p2.x, match.p1.z - match.p2.z);
+
+        for (let i = hadoukenOrbs.length - 1; i >= 0; i--) {
+          const b = hadoukenOrbs[i];
+          b.life -= dt;
+          b.mesh.position.x += b.vx * dt;
+          b.mesh.position.z += b.vz * dt;
+          b.mesh.scale.setScalar(1 + Math.sin(now * 0.03) * 0.15);
+
+          const target = b.ownerKey === 'p1' ? match.p2 : match.p1;
+          if (Math.hypot(b.mesh.position.x - target.x, b.mesh.position.z - target.z) < 1.55) {
+            target.hp = Math.max(0, target.hp - (target.guarding ? 10 : 28));
+            spawnSparks(target.x, 1.5, target.z, 0x38bdf8);
+            sfx.hit();
+            match.shake = 0.38;
+            if (match.mode !== 'bot' && b.ownerKey === (isGuest ? 'p2' : 'p1') && window.applyDamageToRemoteOpponent) {
+              window.applyDamageToRemoteOpponent(target.hp);
+            }
+            scene.remove(b.mesh);
+            hadoukenOrbs.splice(i, 1);
+            continue;
+          }
+          if (b.life <= 0) {
+            scene.remove(b.mesh);
+            hadoukenOrbs.splice(i, 1);
+          }
+        }
+
+        if (match.mode !== 'bot' && window.pushLocalFighterState) {
+          const me = getLocalFighter();
+          window.pushLocalFighterState({
+            name: me.name, x: me.x, y: me.y, z: me.z, rotY: me.rotY,
+            hp: me.hp, energy: me.energy, guarding: me.guarding,
+            attackSeq: me.attackSeq, ultSeq: me.ultSeq
+          });
+        }
+
+        updateFightHUD();
+
+        if (match.p1.hp <= 0) {
+          finishMatch(`${match.p2.name} WINS!`, `${match.p2.name} menjatuhkan lawan dengan K.O.!`, match.mode === 'guest');
+        } else if (match.p2.hp <= 0) {
+          finishMatch(`${match.p1.name} WINS!`, `${match.p1.name} menjadi juara pertarungan jalanan!`, match.mode !== 'guest');
+        } else if (match.timer <= 0) {
+          const p1Wins = match.p1.hp >= match.p2.hp;
+          const winName = p1Wins ? match.p1.name : match.p2.name;
+          const localWon = (match.mode === 'guest') ? !p1Wins : p1Wins;
+          finishMatch(`${winName} WINS!`, 'TIME OVER! Pemenang ditentukan dari sisa HP terbanyak.', localWon);
+        }
+      }
+
+      for (let i = hitSparks.length - 1; i >= 0; i--) {
+        const s = hitSparks[i];
+        s.life -= dt;
+        s.vy -= 22 * dt;
+        s.mesh.position.x += s.vx * dt;
+        s.mesh.position.y += s.vy * dt;
+        s.mesh.position.z += s.vz * dt;
+        if (s.life <= 0) { scene.remove(s.mesh); hitSparks.splice(i, 1); }
+      }
+
+      syncRigVisuals(match.p1, p1Rig, now * 0.001);
+      syncRigVisuals(match.p2, p2Rig, now * 0.001);
+
+      const midX = (match.p1.x + match.p2.x) * 0.5;
+      const midZ = (match.p1.z + match.p2.z) * 0.5;
+      const spread = Math.hypot(match.p1.x - match.p2.x, match.p1.z - match.p2.z);
+      const camZ = Math.max(11.5, Math.min(18.5, 9.5 + spread * 0.58));
+
+      camera.position.lerp(new THREE.Vector3(midX * 0.75, 4.4, midZ + camZ), Math.min(1, 9 * dt));
+      if (match.shake > 0) {
+        match.shake -= dt;
+        camera.position.x += (Math.random() - 0.5) * 0.45;
+        camera.position.y += (Math.random() - 0.5) * 0.45;
+      }
+      camera.lookAt(midX, 1.65, midZ);
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      lastFrame = performance.now();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
