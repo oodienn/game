@@ -3,39 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>oodienn.play — Portal Game Web 3D & Arcade</title>
-  <meta name="description" content="Mainkan game web 3D gratis langsung di browser: Street Brawl 3D PvP, Aetheria 3D, dan Crystal Rush. Mendukung Cloud Save & Profil Pemain." />
-  <meta name="keywords" content="oodienn, Street Brawl 3D, Aetheria 3D, game web 3D, game browser gratis, PvP online" />
-  <meta name="google-adsense-account" content="ca-pub-4462140977998542" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4462140977998542" crossorigin="anonymous"></script>
-
+  <title>oodienn.play — Portal Game Web</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background-color: #FFFDF7;
-      color: #18181B;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
+    body { margin: 0; background-color: #FFFDF7; color: #18181B; font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-display { font-family: 'Space Grotesk', sans-serif; }
-    .flat-card {
-      background-color: #FFFFFF;
-      border: 3px solid #18181B;
-      box-shadow: 6px 6px 0px #18181B;
-    }
-    .flat-btn {
-      border: 3px solid #18181B;
-      box-shadow: 4px 4px 0px #18181B;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
+    .flat-card { background-color: #FFFFFF; border: 3px solid #18181B; box-shadow: 6px 6px 0px #18181B; }
+    .flat-btn { border: 3px solid #18181B; box-shadow: 4px 4px 0px #18181B; transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .flat-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #18181B; }
     .flat-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0px #18181B; }
-    .bg-dot-grid {
-      background-image: radial-gradient(#18181B 1.2px, transparent 1.2px);
-      background-size: 24px 24px;
-    }
+    .bg-dot-grid { background-image: radial-gradient(#18181B 1.2px, transparent 1.2px); background-size: 24px 24px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-300">
@@ -43,422 +22,207 @@
   <!-- Navbar -->
   <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b-[3px] border-zinc-900">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
-      <!-- Brand -->
       <a href="./" class="flex items-center gap-2.5 no-underline shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl">
-          A
-        </div>
-        <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">
-          oodienn<span class="text-[#FF5E5B]">.play</span>
-        </span>
+        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl">A</div>
+        <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">oodienn<span class="text-[#FF5E5B]">.play</span></span>
       </a>
 
-      <!-- Desktop Nav (Clean URLs tanpa .html) -->
       <nav class="hidden md:flex items-center gap-7 font-bold text-sm text-zinc-800">
         <a href="./" class="text-[#FF5E5B] underline decoration-2 underline-offset-4" data-i18n="nav_home">Beranda</a>
-        <a href="#games" class="hover:text-[#00B4D8] transition" data-i18n="nav_games">Daftar Game</a>
-        <a href="profile/" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
-        <a href="stats/" class="hover:text-[#10B981] transition" data-i18n="nav_stats">Statistik</a>
+        <a href="./profile/" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
+        <a href="./stats/" class="hover:text-[#10B981] transition" data-i18n="nav_stats">Statistik</a>
+        <a href="./friends/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_friends">Teman</a>
       </nav>
 
-      <!-- Right Controls: Language Switcher + Auth -->
       <div class="flex items-center gap-2">
-        <!-- Language Toggle -->
-        <div class="flex items-center bg-zinc-100 border-[3px] border-zinc-900 rounded-xl p-0.5 shadow-[3px_3px_0px_#18181B]" role="group" aria-label="Language selector">
-          <button id="lang-id" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-[11px] sm:text-xs cursor-pointer transition bg-zinc-900 text-white">
-            ID
-          </button>
-          <button id="lang-en" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-[11px] sm:text-xs cursor-pointer transition text-zinc-700 hover:text-zinc-900">
-            EN
-          </button>
+        <div class="flex items-center bg-zinc-100 border-[3px] border-zinc-900 rounded-xl p-0.5 shadow-[3px_3px_0px_#18181B]">
+          <button id="lang-id" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer bg-zinc-900 text-white">ID</button>
+          <button id="lang-en" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer text-zinc-700">EN</button>
         </div>
 
-        <!-- Mobile Quick Links -->
-        <a href="profile/" class="md:hidden flat-btn bg-[#E0F2FE] text-zinc-900 font-display font-bold text-xs px-2.5 py-2 rounded-xl no-underline" title="Profile">
-          👤
-        </a>
-        <a href="stats/" class="md:hidden flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-2.5 py-2 rounded-xl no-underline" title="Stats">
-          📊
-        </a>
-
-        <!-- Auth Button -->
-        <button id="nav-auth-btn" type="button" class="flat-btn bg-white hover:bg-zinc-100 text-zinc-900 font-display font-bold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
-          <span id="nav-auth-icon">🔐</span>
-          <span id="nav-auth-text" data-i18n="btn_login">Login</span>
+        <button id="btn-auth" type="button" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer">
+          <span data-i18n="btn_login">Masuk</span>
         </button>
       </div>
     </div>
+
+    <!-- Mobile Nav -->
+    <div class="md:hidden border-t-2 border-zinc-900 bg-white px-4 py-2 flex items-center justify-around text-xs font-bold">
+      <a href="./" class="text-[#FF5E5B]" data-i18n="nav_home">Beranda</a>
+      <a href="./profile/" class="text-zinc-700" data-i18n="nav_profile">Profil</a>
+      <a href="./stats/" class="text-zinc-700" data-i18n="nav_stats">Statistik</a>
+      <a href="./friends/" class="text-zinc-700" data-i18n="nav_friends">Teman</a>
+    </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 bg-dot-grid">
+  <main class="flex-1 bg-dot-grid py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto space-y-10">
 
-    <!-- Hero Section -->
-    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-12 sm:pt-16 sm:pb-16">
-      <div class="flat-card rounded-3xl p-6 sm:p-10 lg:p-12 bg-[#FEF3C7] relative overflow-hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-7 space-y-5">
-            <span class="inline-block px-3.5 py-1 rounded-xl bg-[#FF5E5B] text-white border-2 border-zinc-900 font-display font-bold text-xs uppercase tracking-wider shadow-[3px_3px_0px_#18181B]" data-i18n="hero_badge">
-              🎮 GRATIS • TANPA INSTALL • 3D WEB
-            </span>
-            <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-zinc-900 leading-[1.08]" data-i18n="hero_title">
-              Arena Game 3D Instan Langsung di Browser.
-            </h1>
-            <p class="text-sm sm:text-base text-zinc-700 font-medium max-w-xl leading-relaxed" data-i18n="hero_desc">
-              Duel 1v1 PvP real-time di Street Brawl 3D, jelajahi dunia Aetheria 3D, dan simpan semua profil serta rekor kemenanganmu secara otomatis di Cloud.
-            </p>
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href="sb3d/games.html" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl no-underline inline-flex items-center gap-2">
-                <span>🥊</span>
-                <span data-i18n="hero_cta_play">Main Street Brawl 3D</span>
-              </a>
-              <a href="profile/" class="flat-btn bg-white text-zinc-900 font-display font-bold text-sm sm:text-base px-5 py-3.5 rounded-2xl no-underline inline-flex items-center gap-2">
-                <span>👤</span>
-                <span data-i18n="hero_cta_profile">Atur Profil</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Right Highlight Card (User Quick Card) -->
-          <div class="lg:col-span-5">
-            <div class="flat-card rounded-3xl p-5 sm:p-6 bg-white space-y-4">
-              <div class="flex items-center justify-between border-b-[3px] border-zinc-900 pb-3">
-                <span class="font-display font-bold text-sm text-zinc-900" data-i18n="card_status_title">⚡ Kartu Pemain</span>
-                <span id="hero-sync-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-zinc-100 border-2 border-zinc-900 text-zinc-700" data-i18n="status_guest">Mode Tamu</span>
-              </div>
-              <div class="flex items-center gap-4">
-                <div class="w-16 h-16 rounded-2xl border-[3px] border-zinc-900 bg-[#E0F2FE] flex items-center justify-center text-3xl overflow-hidden shrink-0">
-                  <img id="hero-avatar" class="hidden w-full h-full object-cover" alt="Avatar" />
-                  <span id="hero-avatar-fallback">🕹️</span>
-                </div>
-                <div class="min-w-0">
-                  <div id="hero-player-name" class="font-display font-bold text-xl text-zinc-900 truncate">Aether Adventurer</div>
-                  <div class="text-xs font-semibold text-zinc-500 mt-0.5" data-i18n="card_sync_hint">Sinkron otomatis antar game</div>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-3 pt-1">
-                <div class="p-3 rounded-2xl bg-[#E0F2FE] border-2 border-zinc-900">
-                  <div id="hero-pvp-wins" class="font-display font-bold text-2xl text-zinc-900">0</div>
-                  <div class="text-[11px] font-bold text-zinc-700" data-i18n="stat_pvp_label">Menang PvP</div>
-                </div>
-                <div class="p-3 rounded-2xl bg-[#DCFCE7] border-2 border-zinc-900">
-                  <div id="hero-best-rush" class="font-display font-bold text-2xl text-zinc-900">0</div>
-                  <div class="text-[11px] font-bold text-zinc-700" data-i18n="stat_rush_label">Rekor Rush</div>
-                </div>
-              </div>
-              <a href="stats/" class="flat-btn w-full py-2.5 rounded-xl bg-[#FFD166] text-zinc-900 font-display font-bold text-xs text-center block no-underline" data-i18n="btn_view_stats">
-                📊 Buka Halaman Statistik Lengkap →
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Featured Games Section -->
-    <section id="games" class="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
-        <div>
-          <span class="inline-block px-3 py-1 rounded-lg bg-[#00B4D8] text-white border-2 border-zinc-900 font-bold text-xs uppercase tracking-wider mb-2" data-i18n="games_badge">
-            Koleksi Utama
+      <!-- Hero Section -->
+      <section class="flat-card rounded-3xl p-6 sm:p-10 bg-[#FEF3C7] relative overflow-hidden">
+        <div class="max-w-2xl space-y-4">
+          <span class="inline-block px-3 py-1 rounded-xl bg-white border-2 border-zinc-900 font-display font-bold text-xs uppercase tracking-wide" data-i18n="hero_badge">
+            🕹️ Portal Game Web Ringan
           </span>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold text-zinc-900" data-i18n="games_title">Pilih Game Favoritmu</h2>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold text-zinc-900 leading-tight" data-i18n="hero_title">
+            Main Langsung di Browser, Simpan Skor di Cloud.
+          </h1>
+          <p class="text-sm sm:text-base text-zinc-700 font-medium leading-relaxed" data-i18n="hero_desc">
+            Tanpa instalasi. Login sekali untuk menyinkronkan profil, statistik kemenangan, dan daftar teman di seluruh game oodienn.play.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="./sb3d/games.html" class="flat-btn bg-[#FF5E5B] text-white font-display font-bold text-sm px-6 py-3.5 rounded-2xl no-underline" data-i18n="hero_cta_play">
+              🥊 Main Street Brawl 3D
+            </a>
+            <a href="#crystal-rush" class="flat-btn bg-white text-zinc-900 font-display font-bold text-sm px-6 py-3.5 rounded-2xl no-underline" data-i18n="hero_cta_mini">
+              💎 Coba Crystal Rush
+            </a>
+          </div>
         </div>
-        <p class="text-xs sm:text-sm font-semibold text-zinc-600" data-i18n="games_sub">
-          Mendukung HP, Tablet (Joystick Virtual), dan PC Keyboard.
-        </p>
-      </div>
+      </section>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
-        <!-- Game 1: Street Brawl 3D -->
-        <article class="flat-card rounded-3xl overflow-hidden flex flex-col bg-white">
-          <div class="h-44 bg-gradient-to-br from-zinc-900 via-indigo-950 to-cyan-900 border-b-[3px] border-zinc-900 p-6 flex flex-col justify-between relative">
-            <div class="flex items-center justify-between">
-              <span class="px-3 py-1 rounded-lg bg-[#22D3EE] text-zinc-900 border-2 border-zinc-900 font-display font-bold text-xs">1v1 ONLINE PVP</span>
-              <span class="text-4xl">🥊</span>
-            </div>
-            <div>
-              <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">Street Brawl 3D</h3>
-              <p class="text-xs text-cyan-200 font-semibold" data-i18n="sb3d_tag">Arcade Fighter • Custom GLSL Shader</p>
-            </div>
+      <!-- User Status Strip (shown when logged in) -->
+      <section id="user-strip" class="hidden flat-card rounded-2xl p-4 bg-white flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl border-[3px] border-zinc-900 bg-[#E0F2FE] flex items-center justify-center text-xl overflow-hidden">
+            <img id="strip-avatar" class="hidden w-full h-full object-cover" alt="Avatar" />
+            <span id="strip-avatar-fb">🕹️</span>
           </div>
-          <div class="p-6 flex-1 flex flex-col justify-between gap-5">
-            <p class="text-sm text-zinc-700 leading-relaxed font-medium" data-i18n="sb3d_desc">
-              Pertarungan jalanan 3D dengan 5 mode (Arcade, 1v1 PvP Room, Survival, Training, Sudden Death), aturan timer fleksibel, jurus Hadouken, dan kustomisasi karakter.
-            </p>
-            <a href="sb3d/games.html" class="flat-btn w-full py-3.5 rounded-2xl bg-[#22D3EE] text-zinc-900 font-display font-bold text-sm text-center no-underline" data-i18n="btn_play_now">
-              ▶ Mainkan Sekarang
-            </a>
-          </div>
-        </article>
-
-        <!-- Game 2: Aetheria 3D -->
-        <article class="flat-card rounded-3xl overflow-hidden flex flex-col bg-white">
-          <div class="h-44 bg-gradient-to-br from-rose-600 via-orange-500 to-amber-400 border-b-[3px] border-zinc-900 p-6 flex flex-col justify-between relative">
-            <div class="flex items-center justify-between">
-              <span class="px-3 py-1 rounded-lg bg-[#FFD166] text-zinc-900 border-2 border-zinc-900 font-display font-bold text-xs">3D ACTION RPG</span>
-              <span class="text-4xl">⚔️</span>
-            </div>
-            <div>
-              <h3 class="font-display text-2xl sm:text-3xl font-bold text-white drop-shadow">Aetheria 3D</h3>
-              <p class="text-xs text-amber-100 font-semibold" data-i18n="aether_tag">Petualangan • Custom Face Avatar</p>
-            </div>
-          </div>
-          <div class="p-6 flex-1 flex flex-col justify-between gap-5">
-            <p class="text-sm text-zinc-700 leading-relaxed font-medium" data-i18n="aether_desc">
-              Masuki arena fantasi 3D menggunakan foto profilmu sendiri sebagai wajah karakter. Kalahkan musuh, kumpulkan skor, dan raih kemenangan tertinggi.
-            </p>
-            <a href="aether/games.html" class="flat-btn w-full py-3.5 rounded-2xl bg-[#FF5E5B] text-white font-display font-bold text-sm text-center no-underline" data-i18n="btn_play_now">
-              ▶ Mainkan Sekarang
-            </a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- AdSense Placement Slot -->
-    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
-      <div class="flat-card rounded-2xl p-4 bg-white text-center">
-        <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2" data-i18n="ad_label">Sponsor / Iklan</div>
-        <ins class="adsbygoogle"
-             style="display:block"
-             data-ad-client="ca-pub-4462140977998542"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </div>
-    </section>
-
-    <!-- Mini-Game Section: Crystal Rush Clicker -->
-    <section id="mini-game" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-      <div class="flat-card rounded-3xl p-6 sm:p-8 bg-[#DCFCE7]">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
           <div>
-            <span class="inline-block px-3 py-1 rounded-lg bg-[#10B981] text-white border-2 border-zinc-900 font-bold text-xs uppercase mb-1.5" data-i18n="mini_badge">
-              Mini-Game Instan
-            </span>
-            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">💎 Crystal Rush (15s)</h2>
-            <p class="text-xs sm:text-sm text-zinc-700 font-medium" data-i18n="mini_desc">
-              Klik kristal yang muncul secepat mungkin dalam 15 detik! Skor tertinggimu otomatis masuk ke halaman Statistik.
+            <div class="text-xs font-bold text-zinc-500" data-i18n="welcome_back">Selamat datang kembali,</div>
+            <div id="strip-name" class="font-display font-bold text-lg text-zinc-900">Aether Knight</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="./profile/" class="flat-btn bg-[#E0F2FE] text-zinc-900 font-display font-bold text-xs px-4 py-2 rounded-xl no-underline" data-i18n="nav_profile">Profil</a>
+          <a href="./stats/" class="flat-btn bg-[#DCFCE7] text-zinc-900 font-display font-bold text-xs px-4 py-2 rounded-xl no-underline" data-i18n="nav_stats">Statistik</a>
+          <a href="./friends/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-4 py-2 rounded-xl no-underline" data-i18n="nav_friends">Teman</a>
+          <button id="btn-logout" type="button" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-4 py-2 rounded-xl cursor-pointer" data-i18n="btn_logout">Keluar</button>
+        </div>
+      </section>
+
+      <!-- Games Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Featured Game: Street Brawl 3D -->
+        <article class="flat-card rounded-3xl p-6 sm:p-8 bg-white flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl bg-[#E0F2FE] border-2 border-zinc-900 font-display font-bold text-xs">3D ARENA PVP</span>
+              <span class="text-xs font-bold text-zinc-500">v1.0</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Street Brawl 3D</h2>
+            <p class="text-sm text-zinc-600 font-medium leading-relaxed" data-i18n="sb3d_desc">
+              Pertarungan arena 3D cepat langsung di browser. Kalahkan lawan, kumpulkan kemenangan PvP, dan naikkan peringkat kekuatanmu di papan statistik.
             </p>
-          </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <div class="px-4 py-2 rounded-2xl bg-white border-[3px] border-zinc-900 text-center">
-              <div class="text-[10px] font-bold uppercase text-zinc-500" data-i18n="mini_time">Waktu</div>
-              <div id="rush-time" class="font-display font-bold text-xl text-zinc-900">15s</div>
+            <div class="h-44 rounded-2xl border-[3px] border-zinc-900 bg-gradient-to-br from-[#22D3EE] via-[#38BDF8] to-[#818CF8] flex items-center justify-center text-6xl shadow-[4px_4px_0px_#18181B]">
+              🥊
             </div>
-            <div class="px-4 py-2 rounded-2xl bg-white border-[3px] border-zinc-900 text-center">
-              <div class="text-[10px] font-bold uppercase text-zinc-500" data-i18n="mini_score">Skor</div>
-              <div id="rush-score" class="font-display font-bold text-xl text-[#10B981]">0</div>
+          </div>
+          <a href="./sb3d/games.html" class="flat-btn w-full text-center bg-[#22D3EE] text-zinc-900 font-display font-bold text-sm py-3.5 rounded-2xl no-underline" data-i18n="btn_launch_game">
+            🚀 Mainkan Sekarang
+          </a>
+        </article>
+
+        <!-- Interactive Mini-Game: Crystal Rush -->
+        <article id="crystal-rush" class="flat-card rounded-3xl p-6 sm:p-8 bg-white flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl bg-[#DCFCE7] border-2 border-zinc-900 font-display font-bold text-xs">MINI-GAME • 15S</span>
+              <span class="font-display font-bold text-xs text-zinc-700">
+                <span data-i18n="best_label">Rekor:</span> <span id="rush-best" class="text-[#10B981]">0</span>
+              </span>
             </div>
-            <button id="btn-start-rush" type="button" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs sm:text-sm px-5 py-3.5 rounded-2xl cursor-pointer" data-i18n="mini_start">
-              Mulai
-            </button>
-          </div>
-        </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Crystal Rush 💎</h2>
+            <p class="text-sm text-zinc-600 font-medium" data-i18n="rush_desc">
+              Klik kristal yang muncul secepat mungkin dalam 15 detik! Rekor otomatis tersimpan ke profilmu.
+            </p>
 
-        <!-- Arena Box -->
-        <div id="rush-arena" class="relative w-full h-56 sm:h-64 rounded-2xl bg-white border-[3px] border-zinc-900 overflow-hidden select-none">
-          <div id="rush-overlay" class="absolute inset-0 flex items-center justify-center text-sm font-bold text-zinc-500 px-4 text-center" data-i18n="mini_hint">
-            Tekan tombol "Mulai" untuk menguji refleksmu!
+            <!-- Play Area -->
+            <div id="rush-arena" class="relative h-44 rounded-2xl border-[3px] border-zinc-900 bg-[#FFFDF7] overflow-hidden select-none">
+              <div id="rush-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#FFFDF7]/90 z-10 p-4 text-center">
+                <div id="rush-status" class="font-display font-bold text-lg text-zinc-900 mb-2" data-i18n="rush_ready">Siap menguji refleks?</div>
+                <button id="btn-start-rush" type="button" class="flat-btn bg-[#10B981] text-white font-display font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer" data-i18n="rush_start">
+                  ▶ Mulai (15 Detik)
+                </button>
+              </div>
+              <button id="rush-target" type="button" class="hidden absolute w-12 h-12 rounded-2xl bg-[#FFD166] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] text-2xl flex items-center justify-center cursor-pointer active:scale-90 transition-transform">
+                💎
+              </button>
+            </div>
           </div>
-          <button id="rush-target" type="button" class="hidden absolute w-14 h-14 rounded-2xl bg-[#FFD166] border-[3px] border-zinc-900 shadow-[4px_4px_0px_#18181B] text-2xl flex items-center justify-center cursor-pointer active:scale-90 transition-transform">
-            💎
-          </button>
-        </div>
-      </div>
-    </section>
 
+          <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-zinc-100 border-2 border-zinc-900 font-display font-bold text-sm">
+            <span>⏱️ <span id="rush-time">15</span>s</span>
+            <span>💎 <span data-i18n="score_label">Skor:</span> <span id="rush-score">0</span></span>
+          </div>
+        </article>
+
+      </section>
+
+    </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-zinc-900 text-white py-8 border-t-[3px] border-zinc-900">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-      <div>
-        <div class="font-display font-bold text-lg">oodienn<span class="text-[#FFD166]">.play</span></div>
-        <p class="text-zinc-400 mt-1" data-i18n="footer_copy">© 2026 oodienn game studio. Semua hak dilindungi.</p>
-      </div>
-      <div class="flex items-center gap-5 font-bold text-zinc-300">
-        <a href="./" class="hover:text-[#FFD166] transition no-underline" data-i18n="nav_home">Beranda</a>
-        <a href="profile/" class="hover:text-[#00B4D8] transition no-underline" data-i18n="nav_profile">Profil</a>
-        <a href="stats/" class="hover:text-[#10B981] transition no-underline" data-i18n="nav_stats">Statistik</a>
-      </div>
-    </div>
+  <footer class="border-t-[3px] border-zinc-900 bg-white py-6 px-4 text-center text-xs font-bold text-zinc-600">
+    © 2026 oodienn.play — Built for fast browser fun.
   </footer>
 
-  <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-zinc-900 text-white border-[3px] border-[#FFD166] shadow-[5px_5px_0px_#18181B] font-bold text-xs sm:text-sm"></div>
-
-  <!-- Auth Modal -->
-  <div id="modal-auth" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-xs">
-    <div class="flat-card rounded-3xl max-w-md w-full p-6 bg-white">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="auth-title" class="font-display text-xl font-bold text-zinc-900" data-i18n="auth_login_title">Masuk ke Akun</h3>
-        <button id="btn-close-auth" type="button" class="w-8 h-8 rounded-lg bg-zinc-100 border-2 border-zinc-900 font-bold cursor-pointer">✕</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2 p-1.5 bg-zinc-100 border-2 border-zinc-900 rounded-2xl mb-4">
-        <button id="tab-login" type="button" class="py-2 rounded-xl bg-zinc-900 text-white font-display font-bold text-xs cursor-pointer" data-i18n="auth_tab_login">Masuk</button>
-        <button id="tab-register" type="button" class="py-2 rounded-xl text-zinc-800 font-display font-bold text-xs cursor-pointer" data-i18n="auth_tab_register">Daftar</button>
-      </div>
-      <form id="auth-form" class="space-y-3">
-        <div id="auth-name-wrap" class="hidden">
-          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1" data-i18n="auth_name_label">Nama Pemain</label>
-          <input id="auth-name" type="text" placeholder="Aether Knight" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Email</label>
-          <input id="auth-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Password</label>
-          <input id="auth-pass" type="password" required minlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm" />
-        </div>
-        <div id="auth-err" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border-2 border-rose-600 rounded-xl p-2.5"></div>
-        <button id="auth-submit" type="submit" class="flat-btn w-full py-3 rounded-xl bg-[#10B981] text-white font-display font-bold text-sm cursor-pointer" data-i18n="auth_btn_login">Masuk Sekarang</button>
-      </form>
-      <div class="relative my-4 text-center">
-        <div class="border-t-2 border-zinc-200"></div>
-        <span class="bg-white px-3 text-[11px] font-bold text-zinc-400 uppercase -top-2.5 relative" data-i18n="auth_or">atau</span>
-      </div>
-      <button id="btn-google" type="button" class="flat-btn w-full py-2.5 rounded-xl bg-white text-zinc-900 font-display font-bold text-xs cursor-pointer flex items-center justify-center gap-2">
-        <span>🌐</span><span data-i18n="auth_google">Lanjutkan dengan Google</span>
-      </button>
-    </div>
-  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-      signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, updateProfile
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ==================== 1. LANGUAGE DICTIONARY (ID / EN) ====================
     const translations = {
       id: {
-        nav_home: 'Beranda',
-        nav_games: 'Daftar Game',
-        nav_profile: 'Profil',
-        nav_stats: 'Statistik',
-        btn_login: 'Login',
-        btn_logout: 'Keluar',
-        hero_badge: '🎮 GRATIS • TANPA INSTALL • 3D WEB',
-        hero_title: 'Arena Game 3D Instan Langsung di Browser.',
-        hero_desc: 'Duel 1v1 PvP real-time di Street Brawl 3D, jelajahi dunia Aetheria 3D, dan simpan semua profil serta rekor kemenanganmu secara otomatis di Cloud.',
-        hero_cta_play: 'Main Street Brawl 3D',
-        hero_cta_profile: 'Atur Profil',
-        card_status_title: '⚡ Kartu Pemain',
-        status_guest: 'Mode Tamu',
-        status_cloud: '☁️ Cloud Aktif',
-        card_sync_hint: 'Sinkron otomatis antar game',
-        stat_pvp_label: 'Menang PvP',
-        stat_rush_label: 'Rekor Rush',
-        btn_view_stats: '📊 Buka Halaman Statistik Lengkap →',
-        games_badge: 'Koleksi Utama',
-        games_title: 'Pilih Game Favoritmu',
-        games_sub: 'Mendukung HP, Tablet (Joystick Virtual), dan PC Keyboard.',
-        sb3d_tag: 'Arcade Fighter • Custom GLSL Shader',
-        sb3d_desc: 'Pertarungan jalanan 3D dengan 5 mode (Arcade, 1v1 PvP Room, Survival, Training, Sudden Death), aturan timer fleksibel, jurus Hadouken, dan kustomisasi karakter.',
-        aether_tag: 'Petualangan • Custom Face Avatar',
-        aether_desc: 'Masuki arena fantasi 3D menggunakan foto profilmu sendiri sebagai wajah karakter. Kalahkan musuh, kumpulkan skor, dan raih kemenangan tertinggi.',
-        btn_play_now: '▶ Mainkan Sekarang',
-        ad_label: 'Sponsor / Iklan',
-        mini_badge: 'Mini-Game Instan',
-        mini_desc: 'Klik kristal yang muncul secepat mungkin dalam 15 detik! Skor tertinggimu otomatis masuk ke halaman Statistik.',
-        mini_time: 'Waktu',
-        mini_score: 'Skor',
-        mini_start: 'Mulai',
-        mini_hint: 'Tekan tombol "Mulai" untuk menguji refleksmu!',
-        mini_done: 'Waktu habis! Skor akhir kamu:',
-        footer_copy: '© 2026 oodienn game studio. Semua hak dilindungi.',
-        auth_login_title: 'Masuk ke Akun',
-        auth_reg_title: 'Daftar Akun Baru',
-        auth_tab_login: 'Masuk',
-        auth_tab_register: 'Daftar',
-        auth_name_label: 'Nama Pemain',
-        auth_btn_login: 'Masuk Sekarang',
-        auth_btn_reg: 'Daftar Sekarang',
-        auth_or: 'atau',
-        auth_google: 'Lanjutkan dengan Google'
+        nav_home: 'Beranda', nav_profile: 'Profil', nav_stats: 'Statistik', nav_friends: 'Teman',
+        btn_login: 'Masuk Google', btn_logout: 'Keluar',
+        hero_badge: '🕹️ Portal Game Web Ringan',
+        hero_title: 'Main Langsung di Browser, Simpan Skor di Cloud.',
+        hero_desc: 'Tanpa instalasi. Login sekali untuk menyinkronkan profil, statistik kemenangan, dan daftar teman di seluruh game oodienn.play.',
+        hero_cta_play: '🥊 Main Street Brawl 3D', hero_cta_mini: '💎 Coba Crystal Rush',
+        welcome_back: 'Selamat datang kembali,',
+        sb3d_desc: 'Pertarungan arena 3D cepat langsung di browser. Kalahkan lawan, kumpulkan kemenangan PvP, dan naikkan peringkat kekuatanmu di papan statistik.',
+        btn_launch_game: '🚀 Mainkan Sekarang',
+        best_label: 'Rekor:', score_label: 'Skor:',
+        rush_desc: 'Klik kristal yang muncul secepat mungkin dalam 15 detik! Rekor otomatis tersimpan ke profilmu.',
+        rush_ready: 'Siap menguji refleks?', rush_start: '▶ Mulai (15 Detik)',
+        rush_done: 'Waktu habis! Skor:', rush_new_best: '🎉 Rekor baru tersimpan!'
       },
       en: {
-        nav_home: 'Home',
-        nav_games: 'Games',
-        nav_profile: 'Profile',
-        nav_stats: 'Stats',
-        btn_login: 'Login',
-        btn_logout: 'Logout',
-        hero_badge: '🎮 FREE • NO INSTALL • 3D WEB',
-        hero_title: 'Instant 3D Game Arena Right in Your Browser.',
-        hero_desc: 'Battle 1v1 PvP real-time in Street Brawl 3D, explore Aetheria 3D, and automatically sync your profile and victory records to the Cloud.',
-        hero_cta_play: 'Play Street Brawl 3D',
-        hero_cta_profile: 'Edit Profile',
-        card_status_title: '⚡ Player Card',
-        status_guest: 'Guest Mode',
-        status_cloud: '☁️ Cloud Active',
-        card_sync_hint: 'Auto-synced across all games',
-        stat_pvp_label: 'PvP Wins',
-        stat_rush_label: 'Best Rush',
-        btn_view_stats: '📊 Open Full Stats Page →',
-        games_badge: 'Featured Collection',
-        games_title: 'Choose Your Favorite Game',
-        games_sub: 'Supports Mobile, Tablet (Virtual Joystick), and PC Keyboard.',
-        sb3d_tag: 'Arcade Fighter • Custom GLSL Shader',
-        sb3d_desc: '3D street fighting with 5 modes (Arcade, 1v1 PvP Room, Survival, Training, Sudden Death), flexible timer rules, Hadouken specials, and character customization.',
-        aether_tag: 'Adventure • Custom Face Avatar',
-        aether_desc: 'Enter the 3D fantasy arena using your own profile photo as your character face. Defeat enemies, rack up scores, and claim victory.',
-        btn_play_now: '▶ Play Now',
-        ad_label: 'Sponsored / Advertisement',
-        mini_badge: 'Instant Mini-Game',
-        mini_desc: 'Click the crystals as fast as you can in 15 seconds! Your high score is automatically saved to the Stats page.',
-        mini_time: 'Time',
-        mini_score: 'Score',
-        mini_start: 'Start',
-        mini_hint: 'Press "Start" to test your reflexes!',
-        mini_done: 'Time is up! Your final score:',
-        footer_copy: '© 2026 oodienn game studio. All rights reserved.',
-        auth_login_title: 'Sign In to Account',
-        auth_reg_title: 'Create New Account',
-        auth_tab_login: 'Sign In',
-        auth_tab_register: 'Register',
-        auth_name_label: 'Player Name',
-        auth_btn_login: 'Sign In Now',
-        auth_btn_reg: 'Register Now',
-        auth_or: 'or',
-        auth_google: 'Continue with Google'
+        nav_home: 'Home', nav_profile: 'Profile', nav_stats: 'Stats', nav_friends: 'Friends',
+        btn_login: 'Sign In', btn_logout: 'Sign Out',
+        hero_badge: '🕹️ Lightweight Web Game Portal',
+        hero_title: 'Play Directly in Browser, Sync Scores to Cloud.',
+        hero_desc: 'No installs needed. Sign in once to sync your profile, win stats, and friends across all oodienn.play games.',
+        hero_cta_play: '🥊 Play Street Brawl 3D', hero_cta_mini: '💎 Try Crystal Rush',
+        welcome_back: 'Welcome back,',
+        sb3d_desc: 'Fast-paced 3D arena brawling right in your browser. Defeat rivals, rack up PvP wins, and climb the power rankings.',
+        btn_launch_game: '🚀 Play Now',
+        best_label: 'Best:', score_label: 'Score:',
+        rush_desc: 'Click the crystals as fast as you can in 15 seconds! Your high score automatically syncs to your profile.',
+        rush_ready: 'Ready to test your reflexes?', rush_start: '▶ Start (15s)',
+        rush_done: 'Time\'s up! Score:', rush_new_best: '🎉 New high score saved!'
       }
     };
 
     let currentLang = localStorage.getItem('oodienn_lang') || 'id';
-    let currentUser = null;
-    let authMode = 'login';
-    let bestRushScore = 0;
-
-    function applyLanguage(lang) {
+    function applyLang(lang) {
       currentLang = translations[lang] ? lang : 'id';
       localStorage.setItem('oodienn_lang', currentLang);
-      document.documentElement.lang = currentLang;
-
       const dict = translations[currentLang];
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
       });
-
-      // Toggle active button style
-      const idBtn = document.getElementById('lang-id');
-      const enBtn = document.getElementById('lang-en');
-      idBtn.className = `px-2 py-1 rounded-lg font-display font-bold text-[11px] sm:text-xs cursor-pointer transition ${currentLang === 'id' ? 'bg-zinc-900 text-white' : 'text-zinc-700 hover:text-zinc-900'}`;
-      enBtn.className = `px-2 py-1 rounded-lg font-display font-bold text-[11px] sm:text-xs cursor-pointer transition ${currentLang === 'en' ? 'bg-zinc-900 text-white' : 'text-zinc-700 hover:text-zinc-900'}`;
-
-      updateAuthLabels();
+      document.getElementById('lang-id').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'id' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+      document.getElementById('lang-en').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'en' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
     }
+    document.getElementById('lang-id').addEventListener('click', () => applyLang('id'));
+    document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
+    applyLang(currentLang);
 
-    document.getElementById('lang-id').addEventListener('click', () => applyLanguage('id'));
-    document.getElementById('lang-en').addEventListener('click', () => applyLanguage('en'));
-
-    // ==================== 2. FIREBASE SETUP ====================
     const firebaseConfig = {
       apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
       authDomain: "aetheria-4a824.firebaseapp.com",
@@ -471,6 +235,11 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let bestRush = Number(localStorage.getItem('oodienn_best_rush') || 0);
+    document.getElementById('rush-best').textContent = bestRush;
 
     let toastTimer;
     function showToast(msg) {
@@ -481,189 +250,127 @@
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    function updateAuthLabels() {
-      const dict = translations[currentLang];
-      const loggedIn = currentUser && !currentUser.isAnonymous;
-      document.getElementById('nav-auth-icon').textContent = loggedIn ? '🟢' : '🔐';
-      document.getElementById('nav-auth-text').textContent = loggedIn ? dict.btn_logout : dict.btn_login;
-
-      const syncBadge = document.getElementById('hero-sync-badge');
-      syncBadge.textContent = loggedIn ? dict.status_cloud : dict.status_guest;
-      syncBadge.className = loggedIn
-        ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-[#DCFCE7] border-2 border-zinc-900 text-emerald-800'
-        : 'text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-zinc-100 border-2 border-zinc-900 text-zinc-700';
-
-      document.getElementById('auth-title').textContent = authMode === 'register' ? dict.auth_reg_title : dict.auth_login_title;
-      document.getElementById('auth-submit').textContent = authMode === 'register' ? dict.auth_btn_reg : dict.auth_btn_login;
-    }
-
-    // Auth Modal
-    const authModal = document.getElementById('modal-auth');
-    const authErr = document.getElementById('auth-err');
-
-    function setTab(mode) {
-      authMode = mode;
-      authErr.classList.add('hidden');
-      const isReg = mode === 'register';
-      document.getElementById('tab-login').className = `py-2 rounded-xl font-display font-bold text-xs cursor-pointer ${!isReg ? 'bg-zinc-900 text-white' : 'text-zinc-800'}`;
-      document.getElementById('tab-register').className = `py-2 rounded-xl font-display font-bold text-xs cursor-pointer ${isReg ? 'bg-zinc-900 text-white' : 'text-zinc-800'}`;
-      document.getElementById('auth-name-wrap').classList.toggle('hidden', !isReg);
-      updateAuthLabels();
-    }
-
-    document.getElementById('tab-login').addEventListener('click', () => setTab('login'));
-    document.getElementById('tab-register').addEventListener('click', () => setTab('register'));
-    document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.add('hidden'));
-
-    document.getElementById('nav-auth-btn').addEventListener('click', () => {
+    // Auth Actions
+    document.getElementById('btn-auth').addEventListener('click', async () => {
       if (currentUser && !currentUser.isAnonymous) {
-        signOut(auth).then(() => showToast(currentLang === 'id' ? '👋 Berhasil keluar.' : '👋 Signed out.'));
-      } else {
-        setTab('login');
-        authModal.classList.remove('hidden');
+        window.location.href = './profile/';
+        return;
+      }
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        showToast('❌ Login dibatalkan atau gagal.');
       }
     });
 
-    document.getElementById('auth-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      authErr.classList.add('hidden');
-      const email = document.getElementById('auth-email').value.trim();
-      const pass = document.getElementById('auth-pass').value;
-      const name = document.getElementById('auth-name').value.trim();
-      try {
-        if (authMode === 'register') {
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          const heroName = name || email.split('@')[0];
-          await updateProfile(cred.user, { displayName: heroName });
-          await setDoc(doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'main'), {
-            name: heroName,
-            email,
-            updatedAt: Date.now()
-          }, { merge: true });
-        } else {
-          await signInWithEmailAndPassword(auth, email, pass);
-        }
-        authModal.classList.add('hidden');
-        showToast(currentLang === 'id' ? '✅ Berhasil masuk!' : '✅ Signed in!');
-      } catch (err) {
-        authErr.textContent = err.message.replace('Firebase:', '').trim();
-        authErr.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('btn-google').addEventListener('click', async () => {
-      try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
-        authModal.classList.add('hidden');
-        showToast(currentLang === 'id' ? '✅ Berhasil masuk dengan Google!' : '✅ Signed in with Google!');
-      } catch (err) {
-        authErr.textContent = err.message.replace('Firebase:', '').trim();
-        authErr.classList.remove('hidden');
-      }
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await signOut(auth);
+      showToast(currentLang === 'id' ? '👋 Berhasil keluar.' : '👋 Signed out.');
     });
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      updateAuthLabels();
+      const loggedIn = user && !user.isAnonymous;
+      const btnAuth = document.getElementById('btn-auth');
+      const userStrip = document.getElementById('user-strip');
 
-      const avatarImg = document.getElementById('hero-avatar');
-      const avatarFallback = document.getElementById('hero-avatar-fallback');
+      if (!loggedIn) {
+        userStrip.classList.add('hidden');
+        btnAuth.textContent = translations[currentLang].btn_login;
+        return;
+      }
 
-      if (user && !user.isAnonymous) {
-        try {
-          const snap = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main'));
-          const data = snap.exists() ? snap.data() : {};
-          document.getElementById('hero-player-name').textContent = data.name || user.displayName || user.email?.split('@')[0] || 'Aether Knight';
-          document.getElementById('hero-pvp-wins').textContent = data.pvpWins || 0;
-          bestRushScore = Number(data.bestRush || 0);
-          document.getElementById('hero-best-rush').textContent = bestRushScore;
+      userStrip.classList.remove('hidden');
+      const profileRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+      const publicRef = doc(db, 'artifacts', appId, 'publicProfiles', user.uid);
+      const snap = await getDoc(profileRef);
+      const existing = snap.exists() ? snap.data() : {};
 
-          if (data.avatarDataUrl) {
-            avatarImg.src = data.avatarDataUrl;
-            avatarImg.classList.remove('hidden');
-            avatarFallback.classList.add('hidden');
-          } else {
-            avatarImg.classList.add('hidden');
-            avatarFallback.classList.remove('hidden');
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      } else {
-        document.getElementById('hero-player-name').textContent = 'Aether Adventurer';
-        document.getElementById('hero-pvp-wins').textContent = '0';
-        bestRushScore = Number(localStorage.getItem('oodienn_best_rush') || 0);
-        document.getElementById('hero-best-rush').textContent = bestRushScore;
-        avatarImg.classList.add('hidden');
-        avatarFallback.classList.remove('hidden');
+      const name = existing.name || user.displayName || 'Aether Knight';
+      const cloudBest = Number(existing.bestRush || 0);
+      bestRush = Math.max(bestRush, cloudBest);
+      localStorage.setItem('oodienn_best_rush', String(bestRush));
+      document.getElementById('rush-best').textContent = bestRush;
+
+      // Sync basic profile to cloud & publicProfiles
+      const basePayload = {
+        uid: user.uid,
+        friendCode: existing.friendCode || user.uid.slice(0, 6).toUpperCase(),
+        name,
+        bestRush,
+        updatedAt: Date.now()
+      };
+      await setDoc(profileRef, basePayload, { merge: true });
+      await setDoc(publicRef, basePayload, { merge: true });
+
+      btnAuth.textContent = `👤 ${name.split(' ')[0]}`;
+      document.getElementById('strip-name').textContent = name;
+      if (existing.avatarDataUrl) {
+        const img = document.getElementById('strip-avatar');
+        img.src = existing.avatarDataUrl;
+        img.classList.remove('hidden');
+        document.getElementById('strip-avatar-fb').classList.add('hidden');
       }
     });
 
-    // ==================== 3. CRYSTAL RUSH MINI-GAME ====================
-    let rushActive = false;
+    // Crystal Rush Mini-Game Logic
     let rushScore = 0;
     let rushTime = 15;
     let rushInterval = null;
+    const arena = document.getElementById('rush-arena');
+    const target = document.getElementById('rush-target');
+    const overlay = document.getElementById('rush-overlay');
+    const statusEl = document.getElementById('rush-status');
 
-    const rushArena = document.getElementById('rush-arena');
-    const rushTarget = document.getElementById('rush-target');
-    const rushOverlay = document.getElementById('rush-overlay');
+    function moveTarget() {
+      const maxX = Math.max(0, arena.clientWidth - 56);
+      const maxY = Math.max(0, arena.clientHeight - 56);
+      target.style.left = `${Math.floor(Math.random() * maxX)}px`;
+      target.style.top = `${Math.floor(Math.random() * maxY)}px`;
+    }
 
-    function moveCrystal() {
-      const maxX = Math.max(10, rushArena.clientWidth - 68);
-      const maxY = Math.max(10, rushArena.clientHeight - 68);
-      rushTarget.style.left = `${Math.floor(Math.random() * maxX)}px`;
-      rushTarget.style.top = `${Math.floor(Math.random() * maxY)}px`;
+    async function endRush() {
+      clearInterval(rushInterval);
+      target.classList.add('hidden');
+      overlay.classList.remove('hidden');
+      statusEl.textContent = `${translations[currentLang].rush_done} ${rushScore}`;
+
+      if (rushScore > bestRush) {
+        bestRush = rushScore;
+        localStorage.setItem('oodienn_best_rush', String(bestRush));
+        document.getElementById('rush-best').textContent = bestRush;
+        showToast(translations[currentLang].rush_new_best);
+
+        if (currentUser && !currentUser.isAnonymous) {
+          const payload = { bestRush, updatedAt: Date.now() };
+          await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), payload, { merge: true });
+          await setDoc(doc(db, 'artifacts', appId, 'publicProfiles', currentUser.uid), payload, { merge: true });
+        }
+      }
     }
 
     document.getElementById('btn-start-rush').addEventListener('click', () => {
-      clearInterval(rushInterval);
-      rushActive = true;
       rushScore = 0;
       rushTime = 15;
       document.getElementById('rush-score').textContent = '0';
-      document.getElementById('rush-time').textContent = '15s';
-      rushOverlay.classList.add('hidden');
-      rushTarget.classList.remove('hidden');
-      moveCrystal();
+      document.getElementById('rush-time').textContent = '15';
+      overlay.classList.add('hidden');
+      target.classList.remove('hidden');
+      moveTarget();
 
-      rushInterval = setInterval(async () => {
-        rushTime--;
-        document.getElementById('rush-time').textContent = `${rushTime}s`;
-        if (rushTime <= 0) {
-          clearInterval(rushInterval);
-          rushActive = false;
-          rushTarget.classList.add('hidden');
-          rushOverlay.textContent = `${translations[currentLang].mini_done} ${rushScore}`;
-          rushOverlay.classList.remove('hidden');
-
-          if (rushScore > bestRushScore) {
-            bestRushScore = rushScore;
-            document.getElementById('hero-best-rush').textContent = bestRushScore;
-            localStorage.setItem('oodienn_best_rush', String(bestRushScore));
-            if (currentUser && !currentUser.isAnonymous) {
-              try {
-                await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), {
-                  bestRush: bestRushScore,
-                  updatedAt: Date.now()
-                }, { merge: true });
-                showToast(currentLang === 'id' ? '🏆 Rekor baru tersimpan ke Cloud!' : '🏆 New high score saved to Cloud!');
-              } catch (_) {}
-            }
-          }
-        }
+      clearInterval(rushInterval);
+      rushInterval = setInterval(() => {
+        rushTime -= 1;
+        document.getElementById('rush-time').textContent = String(rushTime);
+        if (rushTime <= 0) endRush();
       }, 1000);
     });
 
-    rushTarget.addEventListener('click', () => {
-      if (!rushActive) return;
-      rushScore++;
+    target.addEventListener('click', () => {
+      rushScore += 1;
       document.getElementById('rush-score').textContent = String(rushScore);
-      moveCrystal();
+      moveTarget();
     });
-
-    // Init language on load
-    applyLanguage(currentLang);
   </script>
 </body>
 </html>
