@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friends — oodienn.play</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background-color: #FFFDF7; color: #18181B; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .flat-card { background-color: #FFFFFF; border: 3px solid #18181B; box-shadow: 6px 6px 0px #18181B; }
+    .flat-btn { border: 3px solid #18181B; box-shadow: 4px 4px 0px #18181B; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .flat-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #18181B; }
+    .flat-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0px #18181B; }
+    .bg-dot-grid { background-image: radial-gradient(#18181B 1.2px, transparent 1.2px); background-size: 24px 24px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b-[3px] border-zinc-900">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <a href="../" class="flex items-center gap-2.5 no-underline shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl">A</div>
+        <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">oodienn<span class="text-[#FF5E5B]">.play</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 font-bold text-sm text-zinc-800">
+        <a href="../" class="hover:text-[#FF5E5B] transition" data-i18n="nav_home">Beranda</a>
+        <a href="../profile/" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
+        <a href="../stats/" class="hover:text-[#10B981] transition" data-i18n="nav_stats">Statistik</a>
+        <a href="./" class="text-[#FF5E5B] underline decoration-2 underline-offset-4" data-i18n="nav_friends">Teman</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-zinc-100 border-[3px] border-zinc-900 rounded-xl p-0.5 shadow-[3px_3px_0px_#18181B]">
+          <button id="lang-id" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer bg-zinc-900 text-white">ID</button>
+          <button id="lang-en" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer text-zinc-700">EN</button>
+        </div>
+        <a href="../" class="md:hidden flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-3 py-2 rounded-xl no-underline">🏠</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 bg-dot-grid py-10 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto space-y-8">
+
+      <!-- Guest Warning -->
+      <div id="guest-banner" class="hidden flat-card rounded-3xl p-6 bg-[#FEF3C7] text-center space-y-3">
+        <div class="text-3xl">🔒</div>
+        <h2 class="font-display text-2xl font-bold text-zinc-900" data-i18n="guest_title">Login untuk Menggunakan Mode Pertemanan</h2>
+        <p class="text-sm text-zinc-700 font-medium max-w-md mx-auto" data-i18n="guest_desc">Masuk dengan akunmu di Beranda untuk mendapatkan Kode Teman, menambah teman, dan melihat statistik mereka.</p>
+        <a href="../" class="flat-btn inline-block bg-[#22D3EE] text-zinc-900 font-display font-bold text-sm px-6 py-3 rounded-2xl no-underline" data-i18n="guest_btn">Ke Beranda & Login</a>
+      </div>
+
+      <!-- Main Friends UI -->
+      <div id="friends-app" class="hidden space-y-8">
+
+        <!-- Top Grid: My Friend Code + Add Friend -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- My Code -->
+          <div class="flat-card rounded-3xl p-6 bg-[#E0F2FE] flex flex-col justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-zinc-900 text-white font-display font-bold text-[11px] uppercase mb-2" data-i18n="my_code_badge">Kode Teman Kamu</span>
+              <h2 class="font-display text-xl font-bold text-zinc-900" data-i18n="my_code_title">Bagikan ke Temanmu</h2>
+              <p class="text-xs text-zinc-700 font-medium mt-1" data-i18n="my_code_desc">Temanmu bisa memasukkan kode ini untuk mengirim permintaan pertemanan.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div id="my-friend-code" class="flex-1 px-4 py-3 rounded-2xl bg-white border-[3px] border-zinc-900 font-display font-bold text-xl tracking-widest text-center text-zinc-900">------</div>
+              <button id="btn-copy-code" type="button" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-4 py-3.5 rounded-2xl cursor-pointer" data-i18n="btn_copy">📋 Salin</button>
+            </div>
+          </div>
+
+          <!-- Add Friend -->
+          <div class="flat-card rounded-3xl p-6 bg-[#DCFCE7] flex flex-col justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-[#10B981] text-white border-2 border-zinc-900 font-display font-bold text-[11px] uppercase mb-2" data-i18n="add_badge">Tambah Teman</span>
+              <h2 class="font-display text-xl font-bold text-zinc-900" data-i18n="add_title">Cari dengan Kode Teman</h2>
+              <p class="text-xs text-zinc-700 font-medium mt-1" data-i18n="add_desc">Masukkan 6 karakter kode teman untuk mengirim permintaan.</p>
+            </div>
+            <form id="form-add-friend" class="flex items-center gap-2">
+              <input id="input-friend-code" type="text" maxlength="8" required placeholder="A7F29C" class="flex-1 px-4 py-3 rounded-2xl bg-white border-[3px] border-zinc-900 font-display font-bold text-base uppercase tracking-widest" />
+              <button type="submit" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-5 py-3.5 rounded-2xl cursor-pointer" data-i18n="btn_add">➕ Tambah</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Incoming Requests -->
+        <section id="section-requests" class="hidden flat-card rounded-3xl p-6 bg-[#FEF3C7]">
+          <h3 class="font-display text-lg font-bold text-zinc-900 mb-4" data-i18n="req_title">📩 Permintaan Pertemanan Masuk</h3>
+          <div id="requests-list" class="space-y-3"></div>
+        </section>
+
+        <!-- Friends List -->
+        <section class="flat-card rounded-3xl p-6 bg-white">
+          <div class="flex items-center justify-between mb-5 border-b-[3px] border-zinc-900 pb-3">
+            <h3 class="font-display text-xl font-bold text-zinc-900" data-i18n="list_title">👥 Daftar Teman</h3>
+            <span id="friends-count" class="px-3 py-1 rounded-xl bg-zinc-100 border-2 border-zinc-900 font-display font-bold text-xs">0</span>
+          </div>
+          <div id="friends-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          <div id="friends-empty" class="text-center py-10 text-sm font-semibold text-zinc-500" data-i18n="list_empty">
+            Belum ada teman. Bagikan kodemu atau tambahkan teman baru!
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-zinc-900 text-white border-[3px] border-[#FFD166] shadow-[5px_5px_0px_#18181B] font-bold text-xs sm:text-sm"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const translations = {
+      id: {
+        nav_home: 'Beranda', nav_profile: 'Profil', nav_stats: 'Statistik', nav_friends: 'Teman',
+        guest_title: 'Login untuk Menggunakan Mode Pertemanan',
+        guest_desc: 'Masuk dengan akunmu di Beranda untuk mendapatkan Kode Teman, menambah teman, dan melihat statistik mereka.',
+        guest_btn: 'Ke Beranda & Login',
+        my_code_badge: 'Kode Teman Kamu', my_code_title: 'Bagikan ke Temanmu',
+        my_code_desc: 'Temanmu bisa memasukkan kode ini untuk mengirim permintaan pertemanan.',
+        btn_copy: '📋 Salin', add_badge: 'Tambah Teman', add_title: 'Cari dengan Kode Teman',
+        add_desc: 'Masukkan 6 karakter kode teman untuk mengirim permintaan.', btn_add: '➕ Tambah',
+        req_title: '📩 Permintaan Pertemanan Masuk', list_title: '👥 Daftar Teman',
+        list_empty: 'Belum ada teman. Bagikan kodemu atau tambahkan teman baru!',
+        btn_visit_profile: '👤 Profil', btn_visit_stats: '📊 Stats', btn_mabar: '🥊 Mabar',
+        btn_accept: 'Terima', btn_reject: 'Tolak'
+      },
+      en: {
+        nav_home: 'Home', nav_profile: 'Profile', nav_stats: 'Stats', nav_friends: 'Friends',
+        guest_title: 'Sign In to Use Friends Mode',
+        guest_desc: 'Sign in on the Home page to get your Friend Code, add friends, and view their stats.',
+        guest_btn: 'Go to Home & Sign In',
+        my_code_badge: 'Your Friend Code', my_code_title: 'Share with Friends',
+        my_code_desc: 'Your friends can enter this code to send you a friend request.',
+        btn_copy: '📋 Copy', add_badge: 'Add Friend', add_title: 'Search by Friend Code',
+        add_desc: 'Enter a 6-character friend code to send a request.', btn_add: '➕ Add',
+        req_title: '📩 Incoming Friend Requests', list_title: '👥 Friends List',
+        list_empty: 'No friends yet. Share your code or add a new friend!',
+        btn_visit_profile: '👤 Profile', btn_visit_stats: '📊 Stats', btn_mabar: '🥊 Play PvP',
+        btn_accept: 'Accept', btn_reject: 'Decline'
+      }
+    };
+
+    let currentLang = localStorage.getItem('oodienn_lang') || 'id';
+    function applyLang(lang) {
+      currentLang = translations[lang] ? lang : 'id';
+      localStorage.setItem('oodienn_lang', currentLang);
+      const dict = translations[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById('lang-id').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'id' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+      document.getElementById('lang-en').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'en' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+    }
+    document.getElementById('lang-id').addEventListener('click', () => applyLang('id'));
+    document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
+    applyLang(currentLang);
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
+      authDomain: "aetheria-4a824.firebaseapp.com",
+      projectId: "aetheria-4a824",
+      storageBucket: "aetheria-4a824.firebasestorage.app",
+      messagingSenderId: "446418389094",
+      appId: "1:446418389094:web:d167915d258facbbbac5a7"
+    };
+    const appId = 'aetheria-web-portal';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let myFriendCode = '';
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function makeFriendCode(uid) {
+      return uid.slice(0, 6).toUpperCase();
+    }
+
+    // Ensure user has a publicProfiles doc so friends can find & view them
+    async function syncPublicProfile(user) {
+      myFriendCode = makeFriendCode(user.uid);
+      document.getElementById('my-friend-code').textContent = myFriendCode;
+
+      const privRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+      const privSnap = await getDoc(privRef);
+      const privData = privSnap.exists() ? privSnap.data() : {};
+
+      const pubRef = doc(db, 'artifacts', appId, 'publicProfiles', user.uid);
+      await setDoc(pubRef, {
+        uid: user.uid,
+        friendCode: myFriendCode,
+        name: privData.name || user.displayName || 'Aether Knight',
+        avatarDataUrl: privData.avatarDataUrl || '',
+        bio: privData.bio || '',
+        pvpWins: privData.pvpWins || 0,
+        bestRush: privData.bestRush || 0,
+        updatedAt: Date.now()
+      }, { merge: true });
+    }
+
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      if (!myFriendCode) return;
+      navigator.clipboard.writeText(myFriendCode);
+      showToast(currentLang === 'id' ? `📋 Kode ${myFriendCode} disalin!` : `📋 Code ${myFriendCode} copied!`);
+    });
+
+    // Add Friend by Code
+    document.getElementById('form-add-friend').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const code = document.getElementById('input-friend-code').value.trim().toUpperCase();
+      if (!code || code === myFriendCode) {
+        showToast(currentLang === 'id' ? '⚠️ Tidak bisa menambahkan kode sendiri.' : '⚠️ Cannot add your own code.');
+        return;
+      }
+
+      const q = query(collection(db, 'artifacts', appId, 'publicProfiles'), where('friendCode', '==', code));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        showToast(currentLang === 'id' ? '❌ Kode teman tidak ditemukan.' : '❌ Friend code not found.');
+        return;
+      }
+
+      const target = snap.docs[0].data();
+      // Save outgoing request on my side, incoming on target's side
+      await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', target.uid), {
+        uid: target.uid, status: 'pending_out', createdAt: Date.now()
+      });
+      await setDoc(doc(db, 'artifacts', appId, 'users', target.uid, 'friends', currentUser.uid), {
+        uid: currentUser.uid, status: 'pending_in', createdAt: Date.now()
+      });
+
+      document.getElementById('input-friend-code').value = '';
+      showToast(currentLang === 'id' ? `📩 Permintaan terkirim ke ${target.name}!` : `📩 Request sent to ${target.name}!`);
+    });
+
+    async function acceptFriend(friendUid) {
+      await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', friendUid), {
+        uid: friendUid, status: 'accepted', updatedAt: Date.now()
+      }, { merge: true });
+      await setDoc(doc(db, 'artifacts', appId, 'users', friendUid, 'friends', currentUser.uid), {
+        uid: currentUser.uid, status: 'accepted', updatedAt: Date.now()
+      }, { merge: true });
+      showToast(currentLang === 'id' ? '🤝 Sekarang kalian berteman!' : '🤝 You are now friends!');
+    }
+
+    async function removeFriend(friendUid) {
+      await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', friendUid));
+      await deleteDoc(doc(db, 'artifacts', appId, 'users', friendUid, 'friends', currentUser.uid));
+    }
+
+    function listenFriends(uid) {
+      const colRef = collection(db, 'artifacts', appId, 'users', uid, 'friends');
+      onSnapshot(colRef, async (snapshot) => {
+        const reqList = document.getElementById('requests-list');
+        const frList = document.getElementById('friends-list');
+        reqList.innerHTML = '';
+        frList.innerHTML = '';
+
+        let reqCount = 0;
+        let frCount = 0;
+        const dict = translations[currentLang];
+
+        for (const d of snapshot.docs) {
+          const item = d.data();
+          const pubSnap = await getDoc(doc(db, 'artifacts', appId, 'publicProfiles', item.uid));
+          const p = pubSnap.exists() ? pubSnap.data() : { name: 'Player', pvpWins: 0, bestRush: 0 };
+
+          if (item.status === 'pending_in') {
+            reqCount++;
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border-[3px] border-zinc-900';
+            row.innerHTML = `
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl border-2 border-zinc-900 bg-[#E0F2FE] flex items-center justify-center overflow-hidden shrink-0">
+                  ${p.avatarDataUrl ? `<img src="${p.avatarDataUrl}" class="w-full h-full object-cover" />` : '🕹️'}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-sm truncate">${p.name}</div>
+                  <div class="text-[11px] font-bold text-zinc-500">#${p.friendCode || ''}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button class="btn-acc flat-btn bg-[#10B981] text-white font-display font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">${dict.btn_accept}</button>
+                <button class="btn-rej flat-btn bg-zinc-100 text-zinc-900 font-display font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">${dict.btn_reject}</button>
+              </div>
+            `;
+            row.querySelector('.btn-acc').onclick = () => acceptFriend(item.uid);
+            row.querySelector('.btn-rej').onclick = () => removeFriend(item.uid);
+            reqList.appendChild(row);
+          } else if (item.status === 'accepted') {
+            frCount++;
+            const card = document.createElement('div');
+            card.className = 'p-4 rounded-2xl bg-[#FFFDF7] border-[3px] border-zinc-900 flex flex-col justify-between gap-4';
+            card.innerHTML = `
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl border-2 border-zinc-900 bg-[#E0F2FE] flex items-center justify-center text-xl overflow-hidden shrink-0">
+                  ${p.avatarDataUrl ? `<img src="${p.avatarDataUrl}" class="w-full h-full object-cover" />` : '🕹️'}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-display font-bold text-base text-zinc-900 truncate">${p.name}</div>
+                  <div class="text-xs font-bold text-zinc-500">🏆 ${p.pvpWins || 0} PvP • 💎 ${p.bestRush || 0} Rush</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <a href="../profile/?uid=${item.uid}" class="flat-btn bg-[#E0F2FE] text-zinc-900 font-display font-bold text-xs py-2 rounded-xl text-center no-underline">${dict.btn_visit_profile}</a>
+                <a href="../stats/?uid=${item.uid}" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs py-2 rounded-xl text-center no-underline">${dict.btn_visit_stats}</a>
+                <a href="../sb3d/games.html?invite=${myFriendCode}" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs py-2 rounded-xl text-center no-underline">${dict.btn_mabar}</a>
+              </div>
+            `;
+            frList.appendChild(card);
+          }
+        }
+
+        document.getElementById('section-requests').classList.toggle('hidden', reqCount === 0);
+        document.getElementById('friends-count').textContent = String(frCount);
+        document.getElementById('friends-empty').classList.toggle('hidden', frCount > 0);
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const loggedIn = user && !user.isAnonymous;
+      document.getElementById('guest-banner').classList.toggle('hidden', loggedIn);
+      document.getElementById('friends-app').classList.toggle('hidden', !loggedIn);
+      if (loggedIn) {
+        await syncPublicProfile(user);
+        listenFriends(user.uid);
+      }
+    });
+  </script>
+</body>
+</html>
