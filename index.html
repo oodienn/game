@@ -41,7 +41,7 @@
         </div>
 
         <button id="btn-auth" type="button" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer">
-          <span data-i18n="btn_login">Masuk</span>
+          <span data-i18n="btn_login">Masuk Google</span>
         </button>
       </div>
     </div>
@@ -167,7 +167,36 @@
     © 2026 oodienn.play — Built for fast browser fun.
   </footer>
 
+  <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-zinc-900 text-white border-[3px] border-[#FFD166] shadow-[5px_5px_0px_#18181B] font-bold text-xs sm:text-sm"></div>
+
+  <!-- Cookie Consent Banner -->
+  <div id="cookie-banner" class="hidden fixed bottom-4 left-4 right-4 z-50 max-w-4xl mx-auto">
+    <div class="flat-card rounded-2xl p-4 sm:p-5 bg-[#FFFDF7] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#FFD166] border-2 border-zinc-900 flex items-center justify-center text-xl shrink-0">
+          🍪
+        </div>
+        <div class="space-y-1">
+          <h3 class="font-display font-bold text-sm sm:text-base text-zinc-900" data-i18n="cookie_title">
+            Kami Menggunakan Penyimpanan Browser & Cookie
+          </h3>
+          <p class="text-xs text-zinc-600 font-medium leading-relaxed" data-i18n="cookie_desc">
+            Situs ini menggunakan penyimpanan lokal dan cookie pihak ketiga (Google/Firebase) untuk menjaga sesi login, bahasa, dan rekor skor kamu.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+        <button id="btn-cookie-decline" type="button" class="flat-btn flex-1 sm:flex-none bg-zinc-100 text-zinc-900 font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer" data-i18n="cookie_decline">
+          Tolak
+        </button>
+        <button id="btn-cookie-accept" type="button" class="flat-btn flex-1 sm:flex-none bg-[#10B981] text-white font-display font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer" data-i18n="cookie_accept">
+          Terima Semua
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -188,7 +217,11 @@
         best_label: 'Rekor:', score_label: 'Skor:',
         rush_desc: 'Klik kristal yang muncul secepat mungkin dalam 15 detik! Rekor otomatis tersimpan ke profilmu.',
         rush_ready: 'Siap menguji refleks?', rush_start: '▶ Mulai (15 Detik)',
-        rush_done: 'Waktu habis! Skor:', rush_new_best: '🎉 Rekor baru tersimpan!'
+        rush_done: 'Waktu habis! Skor:', rush_new_best: '🎉 Rekor baru tersimpan!',
+        cookie_title: 'Kami Menggunakan Penyimpanan Browser & Cookie',
+        cookie_desc: 'Situs ini menggunakan penyimpanan lokal dan cookie pihak ketiga (Google/Firebase) untuk menjaga sesi login, bahasa, dan rekor skor kamu.',
+        cookie_decline: 'Tolak',
+        cookie_accept: 'Terima Semua'
       },
       en: {
         nav_home: 'Home', nav_profile: 'Profile', nav_stats: 'Stats', nav_friends: 'Friends',
@@ -203,7 +236,11 @@
         best_label: 'Best:', score_label: 'Score:',
         rush_desc: 'Click the crystals as fast as you can in 15 seconds! Your high score automatically syncs to your profile.',
         rush_ready: 'Ready to test your reflexes?', rush_start: '▶ Start (15s)',
-        rush_done: 'Time\'s up! Score:', rush_new_best: '🎉 New high score saved!'
+        rush_done: 'Time\'s up! Score:', rush_new_best: '🎉 New high score saved!',
+        cookie_title: 'We Use Browser Storage & Cookies',
+        cookie_desc: 'This site uses local storage and third-party cookies (Google/Firebase) to keep your login session, language, and high scores synced.',
+        cookie_decline: 'Decline',
+        cookie_accept: 'Accept All'
       }
     };
 
@@ -370,6 +407,22 @@
       rushScore += 1;
       document.getElementById('rush-score').textContent = String(rushScore);
       moveTarget();
+    });
+
+    // Cookie Consent Logic
+    const cookieBanner = document.getElementById('cookie-banner');
+    if (!localStorage.getItem('oodienn_cookie_consent')) {
+      cookieBanner.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-cookie-accept').addEventListener('click', () => {
+      localStorage.setItem('oodienn_cookie_consent', 'accepted');
+      cookieBanner.classList.add('hidden');
+    });
+
+    document.getElementById('btn-cookie-decline').addEventListener('click', () => {
+      localStorage.setItem('oodienn_cookie_consent', 'declined');
+      cookieBanner.classList.add('hidden');
     });
   </script>
 </body>
