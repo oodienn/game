@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Pemain — oodienn game studio</title>
+  <meta name="google-adsense-account" content="ca-pub-4462140977998542" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4462140977998542" crossorigin="anonymous"></script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: #FFFDF7;
+      color: #18181B;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .flat-card {
+      background-color: #FFFFFF;
+      border: 3px solid #18181B;
+      box-shadow: 6px 6px 0px #18181B;
+    }
+    .flat-btn {
+      border: 3px solid #18181B;
+      box-shadow: 4px 4px 0px #18181B;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .flat-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #18181B; }
+    .flat-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0px #18181B; }
+    .bg-dot-grid {
+      background-image: radial-gradient(#18181B 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b-[3px] border-zinc-900">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5 no-underline">
+        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl">
+          A
+        </div>
+        <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">
+          oodienn<span class="text-[#FF5E5B]">.play</span>
+        </span>
+      </a>
+
+      <nav class="hidden sm:flex items-center gap-6 font-bold text-sm text-zinc-800">
+        <a href="index.html" class="hover:text-[#FF5E5B] transition">Home</a>
+        <a href="profile.html" class="text-[#00B4D8] underline decoration-2 underline-offset-4">Profil</a>
+        <a href="stats.html" class="hover:text-[#10B981] transition">Stats</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="stats.html" class="sm:hidden flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3 py-2 rounded-xl no-underline">
+          📊 Stats
+        </a>
+        <button id="nav-auth-btn" type="button" class="flat-btn bg-white hover:bg-zinc-100 text-zinc-900 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
+          <span id="nav-auth-icon">🔐</span>
+          <span id="nav-auth-text">Login</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 bg-dot-grid py-10 sm:py-14 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto space-y-8">
+
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-lg bg-[#00B4D8] text-white border-2 border-zinc-900 font-bold text-xs uppercase tracking-wider mb-2">
+            Account & Identity
+          </span>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold text-zinc-900">Profil Pemain</h1>
+        </div>
+        <a href="stats.html" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-sm px-5 py-3 rounded-2xl no-underline inline-flex items-center gap-2 self-start sm:self-auto">
+          <span>📊 Lihat Statistik Lengkap</span>
+          <span>→</span>
+        </a>
+      </div>
+
+      <!-- Profile Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+
+        <!-- Left Card: Avatar & Cloud Status -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="flat-card rounded-3xl p-6 text-center bg-white">
+            <div class="relative inline-block mb-4">
+              <div class="w-40 h-40 rounded-3xl border-[4px] border-zinc-900 shadow-[6px_6px_0px_#18181B] overflow-hidden bg-[#FCE7F3] mx-auto">
+                <img id="profile-avatar-img" alt="Foto Profil" class="w-full h-full object-cover" />
+              </div>
+              <span id="profile-rank-badge" class="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full bg-[#10B981] text-white border-2 border-zinc-900 font-display font-bold text-[11px] shadow-[3px_3px_0px_#18181B]">
+                NOVICE PLAYER
+              </span>
+            </div>
+
+            <h2 id="preview-name" class="font-display text-2xl font-bold text-zinc-900 mt-4">Aether Adventurer</h2>
+            <p id="preview-email" class="text-xs font-bold text-zinc-500 mt-0.5">Mode Tamu (Belum Login)</p>
+
+            <div class="flex items-center justify-center gap-2.5 mt-5">
+              <label for="profile-photo-input" class="flat-btn bg-[#00B4D8] text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
+                📷 Ganti Foto
+              </label>
+              <button id="btn-reset-photo" type="button" class="flat-btn bg-zinc-100 text-zinc-800 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
+                Reset
+              </button>
+              <input id="profile-photo-input" type="file" accept="image/*" class="hidden" />
+            </div>
+
+            <p class="text-[11px] text-zinc-500 mt-3 leading-relaxed">
+              Foto ini otomatis tersimpan di Cloud dan dipakai sebagai tekstur wajah karakter 3D di game.
+            </p>
+          </div>
+
+          <!-- Cloud Account Box -->
+          <div class="flat-card rounded-3xl p-5 bg-[#E0F2FE]">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-[#0284C7]">☁️ Status Cloud Sync</div>
+                <div id="cloud-status-text" class="font-bold text-sm text-zinc-900 mt-0.5">Belum terhubung ke akun</div>
+              </div>
+              <button id="btn-card-auth" type="button" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
+                Login
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Card: Edit Info & Fighter Style -->
+        <div class="lg:col-span-7 space-y-6">
+          <form id="profile-form" class="flat-card rounded-3xl p-6 sm:p-8 bg-white space-y-5">
+            <div class="border-b-[3px] border-zinc-900 pb-3 flex items-center justify-between">
+              <h3 class="font-display text-xl font-bold text-zinc-900">✏️ Pengaturan Biodata</h3>
+              <span class="text-xs font-bold text-zinc-500">Auto-Sync ke Semua Game</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-600 mb-1.5">Nama Tampilan / Fighter Tag</label>
+              <input id="input-name" type="text" maxlength="24" required placeholder="Contoh: RYUJI"
+                class="w-full px-4 py-3 rounded-xl border-[3px] border-zinc-900 font-bold text-sm focus:outline-none focus:bg-amber-50" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-600 mb-1.5">Bio Singkat</label>
+              <textarea id="input-bio" rows="3" maxlength="180" placeholder="Ceritakan gaya bermainmu..."
+                class="w-full px-4 py-3 rounded-xl border-[3px] border-zinc-900 text-sm font-medium focus:outline-none focus:bg-amber-50"></textarea>
+            </div>
+
+            <!-- Street Brawl 3D Default Style -->
+            <div class="p-4 rounded-2xl bg-[#FEF3C7] border-[3px] border-zinc-900 space-y-4">
+              <div class="font-display font-bold text-sm text-zinc-900">🥊 Kostum Default Street Brawl 3D</div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-zinc-700">Warna Seragam (Gi):</span>
+                <div id="gi-picker" class="flex gap-2">
+                  <button type="button" data-color="#f1f5f9" class="w-7 h-7 rounded-full border-[3px] border-zinc-900 bg-slate-100 cursor-pointer"></button>
+                  <button type="button" data-color="#1e293b" class="w-7 h-7 rounded-full border-[3px] border-zinc-900 bg-slate-800 cursor-pointer"></button>
+                  <button type="button" data-color="#dc2626" class="w-7 h-7 rounded-full border-[3px] border-zinc-900 bg-red-600 cursor-pointer"></button>
+                  <button type="button" data-color="#2563eb" class="w-7 h-7 rounded-full border-[3px] border-zinc-900 bg-blue-600 cursor-pointer"></button>
+                  <button type="button" data-color="#059669" class="w-7 h-7 rounded-full border-[3px] border-zinc-900 bg-emerald-600 cursor-pointer"></button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-zinc-700">Warna Ikat Kepala & Sarung:</span>
+                <div id="accent-picker" class="flex gap-2">
+                  <button type="button" data-color="#ef4444" class="w-7 h-7 rounded-full border-[3px] border-zinc-900 bg-red-500 cursor-pointer"></button>
+                  <button type="button" data-color="#f59e0b" class="w-7 h-7 rounded-full border-[3px] border-zinc-900 bg-amber-500 cursor-pointer"></button>
+                  <button type="button" data-color="#06b6d4" class="w-7 h-7 rounded-full border-[3px] border-zinc-900 bg-cyan-500 cursor-pointer"></button>
+                  <button type="button" data-color="#ec4899" class="w-7 h-7 rounded-full border-[3px] border-zinc-900 bg-pink-500 cursor-pointer"></button>
+                  <button type="button" data-color="#22c55e" class="w-7 h-7 rounded-full border-[3px] border-zinc-900 bg-green-500 cursor-pointer"></button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-zinc-700">Gaya Wajah:</span>
+                <div id="face-picker" class="flex gap-2">
+                  <button type="button" data-face="fierce" class="px-3 py-1.5 rounded-xl border-2 border-zinc-900 text-xs font-bold cursor-pointer bg-white">Garang</button>
+                  <button type="button" data-face="scar" class="px-3 py-1.5 rounded-xl border-2 border-zinc-900 text-xs font-bold cursor-pointer bg-white">Rival Scar</button>
+                  <button type="button" data-face="shades" class="px-3 py-1.5 rounded-xl border-2 border-zinc-900 text-xs font-bold cursor-pointer bg-white">Kacamata</button>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-save-profile" type="submit" class="flat-btn w-full py-3.5 rounded-2xl bg-[#10B981] text-white font-display font-bold text-base cursor-pointer">
+              💾 Simpan Perubahan Profil
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-zinc-900 text-white py-6 border-t-[3px] border-zinc-900">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div class="font-display font-bold text-base">oodienn<span class="text-[#FFD166]">.play</span></div>
+      <div class="text-zinc-400">Profil tersinkronisasi otomatis dengan Aetheria 3D & Street Brawl 3D</div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-zinc-900 text-white border-[3px] border-[#FFD166] shadow-[5px_5px_0px_#18181B] font-bold text-xs sm:text-sm"></div>
+
+  <!-- Auth Modal -->
+  <div id="modal-auth" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-xs">
+    <div class="flat-card rounded-3xl max-w-md w-full p-6 bg-white">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="auth-title" class="font-display text-xl font-bold text-zinc-900">Masuk ke Akun</h3>
+        <button id="btn-close-auth" type="button" class="w-8 h-8 rounded-lg bg-zinc-100 border-2 border-zinc-900 font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 p-1.5 bg-zinc-100 border-2 border-zinc-900 rounded-2xl mb-4">
+        <button id="tab-login" type="button" class="py-2 rounded-xl bg-zinc-900 text-white font-display font-bold text-xs cursor-pointer">Masuk</button>
+        <button id="tab-register" type="button" class="py-2 rounded-xl text-zinc-800 font-display font-bold text-xs cursor-pointer">Daftar</button>
+      </div>
+      <form id="auth-form" class="space-y-3">
+        <div id="auth-name-wrap" class="hidden">
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Nama Pemain</label>
+          <input id="auth-name" type="text" placeholder="Aether Knight" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Email</label>
+          <input id="auth-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Password</label>
+          <input id="auth-pass" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-sm" />
+        </div>
+        <div id="auth-err" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border-2 border-rose-600 rounded-xl p-2.5"></div>
+        <button id="auth-submit" type="submit" class="flat-btn w-full py-3 rounded-xl bg-[#10B981] text-white font-display font-bold text-sm cursor-pointer">Masuk Sekarang</button>
+      </form>
+      <div class="relative my-4 text-center">
+        <div class="border-t-2 border-zinc-200"></div>
+        <span class="bg-white px-3 text-[11px] font-bold text-zinc-400 uppercase -top-2.5 relative">atau</span>
+      </div>
+      <button id="btn-google" type="button" class="flat-btn w-full py-2.5 rounded-xl bg-white text-zinc-900 font-display font-bold text-xs cursor-pointer flex items-center justify-center gap-2">
+        <span>🌐</span><span>Lanjutkan dengan Google</span>
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
+      authDomain: "aetheria-4a824.firebaseapp.com",
+      projectId: "aetheria-4a824",
+      storageBucket: "aetheria-4a824.firebasestorage.app",
+      messagingSenderId: "446418389094",
+      appId: "1:446418389094:web:d167915d258facbbbac5a7"
+    };
+    const appId = 'aetheria-web-portal';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let authMode = 'login';
+    let profile = {
+      name: 'Aether Adventurer',
+      bio: 'Pemain aktif di portal game oodienn.play!',
+      avatarDataUrl: '',
+      giColor: '#f1f5f9',
+      accentColor: '#ef4444',
+      faceStyle: 'fierce',
+      pvpWins: 0,
+      aetheriaWins: 0,
+      bestRush: 0
+    };
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function buildDefaultAvatar() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FCE7F3'; ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#FDBA74'; ctx.strokeStyle = '#18181B'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.ellipse(128, 134, 72, 84, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#18181B';
+      ctx.beginPath(); ctx.arc(102, 124, 9, 0, Math.PI * 2); ctx.arc(154, 124, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(108, 162); ctx.quadraticCurveTo(128, 178, 148, 162); ctx.stroke();
+      return c.toDataURL('image/png');
+    }
+
+    function renderUI() {
+      document.getElementById('preview-name').textContent = profile.name || 'Aether Adventurer';
+      document.getElementById('input-name').value = profile.name || '';
+      document.getElementById('input-bio').value = profile.bio || '';
+      document.getElementById('profile-avatar-img').src = profile.avatarDataUrl || buildDefaultAvatar();
+
+      const totalWins = (profile.pvpWins || 0) + (profile.aetheriaWins || 0);
+      const badge = document.getElementById('profile-rank-badge');
+      if (totalWins >= 20) badge.textContent = '👑 LEGENDARY HERO';
+      else if (totalWins >= 10) badge.textContent = '🔥 PRO FIGHTER';
+      else if (totalWins >= 3) badge.textContent = '⚔️ RISING CHALLENGER';
+      else badge.textContent = '✨ NOVICE PLAYER';
+
+      // Highlight pickers
+      document.querySelectorAll('#gi-picker button').forEach(b => {
+        b.classList.toggle('ring-4', b.dataset.color === profile.giColor);
+        b.classList.toggle('ring-[#00B4D8]', b.dataset.color === profile.giColor);
+      });
+      document.querySelectorAll('#accent-picker button').forEach(b => {
+        b.classList.toggle('ring-4', b.dataset.color === profile.accentColor);
+        b.classList.toggle('ring-[#00B4D8]', b.dataset.color === profile.accentColor);
+      });
+      document.querySelectorAll('#face-picker button').forEach(b => {
+        const active = b.dataset.face === profile.faceStyle;
+        b.className = `px-3 py-1.5 rounded-xl border-2 border-zinc-900 text-xs font-bold cursor-pointer ${active ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-800'}`;
+      });
+    }
+
+    async function saveCloud() {
+      if (!currentUser || currentUser.isAnonymous) {
+        showToast('⚠️ Login terlebih dahulu agar perubahan tersimpan di Cloud.');
+        return;
+      }
+      try {
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+        await setDoc(ref, {
+          name: profile.name,
+          bio: profile.bio,
+          avatarDataUrl: profile.avatarDataUrl,
+          giColor: profile.giColor,
+          accentColor: profile.accentColor,
+          faceStyle: profile.faceStyle,
+          email: currentUser.email || '',
+          updatedAt: Date.now()
+        }, { merge: true });
+        if (currentUser.displayName !== profile.name) {
+          await updateProfile(currentUser, { displayName: profile.name }).catch(() => {});
+        }
+        showToast('☁️ Profil berhasil disimpan ke Cloud!');
+      } catch (err) {
+        showToast('❌ Gagal menyimpan: ' + err.message);
+      }
+    }
+
+    async function loadCloud(user) {
+      try {
+        const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          profile = { ...profile, ...snap.data() };
+        } else {
+          profile.name = user.displayName || (user.email ? user.email.split('@')[0] : 'Aether Knight');
+        }
+        renderUI();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Pickers
+    document.querySelectorAll('#gi-picker button').forEach(b => b.addEventListener('click', () => { profile.giColor = b.dataset.color; renderUI(); }));
+    document.querySelectorAll('#accent-picker button').forEach(b => b.addEventListener('click', () => { profile.accentColor = b.dataset.color; renderUI(); }));
+    document.querySelectorAll('#face-picker button').forEach(b => b.addEventListener('click', () => { profile.faceStyle = b.dataset.face; renderUI(); }));
+
+    // Upload Photo
+    document.getElementById('profile-photo-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 256; canvas.height = 256;
+          const ctx = canvas.getContext('2d');
+          const min = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, 256, 256);
+          profile.avatarDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          renderUI();
+          await saveCloud();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-reset-photo').addEventListener('click', async () => {
+      profile.avatarDataUrl = '';
+      renderUI();
+      await saveCloud();
+    });
+
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      profile.name = document.getElementById('input-name').value.trim() || 'Aether Adventurer';
+      profile.bio = document.getElementById('input-bio').value.trim();
+      renderUI();
+      await saveCloud();
+    });
+
+    // Auth Modal Logic
+    const authModal = document.getElementById('modal-auth');
+    const authErr = document.getElementById('auth-err');
+
+    function setTab(mode) {
+      authMode = mode;
+      authErr.classList.add('hidden');
+      const isReg = mode === 'register';
+      document.getElementById('tab-login').className = `py-2 rounded-xl font-display font-bold text-xs cursor-pointer ${!isReg ? 'bg-zinc-900 text-white' : 'text-zinc-800'}`;
+      document.getElementById('tab-register').className = `py-2 rounded-xl font-display font-bold text-xs cursor-pointer ${isReg ? 'bg-zinc-900 text-white' : 'text-zinc-800'}`;
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', !isReg);
+      document.getElementById('auth-title').textContent = isReg ? 'Daftar Akun Baru' : 'Masuk ke Akun';
+      document.getElementById('auth-submit').textContent = isReg ? 'Daftar Sekarang' : 'Masuk Sekarang';
+    }
+
+    document.getElementById('tab-login').addEventListener('click', () => setTab('login'));
+    document.getElementById('tab-register').addEventListener('click', () => setTab('register'));
+    document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.add('hidden'));
+
+    function handleAuthBtn() {
+      if (currentUser && !currentUser.isAnonymous) {
+        signOut(auth).then(() => showToast('👋 Berhasil keluar dari akun.'));
+      } else {
+        setTab('login');
+        authModal.classList.remove('hidden');
+      }
+    }
+    document.getElementById('nav-auth-btn').addEventListener('click', handleAuthBtn);
+    document.getElementById('btn-card-auth').addEventListener('click', handleAuthBtn);
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authErr.classList.add('hidden');
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value;
+      const name = document.getElementById('auth-name').value.trim();
+      try {
+        if (authMode === 'register') {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          const heroName = name || email.split('@')[0];
+          await updateProfile(cred.user, { displayName: heroName });
+          profile.name = heroName;
+          await saveCloud();
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+        authModal.classList.add('hidden');
+        showToast('✅ Berhasil masuk!');
+      } catch (err) {
+        authErr.textContent = err.message.replace('Firebase:', '').trim();
+        authErr.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-google').addEventListener('click', async () => {
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        authModal.classList.add('hidden');
+        showToast('✅ Berhasil masuk dengan Google!');
+      } catch (err) {
+        authErr.textContent = err.message.replace('Firebase:', '').trim();
+        authErr.classList.remove('hidden');
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const loggedIn = user && !user.isAnonymous;
+      document.getElementById('nav-auth-icon').textContent = loggedIn ? '🟢' : '🔐';
+      document.getElementById('nav-auth-text').textContent = loggedIn ? 'Keluar' : 'Login';
+      document.getElementById('btn-card-auth').textContent = loggedIn ? 'Keluar' : 'Login';
+      document.getElementById('preview-email').textContent = loggedIn ? (user.email || user.uid) : 'Mode Tamu (Belum Login)';
+      document.getElementById('cloud-status-text').textContent = loggedIn ? `Tersinkron (${user.email})` : 'Belum terhubung ke akun';
+      if (loggedIn) await loadCloud(user);
+      else renderUI();
+    });
+
+    renderUI();
+  </script>
+</body>
+</html>
