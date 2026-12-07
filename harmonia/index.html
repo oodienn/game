@@ -1,413 +1,621 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Harmonia Lab — Game Teori Musik | oodienn.play</title>
+  <title>Nocturne of Symphonia — oodienn.play</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-abyss: #070811;
+      --bg-velvet: #0F1224;
+      --gold-astral: #F5C451;
+      --gold-dim: rgba(245, 196, 81, 0.25);
+      --cyan-res: #38BDF8;
+      --rose-void: #FB7185;
+      --emerald-harm: #34D399;
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      background-color: #FFFDF7;
-      color: #18181B;
+      background-color: var(--bg-abyss);
+      color: #F3F4F8;
       font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
     }
-    .font-display { font-family: 'Space Grotesk', sans-serif; }
-    .flat-card {
-      background-color: #FFFFFF;
-      border: 3px solid #18181B;
-      box-shadow: 6px 6px 0px #18181B;
+
+    .font-serif-epic { font-family: 'Cinzel', serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Ornate Glass & Gold Panels */
+    .astral-panel {
+      background: linear-gradient(165deg, rgba(19, 23, 44, 0.88) 0%, rgba(10, 12, 24, 0.94) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(245, 196, 81, 0.24);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    .flat-card-sm {
-      background-color: #FFFFFF;
-      border: 3px solid #18181B;
-      box-shadow: 4px 4px 0px #18181B;
+
+    .astral-inner {
+      background: rgba(6, 8, 17, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.6);
     }
-    .flat-btn {
-      border: 3px solid #18181B;
-      box-shadow: 4px 4px 0px #18181B;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+
+    .btn-astral {
+      background: linear-gradient(180deg, rgba(32, 38, 68, 0.95) 0%, rgba(17, 21, 40, 0.95) 100%);
+      border: 1px solid rgba(245, 196, 81, 0.32);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: manipulation;
     }
-    .flat-btn:hover:not(:disabled) {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px #18181B;
+    .btn-astral:hover:not(:disabled) {
+      border-color: var(--gold-astral);
+      box-shadow: 0 0 22px rgba(245, 196, 81, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
     }
-    .flat-btn:active:not(:disabled) {
-      transform: translate(3px, 3px);
-      box-shadow: 1px 1px 0px #18181B;
+    .btn-astral:active:not(:disabled) {
+      transform: translateY(1px);
     }
-    .bg-dot-grid {
-      background-image: radial-gradient(#18181B 1.2px, transparent 1.2px);
-      background-size: 24px 24px;
+
+    .btn-gold {
+      background: linear-gradient(135deg, #F5C451 0%, #D99B26 100%);
+      color: #090A12;
+      border: 1px solid #FDE68A;
+      box-shadow: 0 0 26px rgba(245, 196, 81, 0.38);
     }
-    /* Piano Keys */
-    .piano-white {
-      background: #FFFFFF;
-      border: 3px solid #18181B;
-      border-radius: 0 0 14px 14px;
-      box-shadow: 0 4px 0 #18181B;
-      transition: transform 0.06s ease, background-color 0.08s ease;
-      user-select: none;
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.07);
+      box-shadow: 0 0 34px rgba(245, 196, 81, 0.6);
     }
-    .piano-white:active, .piano-white.key-active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #18181B;
-      background: #FEF3C7;
-    }
-    .piano-white.key-selected {
-      background: #22D3EE;
-    }
-    .piano-white.key-correct {
-      background: #86EFAC;
-    }
-    .piano-white.key-wrong {
-      background: #FCA5A5;
-    }
-    .piano-black {
-      background: #18181B;
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
       color: #FFFFFF;
-      border: 2.5px solid #18181B;
-      border-radius: 0 0 10px 10px;
-      box-shadow: 0 4px 0 #09090B;
-      transition: transform 0.06s ease, background-color 0.08s ease;
+      border: 1px solid #BAE6FD;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Cinematic Cutscene Letterbox Bars */
+    .letterbox-bar {
+      background: #030408;
+      border-color: rgba(245, 196, 81, 0.25);
+      transition: height 0.5s ease;
+    }
+
+    /* Character Portrait Animations */
+    .portrait-card {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease, opacity 0.35s ease;
+    }
+    .portrait-speaking {
+      transform: translateY(-8px) scale(1.04);
+      filter: drop-shadow(0 0 24px rgba(245, 196, 81, 0.45));
+      opacity: 1;
+    }
+    .portrait-listening {
+      transform: translateY(4px) scale(0.95);
+      filter: brightness(0.55) saturate(0.75);
+      opacity: 0.78;
+    }
+
+    /* 2-Octave Grand Astral Piano Keys */
+    .astral-white-key {
+      background: linear-gradient(180deg, #E5E9F2 0%, #FFFFFF 24%, #E2E8F0 90%, #CBD5E1 100%);
+      border: 1px solid #0F172A;
+      border-top: none;
+      border-radius: 0 0 11px 11px;
+      box-shadow: 0 6px 0 #64748B, 0 10px 20px rgba(0, 0, 0, 0.6);
+      color: #0F172A;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.08s ease;
       user-select: none;
+      touch-action: manipulation;
+    }
+    .astral-white-key:active, .astral-white-key.key-lit {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #475569, 0 0 24px rgba(245, 196, 81, 0.85);
+      background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+    }
+    .astral-white-key.key-picked {
+      background: linear-gradient(180deg, #BAE6FD 0%, #38BDF8 100%);
+      box-shadow: 0 4px 0 #0284C7, 0 0 24px rgba(56, 189, 248, 0.85);
+    }
+    .astral-white-key.key-good {
+      background: linear-gradient(180deg, #A7F3D0 0%, #34D399 100%);
+      box-shadow: 0 4px 0 #059669, 0 0 26px rgba(52, 211, 153, 0.9);
+    }
+    .astral-white-key.key-bad {
+      background: linear-gradient(180deg, #FECDD3 0%, #FB7185 100%);
+      box-shadow: 0 4px 0 #E11D48, 0 0 24px rgba(251, 113, 133, 0.9);
+    }
+
+    .astral-black-key {
+      background: linear-gradient(180deg, #272D45 0%, #111422 78%, #070910 100%);
+      border: 1px solid #020305;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 5px 0 #030408, 0 8px 16px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+      color: #CBD5E1;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.08s ease;
+      user-select: none;
+      touch-action: manipulation;
       z-index: 20;
     }
-    .piano-black:active, .piano-black.key-active {
+    .astral-black-key:active, .astral-black-key.key-lit {
       transform: translateY(3px);
-      box-shadow: 0 1px 0 #09090B;
-      background: #3F3F46;
+      box-shadow: 0 2px 0 #030408, 0 0 22px rgba(245, 196, 81, 0.95);
+      background: linear-gradient(180deg, #F5C451 0%, #B45309 100%);
+      color: #090A12;
     }
-    .piano-black.key-selected {
-      background: #0284C7;
+    .astral-black-key.key-picked {
+      background: linear-gradient(180deg, #38BDF8 0%, #0369A1 100%);
+      color: #FFFFFF;
     }
-    .piano-black.key-correct {
-      background: #16A34A;
+    .astral-black-key.key-good {
+      background: linear-gradient(180deg, #34D399 0%, #065F46 100%);
+      color: #FFFFFF;
     }
-    .piano-black.key-wrong {
-      background: #DC2626;
+    .astral-black-key.key-bad {
+      background: linear-gradient(180deg, #FB7185 0%, #9F1239 100%);
+      color: #FFFFFF;
     }
+
+    /* Shake animation for boss attack / wrong answer */
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake-fx { animation: screenShake 0.36s ease-in-out; }
+
+    /* Floating slow pulse */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 3.5s ease-in-out infinite; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-amber-300">
+<body class="flex flex-col justify-between selection:bg-[#F5C451] selection:text-black">
 
-  <!-- ==================== NAVBAR ==================== -->
-  <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b-[3px] border-zinc-900">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
-      <a href="../" class="flex items-center gap-2.5 no-underline shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl">A</div>
-        <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">oodienn<span class="text-[#FF5E5B]">.play</span></span>
-      </a>
+  <!-- Ambient Starfield & Floating Music Glyphs Canvas -->
+  <canvas id="bg-symphony-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
 
-      <nav class="hidden md:flex items-center gap-6 font-bold text-sm text-zinc-800">
-        <a href="../" class="hover:text-[#FF5E5B] transition" data-i18n="nav_home">Beranda</a>
-        <a href="./" class="text-[#8B5CF6] underline decoration-2 underline-offset-4" data-i18n="nav_music">Teori Musik</a>
-        <a href="../profile/" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
-        <a href="../profile/achievements/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_achievements">Achievement</a>
-        <a href="../stats/" class="hover:text-[#10B981] transition" data-i18n="nav_stats">Statistik</a>
-        <a href="../friends/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_friends">Teman</a>
-      </nav>
-
-      <div class="flex items-center gap-2">
-        <div class="flex items-center bg-zinc-100 border-[3px] border-zinc-900 rounded-xl p-0.5 shadow-[3px_3px_0px_#18181B]">
-          <button id="lang-id" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer bg-zinc-900 text-white">ID</button>
-          <button id="lang-en" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer text-zinc-700">EN</button>
-        </div>
-        <a href="../profile/" id="nav-user-pill" class="flat-btn bg-[#E0F2FE] text-zinc-900 font-display font-bold text-xs px-3 py-2 rounded-xl no-underline">
-          👤 <span id="nav-user-name" data-i18n="guest_label">Tamu</span>
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="relative z-30 bg-[#070811]/80 backdrop-blur-xl border-b border-[#F5C451]/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="../" class="btn-astral px-3 py-1.5 rounded-xl text-xs font-bold text-amber-200 no-underline flex items-center gap-1.5">
+          <span>←</span>
+          <span class="hidden sm:inline">oodienn.play</span>
         </a>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#F5C451] to-[#B45309] p-[1.5px] shadow-[0_0_20px_rgba(245,196,81,0.4)]">
+            <div class="w-full h-full rounded-full bg-[#090B16] flex items-center justify-center text-base">🎼</div>
+          </div>
+          <div>
+            <div class="font-serif-epic font-bold text-sm sm:text-base tracking-wider text-[#F5C451] leading-none">
+              NOCTURNE OF SYMPHONIA
+            </div>
+            <div class="text-[10px] font-mono-code text-slate-400 tracking-widest uppercase hidden sm:block">
+              Astral Music Theory RPG
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <!-- Mobile Nav -->
-    <div class="md:hidden border-t-2 border-zinc-900 bg-white px-3 py-2 flex items-center justify-around text-xs font-bold">
-      <a href="../" class="text-zinc-700" data-i18n="nav_home">Beranda</a>
-      <a href="./" class="text-[#8B5CF6]" data-i18n="nav_music">Teori Musik</a>
-      <a href="../profile/" class="text-zinc-700" data-i18n="nav_profile">Profil</a>
-      <a href="../stats/" class="text-zinc-700" data-i18n="nav_stats">Statistik</a>
-      <a href="../friends/" class="text-zinc-700" data-i18n="nav_friends">Teman</a>
+      <!-- Player Status & Quick Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-open-codex" type="button" class="btn-astral px-3 py-1.5 rounded-xl text-xs font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer">
+          <span>📖</span>
+          <span class="hidden sm:inline">Kitab Teori</span>
+        </button>
+        <button id="btn-chapter-drawer" type="button" class="btn-astral px-3 py-1.5 rounded-xl text-xs font-bold text-amber-300 flex items-center gap-1.5 cursor-pointer">
+          <span>🗺️</span>
+          <span class="hidden sm:inline">Chapter</span>
+        </button>
+        <button id="btn-toggle-sfx" type="button" class="btn-astral px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200 cursor-pointer" title="Suara / Audio">
+          🔊
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN GAME ARENA ==================== -->
-  <main class="flex-1 bg-dot-grid py-6 sm:py-8 px-4 sm:px-6">
-    <div class="max-w-5xl mx-auto space-y-6">
+  <!-- ==================== SCREEN 1: TITLE & CHARACTER SETUP ==================== -->
+  <section id="screen-title" class="relative z-10 flex-1 flex items-center justify-center px-4 py-8">
+    <div class="astral-panel rounded-3xl max-w-4xl w-full p-6 sm:p-10 space-y-8 relative overflow-hidden">
+      <!-- Decorative Corner Glow -->
+      <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#F5C451]/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-[#38BDF8]/10 blur-3xl pointer-events-none"></div>
 
-      <!-- Top Header & Live Scoreboard -->
-      <section class="flat-card rounded-3xl p-5 sm:p-6 bg-[#EDE9FE] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-lg bg-white border-2 border-zinc-900 font-display font-bold text-[11px] uppercase" data-i18n="game_badge">
-              🎹 INTERACTIVE MUSIC LAB
+      <div class="text-center space-y-3 max-w-2xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F5C451]/10 border border-[#F5C451]/30 text-[#F5C451] font-mono-code text-xs tracking-widest uppercase">
+          <span>✦</span>
+          <span>Story-Driven Music Academy RPG</span>
+          <span>✦</span>
+        </div>
+        <h1 class="font-serif-epic text-3xl sm:text-5xl font-black text-white tracking-wide leading-tight">
+          NOCTURNE OF <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#F5C451] via-[#FDE68A] to-[#38BDF8]">SYMPHONIA</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          Ketika <strong>Lord Malakor</strong> memecahkan <em>Prisma Harmoni</em> dan menenggelamkan dunia dalam keheningan statis, hanya seorang Murid Resonansi yang mampu membangkitkan kembali 5 Pilar Teori Musik melalui tuts piano astral.
+        </p>
+      </div>
+
+      <!-- Cast Preview Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="astral-inner rounded-2xl p-3 text-center space-y-1.5">
+          <div id="preview-portrait-player" class="w-16 h-16 mx-auto"></div>
+          <div class="font-bold text-xs text-[#38BDF8]">Sang Resonant</div>
+          <div class="text-[10px] text-slate-400">Karakter Pemain</div>
+        </div>
+        <div class="astral-inner rounded-2xl p-3 text-center space-y-1.5">
+          <div id="preview-portrait-vane" class="w-16 h-16 mx-auto"></div>
+          <div class="font-bold text-xs text-[#F5C451]">Maestro Vane</div>
+          <div class="text-[10px] text-slate-400">Konduktor Agung</div>
+        </div>
+        <div class="astral-inner rounded-2xl p-3 text-center space-y-1.5">
+          <div id="preview-portrait-lyra" class="w-16 h-16 mx-auto"></div>
+          <div class="font-bold text-xs text-emerald-400">Lyra Bellweather</div>
+          <div class="text-[10px] text-slate-400">Virtuoso Ritme & Nada</div>
+        </div>
+        <div class="astral-inner rounded-2xl p-3 text-center space-y-1.5">
+          <div id="preview-portrait-malakor" class="w-16 h-16 mx-auto"></div>
+          <div class="font-bold text-xs text-rose-400">Lord Malakor</div>
+          <div class="text-[10px] text-slate-400">Penguasa Dissonance</div>
+        </div>
+      </div>
+
+      <!-- Player Name Input & Launch Buttons -->
+      <div class="max-w-xl mx-auto space-y-4">
+        <div class="astral-inner rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-3">
+          <label for="input-player-name" class="text-xs font-mono-code uppercase text-amber-300 shrink-0">
+            Nama Karaktermu:
+          </label>
+          <input id="input-player-name" type="text" maxlength="20" value="Aria" placeholder="Masukkan nama..." class="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2 text-sm font-bold text-white focus:outline-none focus:border-[#F5C451]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button id="btn-start-story" type="button" class="btn-gold sm:col-span-2 py-3.5 px-6 rounded-2xl font-serif-epic font-bold text-sm sm:text-base tracking-wide cursor-pointer flex items-center justify-center gap-2">
+            <span>▶</span>
+            <span>Mulai Petualangan (Prolog)</span>
+          </button>
+          <button id="btn-start-sandbox" type="button" class="btn-astral py-3.5 px-4 rounded-2xl font-bold text-xs sm:text-sm text-sky-300 cursor-pointer flex items-center justify-center gap-2">
+            <span>🎹</span>
+            <span>Studio Bebas</span>
+          </button>
+        </div>
+
+        <div class="text-center text-xs font-mono-code text-slate-400">
+          Rekor Harmoni Tertinggi: <span id="title-best-score" class="text-[#F5C451] font-bold">0</span> XP
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: CINEMATIC CUTSCENE STAGE ==================== -->
+  <section id="screen-cutscene" class="hidden relative z-20 flex-1 flex flex-col justify-between">
+    <!-- Top Letterbox Bar -->
+    <div class="letterbox-bar border-b py-2.5 px-4 sm:px-8 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-[#F5C451] animate-ping"></span>
+        <span id="cutscene-chapter-label" class="font-serif-epic text-xs sm:text-sm font-bold tracking-widest text-[#F5C451] uppercase">
+          PROLOG // KEHENINGAN AGUNG
+        </span>
+      </div>
+      <button id="btn-skip-cutscene" type="button" class="btn-astral px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white cursor-pointer">
+        Lewati Cutscene ⏭
+      </button>
+    </div>
+
+    <!-- Center Visual Stage & Character Portraits -->
+    <div id="cutscene-backdrop" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-4 flex flex-col justify-end relative">
+      <!-- Scene Location Banner -->
+      <div class="text-center mb-auto pt-2">
+        <span id="cutscene-location" class="inline-block px-4 py-1 rounded-full bg-black/50 border border-white/10 font-mono-code text-[11px] tracking-widest text-slate-300 uppercase">
+          📍 Balai Agung Konservatorium Astral
+        </span>
+      </div>
+
+      <!-- Dual Character Portraits -->
+      <div class="grid grid-cols-2 gap-4 sm:gap-12 items-end max-w-4xl w-full mx-auto mb-3">
+        <!-- Left Speaker (Usually Player or Ally) -->
+        <div id="stage-left-char" class="portrait-card flex flex-col items-center">
+          <div id="portrait-left-svg" class="w-36 h-36 sm:w-52 sm:h-52"></div>
+          <span id="portrait-left-name" class="mt-1 px-3 py-0.5 rounded-full bg-black/70 border border-sky-400/40 text-xs font-bold text-sky-300">
+            Aria
+          </span>
+        </div>
+
+        <!-- Right Speaker (Mentor / Ally / Boss) -->
+        <div id="stage-right-char" class="portrait-card flex flex-col items-center">
+          <div id="portrait-right-svg" class="w-36 h-36 sm:w-52 sm:h-52"></div>
+          <span id="portrait-right-name" class="mt-1 px-3 py-0.5 rounded-full bg-black/70 border border-amber-400/40 text-xs font-bold text-amber-300">
+            Maestro Vane
+          </span>
+        </div>
+      </div>
+
+      <!-- Visual Novel Dialogue Box -->
+      <div class="astral-panel rounded-3xl p-5 sm:p-7 max-w-4xl w-full mx-auto space-y-4 relative">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="dialogue-speaker-badge" class="px-3.5 py-1 rounded-xl bg-[#F5C451] text-black font-serif-epic font-extrabold text-xs sm:text-sm tracking-wide">
+              MAESTRO VANE
             </span>
-            <span id="rank-badge" class="px-2.5 py-0.5 rounded-lg bg-[#FFD166] border-2 border-zinc-900 font-display font-bold text-[11px]">
-              🎵 Pemula Nada
+            <span id="dialogue-speaker-role" class="text-xs font-mono-code text-slate-400 hidden sm:inline">
+              Konduktor Agung
             </span>
           </div>
-          <h1 class="font-display text-2xl sm:text-4xl font-bold text-zinc-900">Harmonia Lab 🎼</h1>
-          <p class="text-xs sm:text-sm text-zinc-700 font-medium" data-i18n="game_subtitle">
-            Belajar baca not balok, tebak akor, latih pendengaran interval, dan rakit tangga nada secara interaktif!
+          <span id="dialogue-progress" class="font-mono-code text-xs text-slate-400">1 / 6</span>
+        </div>
+
+        <p id="dialogue-text" class="text-sm sm:text-lg text-slate-100 leading-relaxed min-h-[4.2rem] font-medium"></p>
+
+        <!-- Interactive Branch Choices (Shown on specific story beats) -->
+        <div id="dialogue-choices" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+
+        <div id="dialogue-next-row" class="flex items-center justify-end pt-1">
+          <button id="btn-dialogue-next" type="button" class="btn-gold px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm cursor-pointer flex items-center gap-2">
+            <span>Lanjutkan</span>
+            <span>▸</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Letterbox Bar -->
+    <div class="letterbox-bar border-t h-6"></div>
+  </section>
+
+  <!-- ==================== SCREEN 3: INTERACTIVE MUSIC BATTLE & PUZZLE STAGE ==================== -->
+  <section id="screen-gameplay" class="hidden relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col justify-between gap-4">
+
+    <!-- Top Battle / Trial Telemetry Bar -->
+    <div class="astral-panel rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="battle-enemy-avatar" class="w-12 h-12 rounded-xl astral-inner p-1 shrink-0"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="battle-chapter-tag" class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[#F5C451]/15 text-[#F5C451] border border-[#F5C451]/30">
+              CHAPTER 1
+            </span>
+            <span id="battle-guardian-name" class="font-serif-epic font-bold text-sm sm:text-base text-white">
+              Penjaga Menara Kunci G
+            </span>
+          </div>
+          <!-- Shard / Boss HP Bar -->
+          <div class="flex items-center gap-2 mt-1.5">
+            <div class="w-36 sm:w-52 h-2.5 rounded-full bg-black/70 border border-white/15 overflow-hidden">
+              <div id="enemy-hp-bar" class="h-full bg-gradient-to-r from-[#FB7185] via-[#F5C451] to-[#34D399] transition-all duration-300" style="width: 100%"></div>
+            </div>
+            <span id="enemy-hp-text" class="font-mono-code text-[11px] text-slate-300">4 / 4 Segel</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Resonance Hearts, Score & Notation Switch -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-4">
+        <div class="astral-inner px-3 py-1.5 rounded-xl flex items-center gap-1.5" title="Resonansi Pemain">
+          <span class="text-[10px] font-mono-code text-slate-400 uppercase mr-1">HP</span>
+          <span id="player-hearts" class="text-sm tracking-tight">❤️❤️❤️❤️❤️</span>
+        </div>
+
+        <div class="astral-inner px-3 py-1.5 rounded-xl flex items-center gap-3 font-mono-code">
+          <div>
+            <span class="text-[10px] text-slate-400">XP </span>
+            <span id="play-score" class="text-sm font-bold text-[#F5C451]">0</span>
+          </div>
+          <div class="h-4 w-[1px] bg-white/10"></div>
+          <div>
+            <span class="text-[10px] text-slate-400">COMBO </span>
+            <span id="play-combo" class="text-sm font-bold text-[#38BDF8]">0x</span>
+          </div>
+        </div>
+
+        <button id="btn-notation-mode" type="button" class="btn-astral px-3 py-1.5 rounded-xl font-mono-code text-xs font-bold text-amber-200 cursor-pointer">
+          C D E
+        </button>
+      </div>
+    </div>
+
+    <!-- Sandbox Mode Selector (Only shown in Sandbox / Studio Bebas mode) -->
+    <div id="sandbox-mode-bar" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2">
+      <button type="button" data-sb-mode="sight" class="sb-tab btn-gold py-2 px-3 rounded-xl font-bold text-xs cursor-pointer">🎼 Baca Not Balok</button>
+      <button type="button" data-sb-mode="chord" class="sb-tab btn-astral py-2 px-3 rounded-xl font-bold text-xs text-slate-200 cursor-pointer">🎹 Rakit Akor</button>
+      <button type="button" data-sb-mode="rhythm" class="sb-tab btn-astral py-2 px-3 rounded-xl font-bold text-xs text-slate-200 cursor-pointer">🥁 Ritme & Tempo</button>
+      <button type="button" data-sb-mode="ear" class="sb-tab btn-astral py-2 px-3 rounded-xl font-bold text-xs text-slate-200 cursor-pointer">👂 Ear Training</button>
+      <button type="button" data-sb-mode="scale" class="sb-tab btn-astral py-2 px-3 rounded-xl font-bold text-xs text-slate-200 cursor-pointer col-span-2 sm:col-span-1">🪜 Tangga Nada</button>
+    </div>
+
+    <!-- Center Challenge Arena -->
+    <div id="challenge-card" class="astral-panel rounded-3xl p-5 sm:p-7 space-y-5 relative">
+      <!-- Prompt Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div class="space-y-1">
+          <div id="challenge-subtitle" class="font-mono-code text-xs text-[#38BDF8] uppercase tracking-wider">
+            UJIAN KUNCI G // SIGHT-READING
+          </div>
+          <h2 id="challenge-prompt" class="text-lg sm:text-2xl font-extrabold text-white">
+            Mainkan nada yang muncul pada paranada menggunakan piano di bawah!
+          </h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-hear-prompt" type="button" class="btn-cyan px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm cursor-pointer flex items-center gap-1.5">
+            <span>🔊</span>
+            <span>Dengar Nada</span>
+          </button>
+          <button id="btn-reroll-prompt" type="button" class="btn-astral px-3 py-2.5 rounded-xl text-xs font-bold text-slate-300 cursor-pointer" title="Ganti Soal">
+            🔄
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Visualizers Container -->
+      <div class="astral-inner rounded-2xl p-4 sm:p-6 min-h-[195px] flex flex-col items-center justify-center relative">
+
+        <!-- 1. Musical Staff SVG (Sight-Reading & Chords) -->
+        <div id="stage-staff-wrap" class="w-full flex flex-col items-center">
+          <svg id="astral-staff-svg" viewBox="0 0 460 148" class="w-full max-w-lg h-36 sm:h-40 overflow-visible"></svg>
+          <p id="staff-instruction" class="text-xs font-mono-code text-slate-400 mt-1 text-center">
+            Tekan tuts piano di bawah atau klik pilihan nada
           </p>
         </div>
 
-        <!-- Score & Best Stats -->
-        <div class="grid grid-cols-3 gap-2.5 shrink-0">
-          <div class="flat-card-sm rounded-2xl px-3.5 py-2.5 bg-white text-center">
-            <div class="text-[10px] font-extrabold uppercase text-zinc-500" data-i18n="stat_score">Skor</div>
-            <div id="hud-score" class="font-display text-xl sm:text-2xl font-bold text-zinc-900">0</div>
-          </div>
-          <div class="flat-card-sm rounded-2xl px-3.5 py-2.5 bg-[#FEF3C7] text-center">
-            <div class="text-[10px] font-extrabold uppercase text-zinc-600" data-i18n="stat_streak">Combo</div>
-            <div id="hud-streak" class="font-display text-xl sm:text-2xl font-bold text-[#D97706]">0🔥</div>
-          </div>
-          <div class="flat-card-sm rounded-2xl px-3.5 py-2.5 bg-[#DCFCE7] text-center">
-            <div class="text-[10px] font-extrabold uppercase text-zinc-600" data-i18n="stat_best">Rekor</div>
-            <div id="hud-best" class="font-display text-xl sm:text-2xl font-bold text-[#059669]">0</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Mode Selector Tabs + Session Style -->
-      <section class="space-y-3">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <button type="button" data-mode="notes" class="mode-tab flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs sm:text-sm p-3 rounded-2xl cursor-pointer text-left flex items-center gap-2.5">
-            <span class="text-xl">🎼</span>
-            <div>
-              <div data-i18n="mode_notes_title">Not Balok</div>
-              <div class="text-[10px] font-semibold text-zinc-700" data-i18n="mode_notes_sub">Kunci G & F</div>
-            </div>
-          </button>
-
-          <button type="button" data-mode="chords" class="mode-tab flat-btn bg-white text-zinc-900 font-display font-bold text-xs sm:text-sm p-3 rounded-2xl cursor-pointer text-left flex items-center gap-2.5">
-            <span class="text-xl">🎹</span>
-            <div>
-              <div data-i18n="mode_chords_title">Tebak Akor</div>
-              <div class="text-[10px] font-semibold text-zinc-500" data-i18n="mode_chords_sub">Mayor, Minor, Dim</div>
-            </div>
-          </button>
-
-          <button type="button" data-mode="intervals" class="mode-tab flat-btn bg-white text-zinc-900 font-display font-bold text-xs sm:text-sm p-3 rounded-2xl cursor-pointer text-left flex items-center gap-2.5">
-            <span class="text-xl">👂</span>
-            <div>
-              <div data-i18n="mode_int_title">Ear Training</div>
-              <div class="text-[10px] font-semibold text-zinc-500" data-i18n="mode_int_sub">Tebak Interval</div>
-            </div>
-          </button>
-
-          <button type="button" data-mode="scales" class="mode-tab flat-btn bg-white text-zinc-900 font-display font-bold text-xs sm:text-sm p-3 rounded-2xl cursor-pointer text-left flex items-center gap-2.5">
-            <span class="text-xl">🪜</span>
-            <div>
-              <div data-i18n="mode_scales_title">Tangga Nada</div>
-              <div class="text-[10px] font-semibold text-zinc-500" data-i18n="mode_scales_sub">Rakit di Piano</div>
-            </div>
-          </button>
-        </div>
-
-        <!-- Session Bar: Practice vs 60s Time Attack + Solfege Toggle -->
-        <div class="flat-card-sm rounded-2xl p-3 bg-white flex flex-wrap items-center justify-between gap-3">
+        <!-- 2. Chord Builder Tray -->
+        <div id="stage-chord-tray" class="hidden w-full max-w-lg mt-3 pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div class="flex items-center gap-2">
-            <button id="btn-session-practice" type="button" class="px-3 py-1.5 rounded-xl border-2 border-zinc-900 bg-zinc-900 text-white font-display font-bold text-xs cursor-pointer" data-i18n="ses_practice">
-              🧘 Latihan Santai
-            </button>
-            <button id="btn-session-timed" type="button" class="px-3 py-1.5 rounded-xl border-2 border-zinc-900 bg-[#FF5E5B] text-white font-display font-bold text-xs cursor-pointer" data-i18n="ses_timed">
-              ⏱️ Tantangan 60 Detik
-            </button>
-            <span id="timer-pill" class="hidden px-3 py-1.5 rounded-xl bg-[#FEF3C7] border-2 border-zinc-900 font-display font-bold text-xs text-zinc-900">
-              ⏳ <span id="hud-timer">60</span>s
-            </span>
+            <span class="text-xs font-mono-code text-slate-400">Akor Kamu:</span>
+            <div id="chord-note-pills" class="flex items-center gap-1.5"></div>
           </div>
-
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-zinc-600" data-i18n="label_notation">Notasi:</span>
-            <button id="btn-notation-toggle" type="button" class="px-3 py-1.5 rounded-xl border-2 border-zinc-900 bg-[#E0F2FE] font-display font-bold text-xs cursor-pointer">
-              C D E (Internasional)
-            </button>
+            <button id="btn-clear-chord" type="button" class="btn-astral px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 cursor-pointer">Reset</button>
+            <button id="btn-cast-chord" type="button" class="btn-gold px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer">✨ Lepaskan Akor</button>
           </div>
         </div>
-      </section>
 
-      <!-- ==================== QUESTION STAGE ==================== -->
-      <section class="flat-card rounded-3xl p-5 sm:p-8 bg-white space-y-5">
-        <!-- Prompt Header & Audio Replay -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-[3px] border-zinc-900 pb-4">
-          <div>
-            <span id="question-tag" class="inline-block px-2.5 py-0.5 rounded-lg bg-[#E0F2FE] border-2 border-zinc-900 font-display font-bold text-[11px] mb-1">
-              KUNCI G (TREBLE CLEF)
-            </span>
-            <h2 id="question-title" class="font-display text-xl sm:text-2xl font-bold text-zinc-900">
-              Nada apakah yang ditunjukkan pada garis paranada?
-            </h2>
+        <!-- 3. Rhythm Beat Pad -->
+        <div id="stage-rhythm-wrap" class="hidden w-full max-w-xl space-y-4 text-center">
+          <div class="flex items-center justify-between text-xs font-mono-code text-amber-300">
+            <span id="rhythm-title">POLA RITME // 100 BPM</span>
+            <span id="rhythm-counter">Ketukan: 0 / 4</span>
           </div>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <button id="btn-play-audio" type="button" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5">
-              <span>🔊</span>
-              <span data-i18n="btn_listen">Dengarkan Nada</span>
+          <div id="rhythm-led-grid" class="grid grid-cols-8 gap-2"></div>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+            <button id="btn-play-rhythm-demo" type="button" class="btn-astral px-4 py-3 rounded-xl text-xs font-bold text-sky-300 cursor-pointer w-full sm:w-auto">
+              🎧 Dengar Contoh Ketukan
             </button>
-            <button id="btn-skip" type="button" class="flat-btn bg-zinc-100 text-zinc-800 font-display font-bold text-xs px-3 py-2.5 rounded-xl cursor-pointer" title="Soal Berikutnya">
-              ⏭️
+            <button id="btn-tap-rhythm-pad" type="button" class="btn-gold px-8 py-3.5 rounded-2xl font-serif-epic font-extrabold text-sm tracking-wider cursor-pointer w-full sm:flex-1 active:scale-95">
+              🥁 KETUK RITME [SPASI]
             </button>
           </div>
         </div>
 
-        <!-- Visual Staff / Chord / Scale Display -->
-        <div id="visual-stage" class="rounded-2xl border-[3px] border-zinc-900 bg-[#FFFDF7] p-4 sm:p-6 flex flex-col items-center justify-center min-h-[175px] relative overflow-hidden">
-          <!-- SVG Musical Staff -->
-          <svg id="staff-svg" viewBox="0 0 420 140" class="w-full max-w-md h-36 overflow-visible"></svg>
-
-          <!-- Ear Training Visual Banner (shown in interval mode) -->
-          <div id="interval-stage" class="hidden text-center space-y-3 py-2">
-            <div class="flex items-center justify-center gap-3 sm:gap-5">
-              <div class="px-4 py-3 rounded-2xl bg-[#E0F2FE] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B]">
-                <div class="text-[10px] font-extrabold uppercase text-zinc-600" data-i18n="int_note1">Nada Dasar</div>
-                <div id="int-root-label" class="font-display text-xl sm:text-2xl font-bold text-zinc-900">C4</div>
-              </div>
-              <div class="font-display font-bold text-2xl text-zinc-900">➔</div>
-              <div class="px-4 py-3 rounded-2xl bg-[#FFD166] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B]">
-                <div class="text-[10px] font-extrabold uppercase text-zinc-700" data-i18n="int_note2">Nada Target</div>
-                <div id="int-target-label" class="font-display text-xl sm:text-2xl font-bold text-zinc-900">?</div>
-              </div>
+        <!-- 4. Ear Training Interval Arena -->
+        <div id="stage-ear-wrap" class="hidden text-center space-y-3">
+          <div class="flex items-center justify-center gap-4 sm:gap-6">
+            <div class="px-5 py-3 rounded-2xl bg-sky-500/10 border border-sky-400/30">
+              <div class="text-[10px] font-mono-code text-sky-300 uppercase">Nada Dasar</div>
+              <div id="ear-note-1" class="font-mono-code text-2xl font-bold text-white mt-0.5">C4</div>
             </div>
-            <p class="text-xs font-bold text-zinc-600" data-i18n="int_hint">Klik "Dengarkan Nada" lalu tebak jarak interval antara kedua nada!</p>
-          </div>
-
-          <!-- Scale Builder Progress Chips (shown in scale mode) -->
-          <div id="scale-stage" class="hidden w-full max-w-lg text-center space-y-3">
-            <div id="scale-formula-badge" class="inline-block px-3 py-1 rounded-xl bg-[#FEF3C7] border-2 border-zinc-900 font-display font-bold text-xs">
-              Rumus: W - W - H - W - W - W - H
-            </div>
-            <div id="scale-slots" class="flex flex-wrap items-center justify-center gap-2"></div>
-            <div class="flex items-center justify-center gap-2 pt-1">
-              <button id="btn-scale-reset" type="button" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-3.5 py-1.5 rounded-xl cursor-pointer" data-i18n="btn_reset_scale">
-                🔄 Ulangi Pilihan
-              </button>
-              <button id="btn-scale-check" type="button" class="flat-btn bg-[#10B981] text-white font-display font-bold text-xs px-4 py-1.5 rounded-xl cursor-pointer" data-i18n="btn_check_scale">
-                ✅ Periksa Tangga Nada
-              </button>
+            <div class="text-xl text-[#F5C451] font-bold">➔</div>
+            <div class="px-5 py-3 rounded-2xl bg-amber-500/10 border border-amber-400/30">
+              <div class="text-[10px] font-mono-code text-amber-300 uppercase">Nada Kedua</div>
+              <div id="ear-note-2" class="font-mono-code text-2xl font-bold text-[#F5C451] mt-0.5">?</div>
             </div>
           </div>
+          <p class="text-xs text-slate-400">Dengarkan kedua nada, lalu pilih jarak interval yang tepat!</p>
         </div>
 
-        <!-- Multiple Choice Answer Grid (Used for Notes, Chords, Intervals) -->
-        <div id="choices-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-
-        <!-- Theory Explanation Feedback Box -->
-        <div id="feedback-box" class="hidden rounded-2xl border-[3px] border-zinc-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div id="feedback-title" class="font-display font-bold text-base"></div>
-            <p id="feedback-desc" class="text-xs sm:text-sm font-medium text-zinc-800"></p>
+        <!-- 5. Scale Builder Arena -->
+        <div id="stage-scale-wrap" class="hidden w-full max-w-xl text-center space-y-3">
+          <div id="scale-formula-pill" class="inline-block px-3.5 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 font-mono-code text-xs text-amber-300">
+            Rumus: W - W - H - W - W - W - H
           </div>
-          <button id="btn-next-question" type="button" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer shrink-0" data-i18n="btn_next">
-            Lanjut →
-          </button>
+          <div id="scale-slots-row" class="flex flex-wrap items-center justify-center gap-2"></div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button id="btn-clear-scale" type="button" class="btn-astral px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 cursor-pointer">Reset</button>
+            <button id="btn-cast-scale" type="button" class="btn-gold px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer">✨ Kunci Tangga Nada</button>
+          </div>
         </div>
-      </section>
+      </div>
 
-      <!-- ==================== INTERACTIVE PLAYABLE PIANO ==================== -->
-      <section class="flat-card rounded-3xl p-5 sm:p-6 bg-white space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="font-display text-lg sm:text-xl font-bold text-zinc-900" data-i18n="piano_title">🎹 Piano Interaktif (2 Oktaf • C4–B5)</h3>
-            <p class="text-xs text-zinc-600 font-medium" data-i18n="piano_desc">
-              Klik tuts atau tekan tombol keyboard (A–K) untuk membunyikan nada atau menjawab soal tangga nada.
-            </p>
-          </div>
-          <label class="flex items-center gap-2 text-xs font-bold text-zinc-800 cursor-pointer bg-zinc-100 px-3 py-1.5 rounded-xl border-2 border-zinc-900">
-            <input id="toggle-key-labels" type="checkbox" checked class="accent-zinc-900 w-4 h-4" />
-            <span data-i18n="piano_show_labels">Tampilkan Nama Nada</span>
+      <!-- Multiple Choice Options (Shown for Sight-Reading & Ear Training) -->
+      <div id="answer-choices-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+      <!-- Feedback & Theory Explanation Banner -->
+      <div id="battle-feedback" class="hidden rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div id="fb-headline" class="font-bold text-sm sm:text-base"></div>
+          <div id="fb-detail" class="text-xs sm:text-sm text-slate-300"></div>
+        </div>
+        <button id="btn-next-turn" type="button" class="btn-gold px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm cursor-pointer shrink-0">
+          Lanjut ▸
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Docked 2-Octave Astral Grand Piano -->
+    <div class="astral-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#F5C451] animate-pulse"></span>
+          <span class="font-serif-epic font-bold text-xs sm:text-sm text-amber-200 tracking-wide">
+            ASTRAL GRAND PIANO (C4 – B5)
+          </span>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-mono-code text-slate-400">
+          <span id="last-played-readout" class="text-sky-300">Siap dimainkan</span>
+          <label class="flex items-center gap-1.5 cursor-pointer text-slate-300">
+            <input id="chk-piano-labels" type="checkbox" checked class="accent-[#F5C451]" />
+            <span>Label Tuts</span>
           </label>
         </div>
+      </div>
 
-        <!-- Scrollable Piano Container -->
-        <div class="overflow-x-auto pb-2">
-          <div id="piano-keyboard" class="relative h-44 sm:h-48 min-w-[640px] select-none mx-auto"></div>
-        </div>
-      </section>
-
+      <div class="overflow-x-auto pb-1.5">
+        <div id="astral-piano-bed" class="relative h-40 sm:h-48 min-w-[660px] mx-auto"></div>
+      </div>
     </div>
-  </main>
 
-  <footer class="border-t-[3px] border-zinc-900 bg-white py-5 px-4 text-center text-xs font-bold text-zinc-600">
-    © 2026 oodienn.play — Harmonia Lab Music Theory
-  </footer>
+  </section>
 
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-zinc-900 text-white border-[3px] border-[#FFD166] shadow-[5px_5px_0px_#18181B] font-bold text-xs sm:text-sm text-center max-w-[90vw]"></div>
+  <!-- ==================== MODAL 1: THEORY GRIMOIRE (KITAB TEORI MUSIK) ==================== -->
+  <div id="modal-codex" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="astral-panel rounded-3xl max-w-2xl w-full p-6 sm:p-7 max-h-[85vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="font-serif-epic text-xl font-bold text-[#F5C451]">📖 Kitab Teori Musik Symphonia</h3>
+        <button id="btn-close-codex" type="button" class="btn-astral px-3 py-1 rounded-xl text-xs font-bold text-slate-300 cursor-pointer">✕ Tutup</button>
+      </div>
 
-  <!-- ==================== MUSIC THEORY ENGINE + WEB AUDIO + FIREBASE ==================== -->
+      <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div class="astral-inner p-4 rounded-2xl space-y-1.5">
+          <div class="font-bold text-sky-300">1. Membaca Not Balok (Kunci G & Kunci F)</div>
+          <p>• <strong>Kunci G (Treble Clef):</strong> 5 garis dari bawah ke atas adalah <strong>E - G - B - D - F</strong> (<em>Every Good Boy Does Fine</em>). 4 spasi dari bawah ke atas adalah <strong>F - A - C - E</strong>.</p>
+          <p>• <strong>Kunci F (Bass Clef):</strong> 5 garis dari bawah ke atas adalah <strong>G - B - D - F - A</strong>. 4 spasi adalah <strong>A - C - E - G</strong>.</p>
+        </div>
+
+        <div class="astral-inner p-4 rounded-2xl space-y-1.5">
+          <div class="font-bold text-amber-300">2. Formula Akor Triad (3 Nada)</div>
+          <p>• <strong>Akor Mayor (Ceria/Terang):</strong> Nada ke-1 + ke-3 + ke-5 tangga nada mayor (jarak <strong>4 + 3 semitone</strong>). Contoh: <code>C - E - G</code>.</p>
+          <p>• <strong>Akor Minor (Sendu/Dalam):</strong> Nada ke-1 + ♭3 + ke-5 (jarak <strong>3 + 4 semitone</strong>). Contoh: <code>A - C - E</code> atau <code>C - E♭ - G</code>.</p>
+          <p>• <strong>Akor Diminished (Tegang):</strong> Nada ke-1 + ♭3 + ♭5 (jarak <strong>3 + 3 semitone</strong>). Contoh: <code>B - D - F</code>.</p>
+        </div>
+
+        <div class="astral-inner p-4 rounded-2xl space-y-1.5">
+          <div class="font-bold text-emerald-400">3. Rumus Tangga Nada (Scale)</div>
+          <p>• <strong>Tangga Nada Mayor:</strong> <code>W - W - H - W - W - W - H</code> (W = Whole step / 2 tuts, H = Half step / 1 tuts).</p>
+          <p>• <strong>Tangga Nada Minor Natural:</strong> <code>W - H - W - W - H - W - W</code>.</p>
+          <p>• <strong>Pentatonik Mayor:</strong> 5 nada utama (derajat <code>1 - 2 - 3 - 5 - 6</code>).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CHAPTER SELECTOR ==================== -->
+  <div id="modal-chapters" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="astral-panel rounded-3xl max-w-2xl w-full p-6 sm:p-7 max-h-[85vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="font-serif-epic text-xl font-bold text-[#F5C451]">🗺️ Peta Perjalanan Symphonia</h3>
+        <button id="btn-close-chapters" type="button" class="btn-astral px-3 py-1 rounded-xl text-xs font-bold text-slate-300 cursor-pointer">✕ Tutup</button>
+      </div>
+      <div id="chapter-list-container" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL RPG ENGINE, CUTSCENES & AUDIO ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ------------------------------------------------------------------------
-    // I18N TRANSLATIONS
-    // ------------------------------------------------------------------------
-    const translations = {
-      id: {
-        nav_home: 'Beranda', nav_music: 'Teori Musik', nav_profile: 'Profil', nav_achievements: 'Achievement', nav_stats: 'Statistik', nav_friends: 'Teman',
-        guest_label: 'Tamu',
-        game_badge: '🎹 INTERACTIVE MUSIC LAB',
-        game_subtitle: 'Belajar baca not balok, tebak akor, latih pendengaran interval, dan rakit tangga nada secara interaktif!',
-        stat_score: 'Skor', stat_streak: 'Combo', stat_best: 'Rekor',
-        mode_notes_title: 'Not Balok', mode_notes_sub: 'Kunci G & F',
-        mode_chords_title: 'Tebak Akor', mode_chords_sub: 'Mayor, Minor, Dim',
-        mode_int_title: 'Ear Training', mode_int_sub: 'Tebak Interval',
-        mode_scales_title: 'Tangga Nada', mode_scales_sub: 'Rakit di Piano',
-        ses_practice: '🧘 Latihan Santai', ses_timed: '⏱️ Tantangan 60 Detik',
-        label_notation: 'Notasi:',
-        btn_listen: 'Dengarkan Nada',
-        int_note1: 'Nada Dasar', int_note2: 'Nada Target',
-        int_hint: 'Klik "Dengarkan Nada" lalu tebak jarak interval antara kedua nada!',
-        btn_reset_scale: '🔄 Ulangi Pilihan', btn_check_scale: '✅ Periksa Tangga Nada',
-        btn_next: 'Lanjut →',
-        piano_title: '🎹 Piano Interaktif (2 Oktaf • C4–B5)',
-        piano_desc: 'Klik tuts atau tekan tombol keyboard (A–K) untuk membunyikan nada atau menjawab soal tangga nada.',
-        piano_show_labels: 'Tampilkan Nama Nada'
-      },
-      en: {
-        nav_home: 'Home', nav_music: 'Music Theory', nav_profile: 'Profile', nav_achievements: 'Achievements', nav_stats: 'Stats', nav_friends: 'Friends',
-        guest_label: 'Guest',
-        game_badge: '🎹 INTERACTIVE MUSIC LAB',
-        game_subtitle: 'Learn sheet music reading, chord identification, interval ear training, and interactive scale building!',
-        stat_score: 'Score', stat_streak: 'Combo', stat_best: 'Best',
-        mode_notes_title: 'Sheet Music', mode_notes_sub: 'Treble & Bass Clef',
-        mode_chords_title: 'Chord Quiz', mode_chords_sub: 'Major, Minor, Dim',
-        mode_int_title: 'Ear Training', mode_int_sub: 'Identify Intervals',
-        mode_scales_title: 'Scale Builder', mode_scales_sub: 'Play on Piano',
-        ses_practice: '🧘 Practice Mode', ses_timed: '⏱️ 60s Time Attack',
-        label_notation: 'Notation:',
-        btn_listen: 'Listen',
-        int_note1: 'Root Note', int_note2: 'Target Note',
-        int_hint: 'Click "Listen" and identify the musical interval between both notes!',
-        btn_reset_scale: '🔄 Clear Selection', btn_check_scale: '✅ Check Scale',
-        btn_next: 'Next →',
-        piano_title: '🎹 Interactive Piano (2 Octaves • C4–B5)',
-        piano_desc: 'Click keys or press keyboard keys (A–K) to play notes or build scales.',
-        piano_show_labels: 'Show Note Labels'
-      }
-    };
-
-    let currentLang = localStorage.getItem('oodienn_lang') || 'id';
-    function applyLang(lang) {
-      currentLang = translations[lang] ? lang : 'id';
-      localStorage.setItem('oodienn_lang', currentLang);
-      const dict = translations[currentLang];
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.getAttribute('data-i18n');
-        if (dict[k]) el.textContent = dict[k];
-      });
-      document.getElementById('lang-id').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'id' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
-      document.getElementById('lang-en').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'en' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
-      generateQuestion(false);
-    }
-    document.getElementById('lang-id').addEventListener('click', () => applyLang('id'));
-    document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
-
-    // ------------------------------------------------------------------------
-    // FIREBASE CLOUD SYNC
+    // 1. FIREBASE CLOUD PROFILE SYNC (Optional seamless link with oodienn.play)
     // ------------------------------------------------------------------------
     const firebaseConfig = {
       apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
@@ -418,42 +626,47 @@
       appId: "1:446418389094:web:d167915d258facbbbac5a7"
     };
     const appId = 'aetheria-web-portal';
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const fbApp = initializeApp(firebaseConfig);
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp);
 
     let currentUser = null;
+    let playerName = localStorage.getItem('symphonia_player_name') || 'Aria';
     let bestMusicScore = Number(localStorage.getItem('oodienn_best_music') || 0);
-    document.getElementById('hud-best').textContent = bestMusicScore;
+    let unlockedChapter = Number(localStorage.getItem('symphonia_unlocked_ch') || 0);
 
-    let toastTimer;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
+    document.getElementById('input-player-name').value = playerName;
+    document.getElementById('title-best-score').textContent = bestMusicScore;
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (!user || user.isAnonymous) return;
-      const snap = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main'));
-      const data = snap.exists() ? snap.data() : {};
-      const name = data.name || user.displayName || 'Player';
-      document.getElementById('nav-user-name').textContent = name.split(' ')[0];
-      const cloudBest = Number(data.bestMusicScore || 0);
-      bestMusicScore = Math.max(bestMusicScore, cloudBest);
-      localStorage.setItem('oodienn_best_music', String(bestMusicScore));
-      document.getElementById('hud-best').textContent = bestMusicScore;
+      try {
+        const snap = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main'));
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.name) {
+            playerName = data.name.split(' ')[0];
+            document.getElementById('input-player-name').value = playerName;
+          }
+          bestMusicScore = Math.max(bestMusicScore, Number(data.bestMusicScore || 0));
+          unlockedChapter = Math.max(unlockedChapter, Number(data.musicChapterCleared || 0));
+          document.getElementById('title-best-score').textContent = bestMusicScore;
+        }
+      } catch (_) {}
     });
 
-    async function syncMusicScoreToCloud() {
+    async function syncProgressToCloud() {
       localStorage.setItem('oodienn_best_music', String(bestMusicScore));
-      document.getElementById('hud-best').textContent = bestMusicScore;
+      localStorage.setItem('symphonia_unlocked_ch', String(unlockedChapter));
+      document.getElementById('title-best-score').textContent = bestMusicScore;
       if (currentUser && !currentUser.isAnonymous) {
         try {
-          const payload = { bestMusicScore, updatedAt: Date.now() };
+          const payload = {
+            bestMusicScore,
+            musicChapterCleared: unlockedChapter,
+            updatedAt: Date.now()
+          };
           await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), payload, { merge: true });
           await setDoc(doc(db, 'artifacts', appId, 'publicProfiles', currentUser.uid), payload, { merge: true });
         } catch (_) {}
@@ -461,24 +674,218 @@
     }
 
     // ------------------------------------------------------------------------
-    // WEB AUDIO API SYNTHESIZER (Warm Electric Piano Tone)
+    // 2. ANIMATED SYMPHONY STARFIELD & FLOATING GLYPHS BACKGROUND
+    // ------------------------------------------------------------------------
+    const bgCanvas = document.getElementById('bg-symphony-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const GLYPHS = ['♩', '♪', '♫', '♬', '𝄞', '𝄢', '✦'];
+    let bgMoodColor = '#F5C451';
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeBg);
+    resizeBg();
+
+    const floatingNotes = Array.from({ length: 28 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vy: -0.25 - Math.random() * 0.45,
+      vx: (Math.random() - 0.5) * 0.3,
+      size: 12 + Math.random() * 14,
+      alpha: 0.08 + Math.random() * 0.16,
+      glyph: GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+    }));
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      // Soft radial spotlight
+      const grad = bgCtx.createRadialGradient(
+        bgCanvas.width * 0.5, bgCanvas.height * 0.25, 20,
+        bgCanvas.width * 0.5, bgCanvas.height * 0.25, bgCanvas.width * 0.65
+      );
+      grad.addColorStop(0, bgMoodColor + '18');
+      grad.addColorStop(1, 'transparent');
+      bgCtx.fillStyle = grad;
+      bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      for (const n of floatingNotes) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.y < -30) {
+          n.y = bgCanvas.height + 20;
+          n.x = Math.random() * bgCanvas.width;
+        }
+        bgCtx.globalAlpha = n.alpha;
+        bgCtx.fillStyle = bgMoodColor;
+        bgCtx.font = `${n.size}px serif`;
+        bgCtx.fillText(n.glyph, n.x, n.y);
+      }
+      bgCtx.globalAlpha = 1;
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    // ------------------------------------------------------------------------
+    // 3. ILLUSTRATED SVG CHARACTER PORTRAITS
+    // ------------------------------------------------------------------------
+    const CHARACTERS = {
+      player: {
+        role: 'Murid Resonansi Astral',
+        accent: '#38BDF8',
+        svg: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[0_10px_18px_rgba(56,189,248,0.35)]">
+            <defs>
+              <radialGradient id="g-player" cx="50%" cy="40%" r="55%">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#0F172A" stop-opacity="0.95"/>
+              </radialGradient>
+            </defs>
+            <circle cx="80" cy="80" r="72" fill="url(#g-player)" stroke="#38BDF8" stroke-width="2.5"/>
+            <!-- Cloak -->
+            <path d="M32 145 C40 112, 120 112, 128 145 Z" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+            <path d="M56 116 L80 136 L104 116" fill="none" stroke="#F5C451" stroke-width="2.5"/>
+            <!-- Hair Back -->
+            <path d="M46 72 C42 36, 118 36, 114 72 L118 104 L42 104 Z" fill="#1E3A8A"/>
+            <!-- Face -->
+            <ellipse cx="80" cy="76" rx="26" ry="29" fill="#FDE6D8"/>
+            <!-- Eyes -->
+            <ellipse cx="70" cy="76" rx="3.5" ry="4.5" fill="#0F172A"/>
+            <ellipse cx="90" cy="76" rx="3.5" ry="4.5" fill="#0F172A"/>
+            <circle cx="71" cy="74.5" r="1.3" fill="#38BDF8"/>
+            <circle cx="91" cy="74.5" r="1.3" fill="#38BDF8"/>
+            <!-- Smile -->
+            <path d="M75 89 Q80 93 85 89" fill="none" stroke="#9A3412" stroke-width="2" stroke-linecap="round"/>
+            <!-- Hair Bangs & Astral Circlet -->
+            <path d="M50 64 Q66 42 80 58 Q94 42 110 64 C108 38, 52 38, 50 64 Z" fill="#2563EB"/>
+            <path d="M55 52 Q80 44 105 52" fill="none" stroke="#F5C451" stroke-width="2.5"/>
+            <polygon points="80,41 84,48 80,55 76,48" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1"/>
+          </svg>`
+      },
+      vane: {
+        name: 'Maestro Vane',
+        role: 'Konduktor Agung Symphonia',
+        accent: '#F5C451',
+        svg: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[0_10px_18px_rgba(245,196,81,0.35)]">
+            <circle cx="80" cy="80" r="72" fill="#1A1528" stroke="#F5C451" stroke-width="2.5"/>
+            <!-- Royal Coat -->
+            <path d="M28 146 C38 110, 122 110, 132 146 Z" fill="#311042" stroke="#F5C451" stroke-width="2.5"/>
+            <path d="M64 114 L80 140 L96 114" fill="#F5C451"/>
+            <!-- Silver Hair & Beard -->
+            <path d="M44 74 C40 32, 120 32, 116 74 L120 108 L40 108 Z" fill="#E2E8F0"/>
+            <ellipse cx="80" cy="74" rx="25" ry="27" fill="#F8D8C6"/>
+            <path d="M56 84 Q80 122 104 84 Q80 96 56 84 Z" fill="#F1F5F9"/>
+            <!-- Wise Eyes & Monocle -->
+            <line x1="65" y1="72" x2="74" y2="72" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="91" cy="72" r="7" fill="none" stroke="#F5C451" stroke-width="2"/>
+            <circle cx="91" cy="72" r="2.8" fill="#1E293B"/>
+            <!-- Conductor Baton -->
+            <line x1="112" y1="128" x2="138" y2="66" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="138" cy="66" r="4" fill="#F5C451"/>
+          </svg>`
+      },
+      lyra: {
+        name: 'Lyra Bellweather',
+        role: 'Virtuoso Ritme & Interval',
+        accent: '#34D399',
+        svg: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[0_10px_18px_rgba(52,211,153,0.35)]">
+            <circle cx="80" cy="80" r="72" fill="#0B2224" stroke="#34D399" stroke-width="2.5"/>
+            <!-- Emerald Tunic -->
+            <path d="M34 146 C44 112, 116 112, 126 146 Z" fill="#065F46" stroke="#34D399" stroke-width="2"/>
+            <!-- Twin Tails Hair -->
+            <circle cx="44" cy="76" r="16" fill="#F59E0B"/>
+            <circle cx="116" cy="76" r="16" fill="#F59E0B"/>
+            <ellipse cx="80" cy="76" rx="25" ry="27" fill="#FFE4D6"/>
+            <!-- Hair Top -->
+            <path d="M52 66 Q80 36 108 66 C108 38, 52 38, 52 66 Z" fill="#D97706"/>
+            <!-- Bright Eyes -->
+            <circle cx="70" cy="75" r="3.8" fill="#064E3B"/>
+            <circle cx="90" cy="75" r="3.8" fill="#064E3B"/>
+            <circle cx="71" cy="73.5" r="1.4" fill="#FFFFFF"/>
+            <circle cx="91" cy="73.5" r="1.4" fill="#FFFFFF"/>
+            <path d="M74 88 Q80 94 86 88" fill="none" stroke="#BE123C" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Treble Hairpin -->
+            <text x="95" y="56" font-size="20" fill="#34D399">𝄞</text>
+          </svg>`
+      },
+      kaelo: {
+        name: 'Kaelo',
+        role: 'Alkemis Kristal Akor',
+        accent: '#A78BFA',
+        svg: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[0_10px_18px_rgba(167,139,250,0.35)]">
+            <circle cx="80" cy="80" r="72" fill="#18122B" stroke="#A78BFA" stroke-width="2.5"/>
+            <path d="M32 146 C42 112, 118 112, 128 146 Z" fill="#3730A3" stroke="#A78BFA" stroke-width="2"/>
+            <ellipse cx="80" cy="78" rx="25" ry="27" fill="#F3D2C1"/>
+            <!-- Spiky Violet Hair -->
+            <polygon points="50,64 62,36 76,52 86,32 98,52 112,40 108,66" fill="#7C3AED"/>
+            <!-- Alchemist Goggles on Forehead -->
+            <rect x="58" y="52" width="18" height="11" rx="4" fill="#38BDF8" stroke="#F5C451" stroke-width="2"/>
+            <rect x="84" y="52" width="18" height="11" rx="4" fill="#38BDF8" stroke="#F5C451" stroke-width="2"/>
+            <circle cx="70" cy="78" r="3.2" fill="#1E1B4B"/>
+            <circle cx="90" cy="78" r="3.2" fill="#1E1B4B"/>
+            <path d="M75 90 L86 88" stroke="#7C2D12" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`
+      },
+      malakor: {
+        name: 'Lord Malakor',
+        role: 'Penguasa Void Dissonance',
+        accent: '#FB7185',
+        svg: `
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[0_10px_24px_rgba(251,113,133,0.5)]">
+            <circle cx="80" cy="80" r="72" fill="#1A0812" stroke="#FB7185" stroke-width="2.5"/>
+            <!-- Dark Armor -->
+            <path d="M24 146 L46 106 L80 122 L114 106 L136 146 Z" fill="#18181B" stroke="#FB7185" stroke-width="2.5"/>
+            <!-- Horns -->
+            <path d="M54 58 C36 38, 42 20, 56 26 C52 38, 58 48, 64 54 Z" fill="#FB7185"/>
+            <path d="M106 58 C124 38, 118 20, 104 26 C108 38, 102 48, 96 54 Z" fill="#FB7185"/>
+            <!-- Mask / Shadow Face -->
+            <path d="M56 56 L104 56 L98 96 L80 108 L62 96 Z" fill="#27272A" stroke="#F43F5E" stroke-width="2"/>
+            <!-- Glowing Crimson Eyes -->
+            <polygon points="64,72 76,76 66,79" fill="#FB7185"/>
+            <polygon points="96,72 84,76 94,79" fill="#FB7185"/>
+            <!-- Void Crown -->
+            <polygon points="80,34 86,50 74,50" fill="#F43F5E"/>
+          </svg>`
+      }
+    };
+
+    // Inject preview portraits on Title Screen
+    document.getElementById('preview-portrait-player').innerHTML = CHARACTERS.player.svg;
+    document.getElementById('preview-portrait-vane').innerHTML = CHARACTERS.vane.svg;
+    document.getElementById('preview-portrait-lyra').innerHTML = CHARACTERS.lyra.svg;
+    document.getElementById('preview-portrait-malakor').innerHTML = CHARACTERS.malakor.svg;
+
+    // ------------------------------------------------------------------------
+    // 4. WEB AUDIO API SYMPHONY ENGINE
     // ------------------------------------------------------------------------
     let audioCtx = null;
+    let sfxMuted = false;
+
     function ensureAudio() {
+      if (sfxMuted) return false;
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return true;
     }
+
+    document.getElementById('btn-toggle-sfx').addEventListener('click', (e) => {
+      sfxMuted = !sfxMuted;
+      e.target.textContent = sfxMuted ? '🔇' : '🔊';
+    });
 
     function midiToFreq(midi) {
       return 440 * Math.pow(2, (midi - 69) / 12);
     }
 
-    function playMidiNote(midi, duration = 0.75, delay = 0, gainLevel = 0.22) {
-      ensureAudio();
+    function playPianoNote(midi, duration = 0.9, delay = 0, vol = 0.22) {
+      if (!ensureAudio()) return;
       const now = audioCtx.currentTime + delay;
       const freq = midiToFreq(midi);
 
@@ -486,27 +893,26 @@
       const osc2 = audioCtx.createOscillator();
       const filter = audioCtx.createBiquadFilter();
       const gain = audioCtx.createGain();
+      const harmonicGain = audioCtx.createGain();
 
       osc1.type = 'triangle';
       osc1.frequency.setValueAtTime(freq, now);
 
       osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(freq * 2, now); // Soft 2nd harmonic
-
-      const subGain = audioCtx.createGain();
-      subGain.gain.setValueAtTime(0.25, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      harmonicGain.gain.setValueAtTime(0.26, now);
 
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(2200, now);
-      filter.frequency.exponentialRampToValueAtTime(650, now + duration);
+      filter.frequency.setValueAtTime(2600, now);
+      filter.frequency.exponentialRampToValueAtTime(620, now + duration);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(gainLevel, now + 0.02);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
 
       osc1.connect(filter);
-      osc2.connect(subGain);
-      subGain.connect(filter);
+      osc2.connect(harmonicGain);
+      harmonicGain.connect(filter);
       filter.connect(gain);
       gain.connect(audioCtx.destination);
 
@@ -515,740 +921,1149 @@
       osc1.stop(now + duration + 0.04);
       osc2.stop(now + duration + 0.04);
 
-      // Highlight matching piano key visually
       const keyEl = document.querySelector(`[data-midi="${midi}"]`);
       if (keyEl) {
         setTimeout(() => {
-          keyEl.classList.add('key-active');
-          setTimeout(() => keyEl.classList.remove('key-active'), Math.min(350, duration * 600));
+          keyEl.classList.add('key-lit');
+          setTimeout(() => keyEl.classList.remove('key-lit'), Math.min(340, duration * 550));
         }, delay * 1000);
       }
     }
 
-    function playChord(midis) {
-      midis.forEach((m, idx) => {
-        playMidiNote(m, 1.1, idx * 0.09, 0.16);
-      });
+    function playArpeggio(midis, gap = 0.08) {
+      midis.forEach((m, i) => playPianoNote(m, 1.15, i * gap, 0.17));
+    }
+
+    function playTypeBlip(pitch = 520) {
+      if (!ensureAudio()) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch, now);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    }
+
+    function playPercussionHit(accent = false, delay = 0) {
+      if (!ensureAudio()) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(accent ? 220 : 140, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.12);
+      gain.gain.setValueAtTime(accent ? 0.35 : 0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
     }
 
     // ------------------------------------------------------------------------
-    // MUSIC THEORY DATA & NOTATION HELPERS
+    // 5. FULL STORY CHAPTERS & CUTSCENE SCRIPTS
+    // ------------------------------------------------------------------------
+    const STORY_CHAPTERS = [
+      {
+        id: 0,
+        code: 'CHAPTER I',
+        title: 'Menara Kunci G & Notasi Bintang',
+        guardian: 'Penjaga Menara Melodi',
+        guardianChar: 'vane',
+        mode: 'sight',
+        sealsRequired: 4,
+        moodColor: '#F5C451',
+        location: '📍 Balai Agung & Menara Kunci G',
+        introCutscene: [
+          {
+            speaker: 'vane', side: 'right', pitch: 380,
+            text: 'Dengarlah, {PLAYER}... Langit di atas Konservatorium Astral telah kehilangan cahayanya. Lord Malakor baru saja menyerang Puncak Prisma!'
+          },
+          {
+            speaker: 'player', side: 'left', pitch: 540,
+            text: 'Aku melihat kilatan merah di menara utama, Maestro Vane! Seluruh lonceng orkestra tiba-tiba membisu.'
+          },
+          {
+            speaker: 'vane', side: 'right', pitch: 380,
+            text: 'Malakor menyegel 5 Pilar Teori Musik dengan kabut Dissonance. Untuk membukanya kembali, kau harus menguasai bahasa kuno para komposer: Not Balok.'
+          },
+          {
+            speaker: 'lyra', side: 'right', pitch: 640,
+            text: 'Jangan khawatir, {PLAYER}! Aku sudah menyetel Astral Grand Piano untukmu. Ingat: pada Kunci G (Treble Clef), lima garis dari bawah ke atas adalah E - G - B - D - F!'
+          },
+          {
+            speaker: 'player', side: 'left', pitch: 540,
+            choices: [
+              { label: '⚔️ "Aku siap! Mari nyalakan Menara Kunci G!"', bonusScore: 25, reply: 'Semangat yang luar biasa! Tekan tuts piano yang sesuai dengan not pada paranada untuk memecahkan 4 segel!' },
+              { label: '📖 "Jelaskan sedikit lagi tentang spasi paranada."', bonusScore: 15, reply: 'Empat spasi di antara garis Kunci G membentuk kata F - A - C - E dari bawah ke atas. Mari kita mulai ujiannya!' }
+            ]
+          }
+        ],
+        outroCutscene: [
+          {
+            speaker: 'vane', side: 'right', pitch: 380,
+            text: 'Luar biasa, {PLAYER}! Cahaya keemasan Menara Kunci G kembali memancar menembus awan gelap!'
+          },
+          {
+            speaker: 'lyra', side: 'right', pitch: 640,
+            text: 'Namun lihat ke arah timur... Bengkel Kristal milik Kaelo sedang bergetar hebat! Ayo segera ke sana!'
+          }
+        ]
+      },
+      {
+        id: 1,
+        code: 'CHAPTER II',
+        title: 'Bengkel Kristal & Alkimia Akor',
+        guardian: 'Reaktor Kristal Triad',
+        guardianChar: 'kaelo',
+        mode: 'chord',
+        sealsRequired: 4,
+        moodColor: '#A78BFA',
+        location: '📍 Bengkel Alkimia Kristal — Distrik Timur',
+        introCutscene: [
+          {
+            speaker: 'kaelo', side: 'right', pitch: 480,
+            text: 'Awas, jangan sentuh tabung resonansi itu! Satu nada tunggal tidak cukup untuk menahan tekanan energi Void milik Malakor!'
+          },
+          {
+            speaker: 'player', side: 'left', pitch: 540,
+            text: 'Kaelo! Apa yang terjadi pada kristal-kristal ini?'
+          },
+          {
+            speaker: 'kaelo', side: 'right', pitch: 480,
+            text: 'Kristal ini butuh HARMONI—tiga nada yang dibunyikan bersamaan membentuk Akor Triad! Akor Mayor memberi cahaya terang, sedangkan Akor Minor meredam getaran gelap.'
+          },
+          {
+            speaker: 'kaelo', side: 'right', pitch: 480,
+            text: 'Rakit 3 nada penyusun akor yang diminta pada tuts piano, lalu tekan "Lepaskan Akor" untuk menstabilkan reaktor!'
+          }
+        ],
+        outroCutscene: [
+          {
+            speaker: 'kaelo', side: 'right', pitch: 480,
+            text: 'Brilian! Harmoni 3-nada buatanmu mengunci kembali inti kristal. Resonansimu semakin kuat, {PLAYER}!'
+          },
+          {
+            speaker: 'lyra', side: 'right', pitch: 640,
+            text: 'Sekarang kita harus menyeberangi Jembatan Detak Waktu di ngarai utara. Bersiaplah menguji ketepatan ritmemu!'
+          }
+        ]
+      },
+      {
+        id: 2,
+        code: 'CHAPTER III',
+        title: 'Jembatan Detak Waktu & Ritme',
+        guardian: 'Pendulum Kronos',
+        guardianChar: 'lyra',
+        mode: 'rhythm',
+        sealsRequired: 4,
+        moodColor: '#34D399',
+        location: '📍 Jembatan Detak Waktu — Ngarai Utara',
+        introCutscene: [
+          {
+            speaker: 'lyra', side: 'right', pitch: 640,
+            text: 'Lihat pijakan batu di depan kita, {PLAYER}. Jembatan ini hanya muncul jika kita melangkah selaras dengan denyut tempo!'
+          },
+          {
+            speaker: 'player', side: 'left', pitch: 540,
+            text: 'Jika ketukan kita meleset sedikit saja, pijakan itu akan lenyap ke dalam kabut!'
+          },
+          {
+            speaker: 'lyra', side: 'right', pitch: 640,
+            text: 'Tepat sekali! Dengarkan contoh pola ketukan yang bersinar di panel, lalu tirukan dengan menekan tombol KETUK RITME (atau tombol Spasi) tepat pada waktunya!'
+          }
+        ],
+        outroCutscene: [
+          {
+            speaker: 'lyra', side: 'right', pitch: 640,
+            text: 'Kita berhasil menyeberang tanpa tergores sedikit pun! Ketukanmu seakurat metronom kristal!'
+          },
+          {
+            speaker: 'vane', side: 'right', pitch: 380,
+            text: '(Suara telepati) Hati-hati, anak-anakku... Di balik gerbang berikutnya terbentang Labirin Gema. Di sana penglihatan tidak berguna—hanya telinga kalian yang dapat menuntun jalan.'
+          }
+        ]
+      },
+      {
+        id: 3,
+        code: 'CHAPTER IV',
+        title: 'Labirin Gema & Ketajaman Telinga',
+        guardian: 'Bayangan Gema Interval',
+        guardianChar: 'vane',
+        mode: 'ear',
+        sealsRequired: 4,
+        moodColor: '#38BDF8',
+        location: '📍 Labirin Gema Bawah Tanah',
+        introCutscene: [
+          {
+            speaker: 'player', side: 'left', pitch: 540,
+            text: 'Gelap sekali di sini... Partitur visual tidak terlihat di dalam kabut hitam ini!'
+          },
+          {
+            speaker: 'lyra', side: 'right', pitch: 640,
+            text: 'Gunakan Ear Training, {PLAYER}! Dengarkan dua nada yang dipantulkan dinding gua, lalu tentukan jarak interval di antara keduanya.'
+          },
+          {
+            speaker: 'lyra', side: 'right', pitch: 640,
+            text: 'Ingat patokan lagu: "Twinkle Twinkle" adalah Perfect 5th, sedangkan "Happy Birthday" dimulai dengan Major 2nd!'
+          }
+        ],
+        outroCutscene: [
+          {
+            speaker: 'player', side: 'left', pitch: 540,
+            text: 'Pintu gerbang raksasa di ujung labirin terbuka! Katedral Dissonance ada tepat di hadapan kita!'
+          },
+          {
+            speaker: 'malakor', side: 'right', pitch: 210,
+            text: 'Hahahaha... Kalian berani melangkah ke singgasanaku dengan membawa melodi usang itu?!'
+          }
+        ]
+      },
+      {
+        id: 4,
+        code: 'FINAL CHAPTER',
+        title: 'Katedral Dissonance vs. Lord Malakor',
+        guardian: 'Lord Malakor — Penguasa Void',
+        guardianChar: 'malakor',
+        mode: 'scale',
+        sealsRequired: 5,
+        moodColor: '#FB7185',
+        location: '📍 Puncak Katedral Dissonance',
+        introCutscene: [
+          {
+            speaker: 'malakor', side: 'right', pitch: 210,
+            text: 'Musik hanyalah ilusi rapuh! Keheningan absolut adalah kedamaian sejati. Akan kupatahkan tangga nada terakhir kalian!'
+          },
+          {
+            speaker: 'vane', side: 'left', pitch: 380,
+            text: 'Jangan gentar, {PLAYER}! Seluruh kekuatan Konservatorium menyatu di ujung jarimu sekarang!'
+          },
+          {
+            speaker: 'lyra', side: 'left', pitch: 640,
+            text: 'Rakit Tangga Nada (Scale) murni di atas tuts piano untuk menghancurkan 5 Perisai Void milik Malakor! Ingat rumus Mayor: W - W - H - W - W - W - H!'
+          },
+          {
+            speaker: 'player', side: 'left', pitch: 540,
+            choices: [
+              { label: '🔥 "Simfoni ini akan mengakhiri kegelapanmu, Malakor!"', bonusScore: 50, reply: 'Tunjukkan padaku seberapa kuat harmoni kalian! Pertarungan terakhir dimulai!' },
+              { label: '🎶 "Dengarkan keindahan tangga nada sejati!"', bonusScore: 50, reply: 'Cih, omong kosong! Hancurkan perisaiku jika kau mampu!' }
+            ]
+          }
+        ],
+        outroCutscene: [
+          {
+            speaker: 'malakor', side: 'right', pitch: 210,
+            text: 'Tidak mungkin... Getaran tangga nada ini... terlalu murni... Prisma Harmoni kembali bersinar!'
+          },
+          {
+            speaker: 'vane', side: 'right', pitch: 380,
+            text: 'Kau melakukannya, {PLAYER}! Kelima Pilar Teori Musik telah pulih sepenuhnya. Seluruh langit Symphonia kembali bernyanyi!'
+          },
+          {
+            speaker: 'lyra', side: 'right', pitch: 640,
+            text: 'Selamat, Grand Virtuoso {PLAYER}! Namamu akan terukir abadi di aula utama Konservatorium Astral!'
+          }
+        ]
+      }
+    ];
+
+    // ------------------------------------------------------------------------
+    // 6. MUSIC THEORY BANKS (NOTES, CHORDS, RHYTHMS, INTERVALS, SCALES)
     // ------------------------------------------------------------------------
     const NOTE_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
-    const SOLFEGE_MAP = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
-    const CHROMATIC_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const SOLFEGE = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+    const CHROMATIC = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
     let useSolfege = false;
-    function formatNoteName(letter) {
-      if (!useSolfege) return letter;
-      const base = letter.replace(/[#b0-9]/g, '');
-      const suffix = letter.slice(base.length);
-      return `${SOLFEGE_MAP[base] || base}${suffix}`;
+    function fmtNote(raw) {
+      if (!useSolfege) return raw;
+      const base = raw.replace(/[#b0-9]/g, '');
+      const rest = raw.slice(base.length);
+      return `${SOLFEGE[base] || base}${rest}`;
     }
 
-    document.getElementById('btn-notation-toggle').addEventListener('click', (e) => {
-      useSolfege = !useSolfege;
-      e.target.textContent = useSolfege ? 'Do Re Mi (Solmisasi)' : 'C D E (Internasional)';
-      renderPianoLabels();
-      generateQuestion(false);
+    const TREBLE_POOL = [
+      { letter: 'C', oct: 4, midi: 60, step: -2 },
+      { letter: 'D', oct: 4, midi: 62, step: -1 },
+      { letter: 'E', oct: 4, midi: 64, step: 0 },
+      { letter: 'F', oct: 4, midi: 65, step: 1 },
+      { letter: 'G', oct: 4, midi: 67, step: 2 },
+      { letter: 'A', oct: 4, midi: 69, step: 3 },
+      { letter: 'B', oct: 4, midi: 71, step: 4 },
+      { letter: 'C', oct: 5, midi: 72, step: 5 },
+      { letter: 'D', oct: 5, midi: 74, step: 6 },
+      { letter: 'E', oct: 5, midi: 76, step: 7 },
+      { letter: 'F', oct: 5, midi: 77, step: 8 }
+    ];
+
+    const CHORD_POOL = [
+      { name: 'C Mayor', pcs: [0, 4, 7], notes: ['C', 'E', 'G'], steps: [-2, 0, 2], hint: '1 - 3 - 5 (C, E, G)' },
+      { name: 'D Minor', pcs: [2, 5, 9], notes: ['D', 'F', 'A'], steps: [-1, 1, 3], hint: '1 - ♭3 - 5 (D, F, A)' },
+      { name: 'E Minor', pcs: [4, 7, 11], notes: ['E', 'G', 'B'], steps: [0, 2, 4], hint: '1 - ♭3 - 5 (E, G, B)' },
+      { name: 'F Mayor', pcs: [5, 9, 0], notes: ['F', 'A', 'C'], steps: [1, 3, 5], hint: '1 - 3 - 5 (F, A, C)' },
+      { name: 'G Mayor', pcs: [7, 11, 2], notes: ['G', 'B', 'D'], steps: [2, 4, 6], hint: '1 - 3 - 5 (G, B, D)' },
+      { name: 'A Minor', pcs: [9, 0, 4], notes: ['A', 'C', 'E'], steps: [3, 5, 7], hint: '1 - ♭3 - 5 (A, C, E)' },
+      { name: 'C Minor', pcs: [0, 3, 7], notes: ['C', 'D#', 'G'], steps: [-2, 0, 2], acc: ['', '♭', ''], hint: '1 - ♭3 - 5 (C, E♭, G)' },
+      { name: 'D Mayor', pcs: [2, 6, 9], notes: ['D', 'F#', 'A'], steps: [-1, 1, 3], acc: ['', '♯', ''], hint: '1 - 3 - 5 (D, F♯, A)' }
+    ];
+
+    const RHYTHM_POOL = [
+      { title: '4/4 Dasar (Ketukan 1 - 3 - 5 - 7)', steps: [0, 2, 4, 6], bpm: 105 },
+      { title: 'Sinkopasi Astral (1 - 4 - 5 - 7)', steps: [0, 3, 4, 6], bpm: 105 },
+      { title: 'Waltz Orkestra (1 - 3 - 6)', steps: [0, 2, 5], bpm: 100 },
+      { title: 'March Konservatorium (1 - 2 - 5 - 7)', steps: [0, 1, 4, 6], bpm: 110 }
+    ];
+
+    const INTERVAL_POOL = [
+      { semi: 2, label: 'Major 2nd (2 Semitone)', song: 'Happy Birthday' },
+      { semi: 3, label: 'Minor 3rd (3 Semitone)', song: 'Greensleeves' },
+      { semi: 4, label: 'Major 3rd (4 Semitone)', song: 'Oh When The Saints' },
+      { semi: 5, label: 'Perfect 4th (5 Semitone)', song: 'Amazing Grace' },
+      { semi: 7, label: 'Perfect 5th (7 Semitone)', song: 'Twinkle Twinkle' },
+      { semi: 12, label: 'Oktaf / Octave (12 Semitone)', song: 'Somewhere Over The Rainbow' }
+    ];
+
+    const SCALE_POOL = [
+      { name: 'C Mayor', formula: 'W - W - H - W - W - W - H', pcs: [0, 2, 4, 5, 7, 9, 11], names: ['C', 'D', 'E', 'F', 'G', 'A', 'B'] },
+      { name: 'G Mayor', formula: 'W - W - H - W - W - W - H (1♯: F♯)', pcs: [7, 9, 11, 0, 2, 4, 6], names: ['G', 'A', 'B', 'C', 'D', 'E', 'F♯'] },
+      { name: 'F Mayor', formula: 'W - W - H - W - W - W - H (1♭: B♭)', pcs: [5, 7, 9, 10, 0, 2, 4], names: ['F', 'G', 'A', 'B♭', 'C', 'D', 'E'] },
+      { name: 'A Minor Natural', formula: 'W - H - W - W - H - W - W', pcs: [9, 11, 0, 2, 4, 5, 7], names: ['A', 'B', 'C', 'D', 'E', 'F', 'G'] },
+      { name: 'C Pentatonik Mayor', formula: 'Derajat 1 - 2 - 3 - 5 - 6', pcs: [0, 2, 4, 7, 9], names: ['C', 'D', 'E', 'G', 'A'] }
+    ];
+
+    // ------------------------------------------------------------------------
+    // 7. SCREEN & CUTSCENE ENGINE
+    // ------------------------------------------------------------------------
+    let activeChapterIndex = 0;
+    let isSandboxMode = false;
+    let sandboxSubMode = 'sight';
+
+    let activeCutsceneLines = [];
+    let cutsceneLineIdx = 0;
+    let onCutsceneFinish = null;
+    let typewriterTimer = null;
+    let isTyping = false;
+    let fullLineText = '';
+
+    function showScreen(screenId) {
+      ['screen-title', 'screen-cutscene', 'screen-gameplay'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== screenId);
+      });
+    }
+
+    function startCutscene(chapterTitle, locationText, lines, callback) {
+      activeCutsceneLines = lines;
+      cutsceneLineIdx = 0;
+      onCutsceneFinish = callback;
+      document.getElementById('cutscene-chapter-label').textContent = chapterTitle;
+      document.getElementById('cutscene-location').textContent = locationText;
+      showScreen('screen-cutscene');
+      renderCutsceneStep();
+    }
+
+    function renderCutsceneStep() {
+      const line = activeCutsceneLines[cutsceneLineIdx];
+      if (!line) {
+        if (onCutsceneFinish) onCutsceneFinish();
+        return;
+      }
+
+      document.getElementById('dialogue-progress').textContent = `${cutsceneLineIdx + 1} / ${activeCutsceneLines.length}`;
+
+      const speakerKey = line.speaker;
+      const charInfo = speakerKey === 'player'
+        ? { name: playerName, role: CHARACTERS.player.role, svg: CHARACTERS.player.svg }
+        : CHARACTERS[speakerKey];
+
+      document.getElementById('dialogue-speaker-badge').textContent = charInfo.name.toUpperCase();
+      document.getElementById('dialogue-speaker-role').textContent = charInfo.role;
+
+      // Update Left / Right stage portraits
+      const leftWrap = document.getElementById('stage-left-char');
+      const rightWrap = document.getElementById('stage-right-char');
+
+      if (line.side === 'left') {
+        document.getElementById('portrait-left-svg').innerHTML = charInfo.svg;
+        document.getElementById('portrait-left-name').textContent = charInfo.name;
+        leftWrap.classList.add('portrait-speaking');
+        leftWrap.classList.remove('portrait-listening');
+        rightWrap.classList.add('portrait-listening');
+        rightWrap.classList.remove('portrait-speaking');
+      } else {
+        document.getElementById('portrait-right-svg').innerHTML = charInfo.svg;
+        document.getElementById('portrait-right-name').textContent = charInfo.name;
+        // Ensure player is always on left
+        document.getElementById('portrait-left-svg').innerHTML = CHARACTERS.player.svg;
+        document.getElementById('portrait-left-name').textContent = playerName;
+
+        rightWrap.classList.add('portrait-speaking');
+        rightWrap.classList.remove('portrait-listening');
+        leftWrap.classList.add('portrait-listening');
+        leftWrap.classList.remove('portrait-speaking');
+      }
+
+      const choicesBox = document.getElementById('dialogue-choices');
+      const nextRow = document.getElementById('dialogue-next-row');
+
+      if (line.choices) {
+        choicesBox.classList.remove('hidden');
+        nextRow.classList.add('hidden');
+        choicesBox.innerHTML = line.choices.map((c, idx) => `
+          <button type="button" data-choice-idx="${idx}" class="btn-astral p-3 rounded-2xl text-left text-xs sm:text-sm font-bold text-amber-200 cursor-pointer">
+            ${c.label}
+          </button>
+        `).join('');
+
+        choicesBox.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chosen = line.choices[Number(btn.dataset.choiceIdx)];
+            score += chosen.bonusScore;
+            choicesBox.classList.add('hidden');
+            nextRow.classList.remove('hidden');
+            typeText(chosen.reply, line.pitch || 460);
+          });
+        });
+
+        typeText('Pilih responsmu untuk melanjutkan kisah:', line.pitch || 460);
+      } else {
+        choicesBox.classList.add('hidden');
+        nextRow.classList.remove('hidden');
+        const processed = line.text.replace(/\{PLAYER\}/g, playerName);
+        typeText(processed, line.pitch || 460);
+      }
+    }
+
+    function typeText(text, pitch) {
+      clearInterval(typewriterTimer);
+      fullLineText = text;
+      isTyping = true;
+      const el = document.getElementById('dialogue-text');
+      el.textContent = '';
+      let i = 0;
+      typewriterTimer = setInterval(() => {
+        el.textContent += text.charAt(i);
+        if (i % 3 === 0) playTypeBlip(pitch + (Math.random() * 40 - 20));
+        i++;
+        if (i >= text.length) {
+          clearInterval(typewriterTimer);
+          isTyping = false;
+        }
+      }, 20);
+    }
+
+    document.getElementById('btn-dialogue-next').addEventListener('click', () => {
+      if (isTyping) {
+        clearInterval(typewriterTimer);
+        document.getElementById('dialogue-text').textContent = fullLineText;
+        isTyping = false;
+        return;
+      }
+      cutsceneLineIdx++;
+      renderCutsceneStep();
     });
 
-    // Staff note bank (step 0 = bottom line of staff, step 8 = top line of staff)
-    const TREBLE_NOTES = [
-      { letter: 'C', octave: 4, midi: 60, step: -2 },
-      { letter: 'D', octave: 4, midi: 62, step: -1 },
-      { letter: 'E', octave: 4, midi: 64, step: 0 },
-      { letter: 'F', octave: 4, midi: 65, step: 1 },
-      { letter: 'G', octave: 4, midi: 67, step: 2 },
-      { letter: 'A', octave: 4, midi: 69, step: 3 },
-      { letter: 'B', octave: 4, midi: 71, step: 4 },
-      { letter: 'C', octave: 5, midi: 72, step: 5 },
-      { letter: 'D', octave: 5, midi: 74, step: 6 },
-      { letter: 'E', octave: 5, midi: 76, step: 7 },
-      { letter: 'F', octave: 5, midi: 77, step: 8 },
-      { letter: 'G', octave: 5, midi: 79, step: 9 },
-      { letter: 'A', octave: 5, midi: 81, step: 10 }
-    ];
-
-    const BASS_NOTES = [
-      { letter: 'E', octave: 2, midi: 40, step: -2 },
-      { letter: 'F', octave: 2, midi: 41, step: -1 },
-      { letter: 'G', octave: 2, midi: 43, step: 0 },
-      { letter: 'A', octave: 2, midi: 45, step: 1 },
-      { letter: 'B', octave: 2, midi: 47, step: 2 },
-      { letter: 'C', octave: 3, midi: 48, step: 3 },
-      { letter: 'D', octave: 3, midi: 50, step: 4 },
-      { letter: 'E', octave: 3, midi: 52, step: 5 },
-      { letter: 'F', octave: 3, midi: 53, step: 6 },
-      { letter: 'G', octave: 3, midi: 55, step: 7 },
-      { letter: 'A', octave: 3, midi: 57, step: 8 },
-      { letter: 'B', octave: 3, midi: 59, step: 9 },
-      { letter: 'C', octave: 4, midi: 60, step: 10 }
-    ];
-
-    const CHORD_BANK = [
-      { root: 'C', type: 'Major', labelId: 'C Mayor', labelEn: 'C Major', midis: [60, 64, 67], steps: [-2, 0, 2], notes: ['C', 'E', 'G'], formula: '1 - 3 - 5 (4 + 3 semitone)' },
-      { root: 'C', type: 'Minor', labelId: 'C Minor', labelEn: 'C Minor', midis: [60, 63, 67], steps: [-2, 0, 2], accidentals: ['', '♭', ''], notes: ['C', 'E♭', 'G'], formula: '1 - ♭3 - 5 (3 + 4 semitone)' },
-      { root: 'D', type: 'Major', labelId: 'D Mayor', labelEn: 'D Major', midis: [62, 66, 69], steps: [-1, 1, 3], accidentals: ['', '♯', ''], notes: ['D', 'F♯', 'A'], formula: '1 - 3 - 5 (4 + 3 semitone)' },
-      { root: 'D', type: 'Minor', labelId: 'D Minor', labelEn: 'D Minor', midis: [62, 65, 69], steps: [-1, 1, 3], notes: ['D', 'F', 'A'], formula: '1 - ♭3 - 5 (3 + 4 semitone)' },
-      { root: 'E', type: 'Minor', labelId: 'E Minor', labelEn: 'E Minor', midis: [64, 67, 71], steps: [0, 2, 4], notes: ['E', 'G', 'B'], formula: '1 - ♭3 - 5 (3 + 4 semitone)' },
-      { root: 'F', type: 'Major', labelId: 'F Mayor', labelEn: 'F Major', midis: [65, 69, 72], steps: [1, 3, 5], notes: ['F', 'A', 'C'], formula: '1 - 3 - 5 (4 + 3 semitone)' },
-      { root: 'G', type: 'Major', labelId: 'G Mayor', labelEn: 'G Major', midis: [67, 71, 74], steps: [2, 4, 6], notes: ['G', 'B', 'D'], formula: '1 - 3 - 5 (4 + 3 semitone)' },
-      { root: 'A', type: 'Minor', labelId: 'A Minor', labelEn: 'A Minor', midis: [69, 72, 76], steps: [3, 5, 7], notes: ['A', 'C', 'E'], formula: '1 - ♭3 - 5 (3 + 4 semitone)' },
-      { root: 'B', type: 'Diminished', labelId: 'B Diminished', labelEn: 'B Diminished', midis: [71, 74, 77], steps: [4, 6, 8], notes: ['B', 'D', 'F'], formula: '1 - ♭3 - ♭5 (3 + 3 semitone)' },
-      { root: 'C', type: 'Augmented', labelId: 'C Augmented', labelEn: 'C Augmented', midis: [60, 64, 68], steps: [-2, 0, 2], accidentals: ['', '', '♯'], notes: ['C', 'E', 'G♯'], formula: '1 - 3 - ♯5 (4 + 4 semitone)' }
-    ];
-
-    const INTERVAL_BANK = [
-      { semitones: 2, id: 'Major 2nd (2 Semitone)', en: 'Major 2nd (2 Semitones)', song: 'Happy Birthday' },
-      { semitones: 3, id: 'Minor 3rd (3 Semitone)', en: 'Minor 3rd (3 Semitones)', song: 'Greensleeves' },
-      { semitones: 4, id: 'Major 3rd (4 Semitone)', en: 'Major 3rd (4 Semitones)', song: 'Oh When The Saints' },
-      { semitones: 5, id: 'Perfect 4th (5 Semitone)', en: 'Perfect 4th (5 Semitones)', song: 'Amazing Grace' },
-      { semitones: 7, id: 'Perfect 5th (7 Semitone)', en: 'Perfect 5th (7 Semitones)', song: 'Twinkle Twinkle Little Star' },
-      { semitones: 9, id: 'Major 6th (9 Semitone)', en: 'Major 6th (9 Semitones)', song: 'My Bonnie Lies Over The Ocean' },
-      { semitones: 12, id: 'Oktaf / Octave (12 Semitone)', en: 'Octave (12 Semitones)', song: 'Somewhere Over The Rainbow' }
-    ];
-
-    const SCALE_BANK = [
-      {
-        nameId: 'C Mayor', nameEn: 'C Major',
-        formula: 'W - W - H - W - W - W - H',
-        pitchClasses: [0, 2, 4, 5, 7, 9, 11],
-        noteNames: ['C', 'D', 'E', 'F', 'G', 'A', 'B']
-      },
-      {
-        nameId: 'G Mayor', nameEn: 'G Major',
-        formula: 'W - W - H - W - W - W - H (1♯: F♯)',
-        pitchClasses: [7, 9, 11, 0, 2, 4, 6],
-        noteNames: ['G', 'A', 'B', 'C', 'D', 'E', 'F♯']
-      },
-      {
-        nameId: 'F Mayor', nameEn: 'F Major',
-        formula: 'W - W - H - W - W - W - H (1♭: B♭)',
-        pitchClasses: [5, 7, 9, 10, 0, 2, 4],
-        noteNames: ['F', 'G', 'A', 'B♭', 'C', 'D', 'E']
-      },
-      {
-        nameId: 'A Minor Natural', nameEn: 'A Natural Minor',
-        formula: 'W - H - W - W - H - W - W',
-        pitchClasses: [9, 11, 0, 2, 4, 5, 7],
-        noteNames: ['A', 'B', 'C', 'D', 'E', 'F', 'G']
-      },
-      {
-        nameId: 'D Mayor', nameEn: 'D Major',
-        formula: 'W - W - H - W - W - W - H (2♯: F♯, C♯)',
-        pitchClasses: [2, 4, 6, 7, 9, 11, 1],
-        noteNames: ['D', 'E', 'F♯', 'G', 'A', 'B', 'C♯']
-      },
-      {
-        nameId: 'C Pentatonik Mayor', nameEn: 'C Major Pentatonic',
-        formula: '1 - 2 - 3 - 5 - 6 (5 Nada)',
-        pitchClasses: [0, 2, 4, 7, 9],
-        noteNames: ['C', 'D', 'E', 'G', 'A']
-      }
-    ];
+    document.getElementById('btn-skip-cutscene').addEventListener('click', () => {
+      clearInterval(typewriterTimer);
+      if (onCutsceneFinish) onCutsceneFinish();
+    });
 
     // ------------------------------------------------------------------------
-    // SVG MUSICAL STAFF RENDERER
+    // 8. GAMEPLAY & BOSS BATTLE ENGINE
     // ------------------------------------------------------------------------
-    function renderStaffSVG(clef, notesToDraw) {
-      const svg = document.getElementById('staff-svg');
-      const lineYs = [40, 54, 68, 82, 96]; // Top (step 8) to Bottom (step 0)
+    let score = 0;
+    let combo = 0;
+    let playerHp = 5;
+    let sealsRemaining = 4;
+    let sealsMax = 4;
+    let currentChallenge = null;
+    let turnLocked = false;
+    let pickedMidis = [];
 
-      let html = '';
-      // 5 Staff Lines
-      lineYs.forEach(y => {
-        html += `<line x1="20" y1="${y}" x2="400" y2="${y}" stroke="#18181B" stroke-width="2.5" stroke-linecap="round" />`;
+    // Rhythm state
+    let rhythmTargetBeats = [];
+    let rhythmUserHits = 0;
+    let rhythmLoopTimer = null;
+
+    function updateBattleHud() {
+      document.getElementById('play-score').textContent = score;
+      document.getElementById('play-combo').textContent = `${combo}x`;
+      document.getElementById('player-hearts').textContent = '❤️'.repeat(Math.max(0, playerHp)) + '🖤'.repeat(Math.max(0, 5 - playerHp));
+
+      const pct = Math.max(0, Math.round((sealsRemaining / sealsMax) * 100));
+      document.getElementById('enemy-hp-bar').style.width = `${pct}%`;
+      document.getElementById('enemy-hp-text').textContent = isSandboxMode
+        ? 'Mode Bebas'
+        : `${sealsRemaining} / ${sealsMax} Segel`;
+    }
+
+    function launchChapter(idx) {
+      activeChapterIndex = idx;
+      isSandboxMode = false;
+      const ch = STORY_CHAPTERS[idx];
+      bgMoodColor = ch.moodColor;
+
+      document.getElementById('sandbox-mode-bar').classList.add('hidden');
+      startCutscene(`${ch.code} // ${ch.title}`, ch.location, ch.introCutscene, () => {
+        playerHp = 5;
+        sealsMax = ch.sealsRequired;
+        sealsRemaining = ch.sealsRequired;
+
+        document.getElementById('battle-chapter-tag').textContent = ch.code;
+        document.getElementById('battle-guardian-name').textContent = ch.guardian;
+        document.getElementById('battle-enemy-avatar').innerHTML = CHARACTERS[ch.guardianChar].svg;
+
+        showScreen('screen-gameplay');
+        updateBattleHud();
+        spawnChallenge(ch.mode, true);
       });
+    }
 
-      // Left Barline
-      html += `<line x1="20" y1="40" x2="20" y2="96" stroke="#18181B" stroke-width="4" />`;
+    function launchSandbox() {
+      isSandboxMode = true;
+      bgMoodColor = '#38BDF8';
+      playerHp = 5;
+      sealsMax = 1;
+      sealsRemaining = 1;
 
-      // Clef Symbol
-      if (clef === 'treble') {
-        html += `<text x="34" y="95" font-size="78" font-family="serif" fill="#18181B">𝄞</text>`;
-      } else {
-        html += `<text x="34" y="86" font-size="64" font-family="serif" fill="#18181B">𝄢</text>`;
-      }
+      document.getElementById('sandbox-mode-bar').classList.remove('hidden');
+      document.getElementById('battle-chapter-tag').textContent = 'STUDIO BEBAS';
+      document.getElementById('battle-guardian-name').textContent = 'Latihan Interaktif Tanpa Batas';
+      document.getElementById('battle-enemy-avatar').innerHTML = CHARACTERS.player.svg;
 
-      // Draw Note(s)
-      notesToDraw.forEach((n, idx) => {
-        const cx = notesToDraw.length > 1 ? 225 + (idx % 2 === 1 ? 14 : 0) : 230;
-        const cy = 96 - (n.step * 7);
+      showScreen('screen-gameplay');
+      updateBattleHud();
+      spawnChallenge(sandboxSubMode, true);
+    }
 
-        // Ledger lines for step <= -2 or step >= 10
+    // SVG Staff Renderer
+    function drawAstralStaff(notesList) {
+      const svg = document.getElementById('astral-staff-svg');
+      const lines = [38, 52, 66, 80, 94];
+      let out = '';
+
+      lines.forEach(y => {
+        out += `<line x1="24" y1="${y}" x2="436" y2="${y}" stroke="rgba(245,196,81,0.45)" stroke-width="2" />`;
+      });
+      out += `<line x1="24" y1="38" x2="24" y2="94" stroke="#F5C451" stroke-width="3.5" />`;
+      out += `<text x="38" y="94" font-size="78" font-family="serif" fill="#F5C451">𝄞</text>`;
+
+      notesList.forEach((n, idx) => {
+        const cx = notesList.length > 1 ? 240 + (idx % 2 === 1 ? 15 : 0) : 245;
+        const cy = 94 - (n.step * 7);
+
         if (n.step <= -2) {
           for (let s = -2; s >= n.step; s -= 2) {
-            const ly = 96 - (s * 7);
-            html += `<line x1="${cx - 18}" y1="${ly}" x2="${cx + 18}" y2="${ly}" stroke="#18181B" stroke-width="2.5" />`;
+            const ly = 94 - (s * 7);
+            out += `<line x1="${cx - 18}" y1="${ly}" x2="${cx + 18}" y2="${ly}" stroke="#38BDF8" stroke-width="2.5" />`;
           }
         }
-        if (n.step >= 10) {
-          for (let s = 10; s <= n.step; s += 2) {
-            const ly = 96 - (s * 7);
-            html += `<line x1="${cx - 18}" y1="${ly}" x2="${cx + 18}" y2="${ly}" stroke="#18181B" stroke-width="2.5" />`;
-          }
+        if (n.acc) {
+          out += `<text x="${cx - 26}" y="${cy + 6}" font-size="22" font-weight="bold" fill="#FB7185">${n.acc}</text>`;
         }
-
-        // Accidental if present
-        if (n.accidental) {
-          html += `<text x="${cx - 26}" y="${cy + 6}" font-size="22" font-weight="bold" fill="#FF5E5B">${n.accidental}</text>`;
-        }
-
-        // Note Head
-        html += `<ellipse cx="${cx}" cy="${cy}" rx="10.5" ry="7.5" transform="rotate(-18 ${cx} ${cy})" fill="#8B5CF6" stroke="#18181B" stroke-width="2.5" />`;
-
-        // Stem (only on single notes or top/bottom note of chord)
-        if (notesToDraw.length === 1) {
-          if (n.step < 4) {
-            html += `<line x1="${cx + 9}" y1="${cy}" x2="${cx + 9}" y2="${cy - 42}" stroke="#18181B" stroke-width="2.5" />`;
-          } else {
-            html += `<line x1="${cx - 9}" y1="${cy}" x2="${cx - 9}" y2="${cy + 42}" stroke="#18181B" stroke-width="2.5" />`;
-          }
+        out += `<ellipse cx="${cx}" cy="${cy}" rx="11" ry="7.5" transform="rotate(-18 ${cx} ${cy})" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2" />`;
+        if (notesList.length === 1) {
+          const stemY2 = n.step < 4 ? cy - 42 : cy + 42;
+          const stemX = n.step < 4 ? cx + 9 : cx - 9;
+          out += `<line x1="${stemX}" y1="${cy}" x2="${stemX}" y2="${stemY2}" stroke="#38BDF8" stroke-width="2.5" />`;
         }
       });
 
-      if (notesToDraw.length > 1) {
-        const minStep = Math.min(...notesToDraw.map(x => x.step));
-        const maxStep = Math.max(...notesToDraw.map(x => x.step));
-        const yBottom = 96 - (minStep * 7);
-        const yTop = 96 - (maxStep * 7);
-        html += `<line x1="234" y1="${yBottom}" x2="234" y2="${yTop - 32}" stroke="#18181B" stroke-width="2.5" />`;
-      }
-
-      svg.innerHTML = html;
+      svg.innerHTML = out;
     }
 
-    // ------------------------------------------------------------------------
-    // GAME STATE & QUESTION GENERATOR
-    // ------------------------------------------------------------------------
-    let currentMode = 'notes';
-    let sessionType = 'practice'; // 'practice' | 'timed'
-    let score = 0;
-    let streak = 0;
-    let timeLeft = 60;
-    let timerInterval = null;
-    let currentQuestion = null;
-    let questionAnswered = false;
-    let selectedScaleMidis = [];
+    function spawnChallenge(mode, autoAudio = true) {
+      turnLocked = false;
+      pickedMidis = [];
+      clearInterval(rhythmLoopTimer);
+      clearKeyColors();
+      document.getElementById('battle-feedback').classList.add('hidden');
 
-    function updateHud() {
-      document.getElementById('hud-score').textContent = score;
-      document.getElementById('hud-streak').textContent = `${streak}🔥`;
+      const staffWrap = document.getElementById('stage-staff-wrap');
+      const chordTray = document.getElementById('stage-chord-tray');
+      const rhythmWrap = document.getElementById('stage-rhythm-wrap');
+      const earWrap = document.getElementById('stage-ear-wrap');
+      const scaleWrap = document.getElementById('stage-scale-wrap');
+      const choicesGrid = document.getElementById('answer-choices-grid');
 
-      const rankEl = document.getElementById('rank-badge');
-      if (bestMusicScore >= 300) {
-        rankEl.textContent = currentLang === 'id' ? '👑 Maestro Harmoni' : '👑 Harmony Maestro';
-      } else if (bestMusicScore >= 150) {
-        rankEl.textContent = currentLang === 'id' ? '🎻 Komposer Muda' : '🎻 Young Composer';
-      } else if (bestMusicScore >= 60) {
-        rankEl.textContent = currentLang === 'id' ? '🎼 Pembaca Partitur' : '🎼 Score Reader';
-      } else {
-        rankEl.textContent = currentLang === 'id' ? '🎵 Pemula Nada' : '🎵 Note Apprentice';
-      }
-    }
-
-    function addScore(basePoints) {
-      streak += 1;
-      const bonus = Math.min(streak - 1, 5) * 2;
-      score += basePoints + bonus;
-      if (score > bestMusicScore) {
-        bestMusicScore = score;
-        syncMusicScoreToCloud();
-      }
-      updateHud();
-    }
-
-    function resetStreak() {
-      streak = 0;
-      updateHud();
-    }
-
-    function showFeedback(isCorrect, title, desc) {
-      const box = document.getElementById('feedback-box');
-      box.classList.remove('hidden', 'bg-[#DCFCE7]', 'bg-[#FEE2E2]');
-      box.classList.add(isCorrect ? 'bg-[#DCFCE7]' : 'bg-[#FEE2E2]');
-      document.getElementById('feedback-title').textContent = title;
-      document.getElementById('feedback-desc').textContent = desc;
-    }
-
-    function shuffle(arr) {
-      return [...arr].sort(() => Math.random() - 0.5);
-    }
-
-    function generateQuestion(autoPlay = true) {
-      questionAnswered = false;
-      selectedScaleMidis = [];
-      clearPianoHighlights();
-      document.getElementById('feedback-box').classList.add('hidden');
-
-      const staffSvg = document.getElementById('staff-svg');
-      const intervalStage = document.getElementById('interval-stage');
-      const scaleStage = document.getElementById('scale-stage');
-      const choicesGrid = document.getElementById('choices-grid');
-
-      staffSvg.classList.add('hidden');
-      intervalStage.classList.add('hidden');
-      scaleStage.classList.add('hidden');
-      choicesGrid.classList.remove('hidden');
+      [staffWrap, chordTray, rhythmWrap, earWrap, scaleWrap, choicesGrid].forEach(el => el.classList.add('hidden'));
       choicesGrid.innerHTML = '';
 
-      // ---------------- MODE 1: SHEET MUSIC NOTES ----------------
-      if (currentMode === 'notes') {
-        staffSvg.classList.remove('hidden');
-        const isTreble = Math.random() > 0.35;
-        const pool = isTreble ? TREBLE_NOTES : BASS_NOTES;
-        const target = pool[Math.floor(Math.random() * pool.length)];
+      // ---------------- MODE: SIGHT-READING ----------------
+      if (mode === 'sight') {
+        staffWrap.classList.remove('hidden');
+        choicesGrid.classList.remove('hidden');
 
-        document.getElementById('question-tag').textContent = isTreble
-          ? (currentLang === 'id' ? 'KUNCI G (TREBLE CLEF)' : 'TREBLE CLEF')
-          : (currentLang === 'id' ? 'KUNCI F (BASS CLEF)' : 'BASS CLEF');
-        document.getElementById('question-title').textContent = currentLang === 'id'
-          ? 'Nada apakah yang ditunjukkan pada garis paranada?'
-          : 'Which note is shown on the musical staff?';
+        const note = TREBLE_POOL[Math.floor(Math.random() * TREBLE_POOL.length)];
+        document.getElementById('challenge-subtitle').textContent = 'KUNCI G (TREBLE CLEF) // BACA PARTITUR';
+        document.getElementById('challenge-prompt').textContent = 'Mainkan nada ini pada piano di bawah (atau pilih tombol nada)!';
+        drawAstralStaff([note]);
 
-        renderStaffSVG(isTreble ? 'treble' : 'bass', [target]);
+        const distractors = [...NOTE_LETTERS].filter(l => l !== note.letter).sort(() => Math.random() - 0.5).slice(0, 3);
+        const options = [note.letter, ...distractors].sort(() => Math.random() - 0.5);
 
-        const distractors = shuffle(NOTE_LETTERS.filter(l => l !== target.letter)).slice(0, 3);
-        const options = shuffle([target.letter, ...distractors]);
-
-        currentQuestion = {
-          type: 'notes',
-          answer: target.letter,
-          target,
-          play: () => playMidiNote(target.midi, 0.85)
+        currentChallenge = {
+          mode: 'sight',
+          answerLetter: note.letter,
+          note,
+          play: () => playPianoNote(note.midi, 0.9)
         };
 
-        options.forEach(letter => {
+        options.forEach(ltr => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.dataset.val = letter;
-          btn.className = 'choice-btn flat-btn bg-white hover:bg-[#FEF3C7] text-zinc-900 font-display font-bold text-base sm:text-lg py-3.5 rounded-2xl cursor-pointer';
-          btn.textContent = formatNoteName(letter);
-          btn.addEventListener('click', () => handleChoiceClick(letter, btn));
+          btn.className = 'btn-astral py-3.5 rounded-2xl font-mono-code font-bold text-base text-white cursor-pointer';
+          btn.textContent = fmtNote(ltr);
+          btn.addEventListener('click', () => {
+            playPianoNote(note.midi, 0.5);
+            evaluateAnswer(ltr === note.letter, `Nada ${fmtNote(note.letter)}${note.oct} berhasil dibunyikan!`, `Posisi garis/spasi paranada Kunci G tersebut adalah ${fmtNote(note.letter)}.`);
+          });
           choicesGrid.appendChild(btn);
         });
 
-        if (autoPlay) setTimeout(() => currentQuestion.play(), 120);
+        if (autoAudio) setTimeout(() => currentChallenge.play(), 150);
       }
 
-      // ---------------- MODE 2: CHORD IDENTIFIER ----------------
-      else if (currentMode === 'chords') {
-        staffSvg.classList.remove('hidden');
-        const chord = CHORD_BANK[Math.floor(Math.random() * CHORD_BANK.length)];
+      // ---------------- MODE: CHORD FORGE ----------------
+      else if (mode === 'chord') {
+        staffWrap.classList.remove('hidden');
+        chordTray.classList.remove('hidden');
 
-        document.getElementById('question-tag').textContent = currentLang === 'id' ? 'AKOR TRIAD (3 NADA)' : 'TRIAD CHORD';
-        document.getElementById('question-title').textContent = currentLang === 'id'
-          ? 'Akor apakah yang terbentuk pada paranada & audio ini?'
-          : 'Which chord is shown and played here?';
+        const chord = CHORD_POOL[Math.floor(Math.random() * CHORD_POOL.length)];
+        document.getElementById('challenge-subtitle').textContent = 'ALKIMIA AKOR // TRIAD 3 NADA';
+        document.getElementById('challenge-prompt').textContent = `Rakit akor ${chord.name} pada tuts piano!`;
 
-        const staffNotes = chord.steps.map((s, i) => ({
-          step: s,
-          accidental: chord.accidentals ? chord.accidentals[i] : ''
-        }));
-        renderStaffSVG('treble', staffNotes);
+        const staffItems = chord.steps.map((s, idx) => ({ step: s, acc: chord.acc ? chord.acc[idx] : '' }));
+        drawAstralStaff(staffItems);
 
-        const correctLabel = currentLang === 'id' ? chord.labelId : chord.labelEn;
-        const otherChords = shuffle(CHORD_BANK.filter(c => c.labelEn !== chord.labelEn))
-          .slice(0, 3)
-          .map(c => (currentLang === 'id' ? c.labelId : c.labelEn));
-        const options = shuffle([correctLabel, ...otherChords]);
-
-        currentQuestion = {
-          type: 'chords',
-          answer: correctLabel,
+        currentChallenge = {
+          mode: 'chord',
           chord,
-          play: () => playChord(chord.midis)
-        };
-
-        options.forEach(label => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.dataset.val = label;
-          btn.className = 'choice-btn flat-btn bg-white hover:bg-[#FEF3C7] text-zinc-900 font-display font-bold text-xs sm:text-sm py-3.5 px-2 rounded-2xl cursor-pointer';
-          btn.textContent = label;
-          btn.addEventListener('click', () => handleChoiceClick(label, btn));
-          choicesGrid.appendChild(btn);
-        });
-
-        if (autoPlay) setTimeout(() => currentQuestion.play(), 120);
-      }
-
-      // ---------------- MODE 3: INTERVAL EAR TRAINING ----------------
-      else if (currentMode === 'intervals') {
-        intervalStage.classList.remove('hidden');
-        const rootMidis = [60, 62, 64, 65, 67]; // C4, D4, E4, F4, G4
-        const rootMidi = rootMidis[Math.floor(Math.random() * rootMidis.length)];
-        const rootName = `${CHROMATIC_NAMES[rootMidi % 12]}4`;
-        const interval = INTERVAL_BANK[Math.floor(Math.random() * INTERVAL_BANK.length)];
-        const targetMidi = rootMidi + interval.semitones;
-        const targetName = `${CHROMATIC_NAMES[targetMidi % 12]}${Math.floor(targetMidi / 12) - 1}`;
-
-        document.getElementById('question-tag').textContent = 'EAR TRAINING • INTERVAL';
-        document.getElementById('question-title').textContent = currentLang === 'id'
-          ? 'Dengarkan 2 nada berikut, berapa jarak intervalnya?'
-          : 'Listen to both notes and identify the interval distance:';
-        document.getElementById('int-root-label').textContent = formatNoteName(rootName);
-        document.getElementById('int-target-label').textContent = '?';
-
-        const correctLabel = currentLang === 'id' ? interval.id : interval.en;
-        const distractors = shuffle(INTERVAL_BANK.filter(x => x.semitones !== interval.semitones))
-          .slice(0, 3)
-          .map(x => (currentLang === 'id' ? x.id : x.en));
-        const options = shuffle([correctLabel, ...distractors]);
-
-        currentQuestion = {
-          type: 'intervals',
-          answer: correctLabel,
-          interval,
-          targetName,
           play: () => {
-            playMidiNote(rootMidi, 0.65, 0);
-            playMidiNote(targetMidi, 0.85, 0.65);
+            const rootMidi = 60 + chord.pcs[0];
+            playArpeggio(chord.pcs.map(pc => {
+              let m = 60 + pc;
+              if (m < rootMidi) m += 12;
+              return m;
+            }));
           }
         };
 
-        options.forEach(label => {
+        renderChordPills();
+        if (autoAudio) setTimeout(() => currentChallenge.play(), 150);
+      }
+
+      // ---------------- MODE: RHYTHM & TEMPO ----------------
+      else if (mode === 'rhythm') {
+        rhythmWrap.classList.remove('hidden');
+        const pat = RHYTHM_POOL[Math.floor(Math.random() * RHYTHM_POOL.length)];
+        rhythmTargetBeats = pat.steps;
+        rhythmUserHits = 0;
+
+        document.getElementById('challenge-subtitle').textContent = 'UJIAN RITME & TEMPO';
+        document.getElementById('challenge-prompt').textContent = `Tirukan pola ${pat.steps.length} ketukan ini!`;
+        document.getElementById('rhythm-title').textContent = `${pat.title} • ${pat.bpm} BPM`;
+        document.getElementById('rhythm-counter').textContent = `Ketukan: 0 / ${pat.steps.length}`;
+
+        const ledGrid = document.getElementById('rhythm-led-grid');
+        ledGrid.innerHTML = Array.from({ length: 8 }, (_, i) => {
+          const isAccent = pat.steps.includes(i);
+          return `
+            <div data-led="${i}" class="h-12 rounded-xl border ${isAccent ? 'border-[#F5C451] bg-[#F5C451]/15' : 'border-white/10 bg-black/40'} flex flex-col items-center justify-center font-mono-code text-xs font-bold transition-all">
+              <span>${i + 1}</span>
+              <span class="text-[9px] text-amber-300">${isAccent ? '●' : '·'}</span>
+            </div>
+          `;
+        }).join('');
+
+        currentChallenge = {
+          mode: 'rhythm',
+          pat,
+          play: () => runRhythmDemo(pat)
+        };
+
+        if (autoAudio) setTimeout(() => runRhythmDemo(pat), 200);
+      }
+
+      // ---------------- MODE: EAR TRAINING ----------------
+      else if (mode === 'ear') {
+        earWrap.classList.remove('hidden');
+        choicesGrid.classList.remove('hidden');
+
+        const roots = [60, 62, 64, 65, 67];
+        const rMidi = roots[Math.floor(Math.random() * roots.length)];
+        const rName = `${CHROMATIC[rMidi % 12]}4`;
+        const iv = INTERVAL_POOL[Math.floor(Math.random() * INTERVAL_POOL.length)];
+        const tMidi = rMidi + iv.semi;
+        const tName = `${CHROMATIC[tMidi % 12]}${Math.floor(tMidi / 12) - 1}`;
+
+        document.getElementById('challenge-subtitle').textContent = 'LABIRIN GEMA // EAR TRAINING';
+        document.getElementById('challenge-prompt').textContent = 'Dengarkan 2 nada berikut, lalu tebak jarak intervalnya!';
+        document.getElementById('ear-note-1').textContent = fmtNote(rName);
+        document.getElementById('ear-note-2').textContent = '?';
+
+        const distractors = INTERVAL_POOL.filter(x => x.semi !== iv.semi).sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.label);
+        const options = [iv.label, ...distractors].sort(() => Math.random() - 0.5);
+
+        currentChallenge = {
+          mode: 'ear',
+          iv,
+          tName,
+          play: () => {
+            playPianoNote(rMidi, 0.65, 0);
+            playPianoNote(tMidi, 0.85, 0.65);
+          }
+        };
+
+        options.forEach(lbl => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.dataset.val = label;
-          btn.className = 'choice-btn flat-btn bg-white hover:bg-[#FEF3C7] text-zinc-900 font-display font-bold text-xs py-3.5 px-2 rounded-2xl cursor-pointer';
-          btn.textContent = label;
-          btn.addEventListener('click', () => handleChoiceClick(label, btn));
+          btn.className = 'btn-astral py-3 px-2 rounded-2xl font-bold text-xs text-white cursor-pointer';
+          btn.textContent = lbl;
+          btn.addEventListener('click', () => {
+            document.getElementById('ear-note-2').textContent = fmtNote(tName);
+            evaluateAnswer(lbl === iv.label, `Tepat! Jaraknya adalah ${iv.label}.`, `Patokan melodi terkenal untuk interval ini: "${iv.song}".`);
+          });
           choicesGrid.appendChild(btn);
         });
 
-        if (autoPlay) setTimeout(() => currentQuestion.play(), 150);
+        if (autoAudio) setTimeout(() => currentChallenge.play(), 180);
       }
 
-      // ---------------- MODE 4: INTERACTIVE SCALE BUILDER ----------------
-      else if (currentMode === 'scales') {
-        scaleStage.classList.remove('hidden');
-        choicesGrid.classList.add('hidden');
+      // ---------------- MODE: SCALE & BOSS BATTLE ----------------
+      else if (mode === 'scale') {
+        scaleWrap.classList.remove('hidden');
+        const sc = SCALE_POOL[Math.floor(Math.random() * SCALE_POOL.length)];
 
-        const scale = SCALE_BANK[Math.floor(Math.random() * SCALE_BANK.length)];
-        const scaleTitle = currentLang === 'id' ? scale.nameId : scale.nameEn;
+        document.getElementById('challenge-subtitle').textContent = isSandboxMode
+          ? 'PEMBANGUN TANGGA NADA'
+          : 'PERTARUNGAN PUNCAK // HANCURKAN PERISAI VOID';
+        document.getElementById('challenge-prompt').textContent = `Tekan ${sc.pcs.length} nada penyusun tangga nada ${sc.name} di piano!`;
+        document.getElementById('scale-formula-pill').textContent = `Rumus: ${sc.formula}`;
 
-        document.getElementById('question-tag').textContent = currentLang === 'id' ? 'RAKIT TANGGA NADA' : 'SCALE BUILDER';
-        document.getElementById('question-title').textContent = currentLang === 'id'
-          ? `Klik ${scale.pitchClasses.length} nada penyusun tangga nada ${scaleTitle} pada piano di bawah!`
-          : `Tap the ${scale.pitchClasses.length} notes of the ${scaleTitle} scale on the piano below!`;
-        document.getElementById('scale-formula-badge').textContent = `${currentLang === 'id' ? 'Rumus' : 'Formula'}: ${scale.formula}`;
-
-        currentQuestion = {
-          type: 'scales',
-          scale,
+        currentChallenge = {
+          mode: 'scale',
+          sc,
           play: () => {
-            let startMidi = 60 + scale.pitchClasses[0];
-            scale.pitchClasses.forEach((pc, idx) => {
+            const root = 60 + sc.pcs[0];
+            sc.pcs.forEach((pc, idx) => {
               let m = 60 + pc;
-              if (m < startMidi) m += 12;
-              playMidiNote(m, 0.45, idx * 0.28, 0.2);
+              if (m < root) m += 12;
+              playPianoNote(m, 0.45, idx * 0.25, 0.2);
             });
           }
         };
 
         renderScaleSlots();
-        if (autoPlay) setTimeout(() => playMidiNote(60 + scale.pitchClasses[0], 0.7), 120);
+        if (autoAudio) setTimeout(() => playPianoNote(60 + sc.pcs[0], 0.7), 150);
       }
     }
 
-    function handleChoiceClick(chosenVal, btnEl) {
-      if (questionAnswered) return;
-      questionAnswered = true;
-
-      const isCorrect = chosenVal === currentQuestion.answer;
-      document.querySelectorAll('.choice-btn').forEach(b => {
-        b.disabled = true;
-        if (b.dataset.val === currentQuestion.answer) {
-          b.classList.remove('bg-white');
-          b.classList.add('bg-[#86EFAC]');
-        } else if (b === btnEl && !isCorrect) {
-          b.classList.remove('bg-white');
-          b.classList.add('bg-[#FCA5A5]');
+    function runRhythmDemo(pat) {
+      clearInterval(rhythmLoopTimer);
+      let step = 0;
+      const intervalMs = Math.round((60 / pat.bpm) * 500); // 8th note pulse
+      rhythmLoopTimer = setInterval(() => {
+        document.querySelectorAll('[data-led]').forEach(el => el.classList.remove('scale-110', 'bg-[#38BDF8]'));
+        const curEl = document.querySelector(`[data-led="${step}"]`);
+        const isHit = pat.steps.includes(step);
+        if (curEl) {
+          curEl.classList.add('scale-110');
+          if (isHit) curEl.classList.add('bg-[#38BDF8]');
         }
-      });
+        playPercussionHit(isHit);
+        step++;
+        if (step >= 8) {
+          clearInterval(rhythmLoopTimer);
+          setTimeout(() => {
+            document.querySelectorAll('[data-led]').forEach(el => el.classList.remove('scale-110', 'bg-[#38BDF8]'));
+          }, 220);
+        }
+      }, intervalMs);
+    }
 
-      if (currentQuestion.type === 'intervals') {
-        document.getElementById('int-target-label').textContent = formatNoteName(currentQuestion.targetName);
+    function triggerRhythmTap() {
+      if (!currentChallenge || currentChallenge.mode !== 'rhythm' || turnLocked) return;
+      const totalNeeded = rhythmTargetBeats.length;
+      const ledIdx = rhythmTargetBeats[rhythmUserHits];
+      const ledEl = document.querySelector(`[data-led="${ledIdx}"]`);
+      if (ledEl) {
+        ledEl.classList.add('bg-[#34D399]', 'scale-105');
       }
+      playPercussionHit(true);
+      rhythmUserHits++;
+      document.getElementById('rhythm-counter').textContent = `Ketukan: ${rhythmUserHits} / ${totalNeeded}`;
 
-      if (isCorrect) {
-        addScore(10);
-      } else {
-        resetStreak();
-      }
-
-      // Build helpful theory explanation
-      let explanation = '';
-      if (currentQuestion.type === 'notes') {
-        const t = currentQuestion.target;
-        explanation = currentLang === 'id'
-          ? `Nada tersebut adalah ${formatNoteName(t.letter)}${t.octave}.`
-          : `That note is ${formatNoteName(t.letter)}${t.octave}.`;
-      } else if (currentQuestion.type === 'chords') {
-        const c = currentQuestion.chord;
-        explanation = `${c.notes.map(formatNoteName).join(' - ')} • ${c.formula}`;
-      } else if (currentQuestion.type === 'intervals') {
-        explanation = currentLang === 'id'
-          ? `Referensi lagu: "${currentQuestion.interval.song}".`
-          : `Song reference: "${currentQuestion.interval.song}".`;
-      }
-
-      showFeedback(
-        isCorrect,
-        isCorrect ? (currentLang === 'id' ? '✅ Tepat Sekali! +10 Poin' : '✅ Spot On! +10 Pts')
-                  : (currentLang === 'id' ? `❌ Kurang Tepat! Jawaban: ${currentQuestion.answer}` : `❌ Not Quite! Answer: ${currentQuestion.answer}`),
-        explanation
-      );
-
-      if (sessionType === 'timed') {
-        setTimeout(() => generateQuestion(true), 950);
+      if (rhythmUserHits >= totalNeeded) {
+        evaluateAnswer(true, 'Ritme Selaras Sempurna!', `Pola ${currentChallenge.pat.title} berhasil kamu mainkan dengan presisi.`);
       }
     }
 
-    // ------------------------------------------------------------------------
-    // SCALE BUILDER LOGIC
-    // ------------------------------------------------------------------------
+    document.getElementById('btn-play-rhythm-demo').addEventListener('click', () => {
+      if (currentChallenge?.mode === 'rhythm') currentChallenge.play();
+    });
+    document.getElementById('btn-tap-rhythm-pad').addEventListener('click', triggerRhythmTap);
+
+    // Chord & Scale Tray Renderers
+    function renderChordPills() {
+      const box = document.getElementById('chord-note-pills');
+      box.innerHTML = [0, 1, 2].map(i => {
+        const m = pickedMidis[i];
+        const lbl = m !== undefined ? fmtNote(CHROMATIC[m % 12]) : '—';
+        return `<span class="w-9 h-9 rounded-xl border ${m !== undefined ? 'border-[#38BDF8] bg-[#38BDF8]/20 text-white' : 'border-white/15 bg-black/40 text-slate-500'} font-mono-code font-bold text-xs flex items-center justify-center">${lbl}</span>`;
+      }).join('');
+    }
+
     function renderScaleSlots() {
-      const container = document.getElementById('scale-slots');
-      if (!currentQuestion || currentQuestion.type !== 'scales') return;
-      const total = currentQuestion.scale.pitchClasses.length;
-      let html = '';
-      for (let i = 0; i < total; i++) {
-        const midi = selectedScaleMidis[i];
-        const label = midi !== undefined ? formatNoteName(CHROMATIC_NAMES[midi % 12]) : `${i + 1}`;
-        html += `
-          <div class="w-11 h-11 rounded-xl border-[3px] border-zinc-900 ${midi !== undefined ? 'bg-[#22D3EE] text-zinc-900' : 'bg-white text-zinc-400'} font-display font-bold text-sm flex items-center justify-center shadow-[2px_2px_0px_#18181B]">
-            ${label}
-          </div>
-        `;
-      }
-      container.innerHTML = html;
+      if (!currentChallenge || currentChallenge.mode !== 'scale') return;
+      const len = currentChallenge.sc.pcs.length;
+      const row = document.getElementById('scale-slots-row');
+      row.innerHTML = Array.from({ length: len }, (_, i) => {
+        const m = pickedMidis[i];
+        const lbl = m !== undefined ? fmtNote(CHROMATIC[m % 12]) : `${i + 1}`;
+        return `<div class="w-10 h-10 rounded-xl border ${m !== undefined ? 'border-[#F5C451] bg-[#F5C451]/20 text-[#F5C451]' : 'border-white/15 bg-black/40 text-slate-500'} font-mono-code font-bold text-xs flex items-center justify-center">${lbl}</div>`;
+      }).join('');
     }
 
-    document.getElementById('btn-scale-reset').addEventListener('click', () => {
-      selectedScaleMidis = [];
-      clearPianoHighlights();
+    document.getElementById('btn-clear-chord').addEventListener('click', () => {
+      pickedMidis = [];
+      clearKeyColors();
+      renderChordPills();
+    });
+
+    document.getElementById('btn-cast-chord').addEventListener('click', () => {
+      if (!currentChallenge || currentChallenge.mode !== 'chord' || turnLocked) return;
+      if (pickedMidis.length < 3) return;
+      playArpeggio(pickedMidis);
+      const chosenSet = new Set(pickedMidis.map(m => m % 12));
+      const req = currentChallenge.chord.pcs;
+      const ok = req.every(pc => chosenSet.has(pc)) && chosenSet.size === 3;
+      evaluateAnswer(ok, `Akor ${currentChallenge.chord.name} Terbentuk!`, `Formula nada penyusun: ${currentChallenge.chord.hint}.`);
+    });
+
+    document.getElementById('btn-clear-scale').addEventListener('click', () => {
+      pickedMidis = [];
+      clearKeyColors();
       renderScaleSlots();
     });
 
-    document.getElementById('btn-scale-check').addEventListener('click', () => {
-      if (!currentQuestion || currentQuestion.type !== 'scales' || questionAnswered) return;
-      const requiredPcs = currentQuestion.scale.pitchClasses;
-      if (selectedScaleMidis.length < requiredPcs.length) {
-        return showToast(currentLang === 'id'
-          ? `⚠️ Pilih ${requiredPcs.length} nada terlebih dahulu pada piano!`
-          : `⚠️ Select all ${requiredPcs.length} notes on the piano first!`);
-      }
+    document.getElementById('btn-cast-scale').addEventListener('click', () => {
+      if (!currentChallenge || currentChallenge.mode !== 'scale' || turnLocked) return;
+      const req = currentChallenge.sc.pcs;
+      if (pickedMidis.length < req.length) return;
+      const chosenSet = new Set(pickedMidis.map(m => m % 12));
+      const ok = req.every(pc => chosenSet.has(pc)) && chosenSet.size === req.length;
+      if (ok) currentChallenge.play();
+      evaluateAnswer(ok, `Tangga Nada ${currentChallenge.sc.name} Terkunci!`, `Susunan nada murni: ${currentChallenge.sc.names.map(fmtNote).join(' - ')}.`);
+    });
 
-      questionAnswered = true;
-      const chosenSet = new Set(selectedScaleMidis.map(m => m % 12));
-      const isCorrect = requiredPcs.every(pc => chosenSet.has(pc)) && chosenSet.size === requiredPcs.length;
+    // Evaluate Turn & Advance Story
+    function evaluateAnswer(isCorrect, headline, detail) {
+      if (turnLocked) return;
+      turnLocked = true;
 
-      document.querySelectorAll('[data-midi]').forEach(keyEl => {
-        const m = Number(keyEl.dataset.midi);
-        const pc = m % 12;
-        if (requiredPcs.includes(pc)) {
-          keyEl.classList.remove('key-selected');
-          keyEl.classList.add('key-correct');
-        } else if (selectedScaleMidis.includes(m)) {
-          keyEl.classList.remove('key-selected');
-          keyEl.classList.add('key-wrong');
-        }
-      });
+      const fbBox = document.getElementById('battle-feedback');
+      fbBox.classList.remove('hidden', 'border-emerald-400/50', 'bg-emerald-950/50', 'border-rose-400/50', 'bg-rose-950/50');
 
       if (isCorrect) {
-        addScore(20);
-        currentQuestion.play();
+        combo++;
+        const gained = 20 + Math.min(combo, 5) * 5;
+        score += gained;
+        if (score > bestMusicScore) {
+          bestMusicScore = score;
+          syncProgressToCloud();
+        }
+
+        fbBox.classList.add('border-emerald-400/50', 'bg-emerald-950/50');
+        document.getElementById('fb-headline').innerHTML = `<span class="text-emerald-300">✦ ${headline} (+${gained} XP)</span>`;
+        document.getElementById('fb-detail').textContent = detail;
+
+        if (!isSandboxMode) {
+          sealsRemaining = Math.max(0, sealsRemaining - 1);
+        }
       } else {
-        resetStreak();
+        combo = 0;
+        const card = document.getElementById('challenge-card');
+        card.classList.remove('shake-fx');
+        void card.offsetWidth;
+        card.classList.add('shake-fx');
+
+        fbBox.classList.add('border-rose-400/50', 'bg-rose-950/50');
+        document.getElementById('fb-headline').innerHTML = `<span class="text-rose-300">✖ Getaran Dissonance! Jawaban belum tepat.</span>`;
+        document.getElementById('fb-detail').textContent = detail;
+
+        if (!isSandboxMode) {
+          playerHp = Math.max(1, playerHp - 1); // Keep playable & encouraging
+        }
       }
 
-      const scaleNotesStr = currentQuestion.scale.noteNames.map(formatNoteName).join(' - ');
-      showFeedback(
-        isCorrect,
-        isCorrect ? (currentLang === 'id' ? '🎉 Tangga Nada Sempurna! +20 Poin' : '🎉 Perfect Scale! +20 Pts')
-                  : (currentLang === 'id' ? '❌ Susunan Nada Belum Tepat' : '❌ Incorrect Scale Notes'),
-        `${currentLang === 'id' ? 'Susunan benar' : 'Correct notes'}: ${scaleNotesStr}`
-      );
+      updateBattleHud();
+    }
+
+    document.getElementById('btn-next-turn').addEventListener('click', () => {
+      if (!isSandboxMode && sealsRemaining <= 0) {
+        const ch = STORY_CHAPTERS[activeChapterIndex];
+        unlockedChapter = Math.max(unlockedChapter, activeChapterIndex + 1);
+        syncProgressToCloud();
+
+        startCutscene(`${ch.code} // SELESAI`, ch.location, ch.outroCutscene, () => {
+          if (activeChapterIndex + 1 < STORY_CHAPTERS.length) {
+            launchChapter(activeChapterIndex + 1);
+          } else {
+            // Completed whole campaign -> return to Title with Grand Virtuoso status
+            showScreen('screen-title');
+          }
+        });
+        return;
+      }
+
+      const modeToUse = isSandboxMode ? sandboxSubMode : STORY_CHAPTERS[activeChapterIndex].mode;
+      spawnChallenge(modeToUse, true);
+    });
+
+    document.getElementById('btn-hear-prompt').addEventListener('click', () => {
+      if (currentChallenge?.play) currentChallenge.play();
+    });
+
+    document.getElementById('btn-reroll-prompt').addEventListener('click', () => {
+      const modeToUse = isSandboxMode ? sandboxSubMode : STORY_CHAPTERS[activeChapterIndex].mode;
+      spawnChallenge(modeToUse, true);
     });
 
     // ------------------------------------------------------------------------
-    // 2-OCTAVE INTERACTIVE PIANO BUILDER (C4 = 60 to B5 = 83)
+    // 9. 2-OCTAVE ASTRAL GRAND PIANO (C4–B5)
     // ------------------------------------------------------------------------
-    const PIANO_KEYS = [
-      { midi: 60, name: 'C4', black: false, kbd: 'A' },
-      { midi: 61, name: 'C#4', black: true, kbd: 'W', afterWhiteIndex: 0 },
-      { midi: 62, name: 'D4', black: false, kbd: 'S' },
-      { midi: 63, name: 'D#4', black: true, kbd: 'E', afterWhiteIndex: 1 },
-      { midi: 64, name: 'E4', black: false, kbd: 'D' },
-      { midi: 65, name: 'F4', black: false, kbd: 'F' },
-      { midi: 66, name: 'F#4', black: true, kbd: 'T', afterWhiteIndex: 3 },
-      { midi: 67, name: 'G4', black: false, kbd: 'G' },
-      { midi: 68, name: 'G#4', black: true, kbd: 'Y', afterWhiteIndex: 4 },
-      { midi: 69, name: 'A4', black: false, kbd: 'H' },
-      { midi: 70, name: 'A#4', black: true, kbd: 'U', afterWhiteIndex: 5 },
-      { midi: 71, name: 'B4', black: false, kbd: 'J' },
-      // Octave 5
-      { midi: 72, name: 'C5', black: false, kbd: 'K' },
-      { midi: 73, name: 'C#5', black: true, kbd: 'O', afterWhiteIndex: 7 },
-      { midi: 74, name: 'D5', black: false, kbd: 'L' },
-      { midi: 75, name: 'D#5', black: true, kbd: 'P', afterWhiteIndex: 8 },
-      { midi: 76, name: 'E5', black: false, kbd: ';' },
+    const PIANO_LAYOUT = [
+      { midi: 60, name: 'C4', black: false, key: 'A' },
+      { midi: 61, name: 'C#4', black: true, key: 'W', after: 0 },
+      { midi: 62, name: 'D4', black: false, key: 'S' },
+      { midi: 63, name: 'D#4', black: true, key: 'E', after: 1 },
+      { midi: 64, name: 'E4', black: false, key: 'D' },
+      { midi: 65, name: 'F4', black: false, key: 'F' },
+      { midi: 66, name: 'F#4', black: true, key: 'T', after: 3 },
+      { midi: 67, name: 'G4', black: false, key: 'G' },
+      { midi: 68, name: 'G#4', black: true, key: 'Y', after: 4 },
+      { midi: 69, name: 'A4', black: false, key: 'H' },
+      { midi: 70, name: 'A#4', black: true, key: 'U', after: 5 },
+      { midi: 71, name: 'B4', black: false, key: 'J' },
+      { midi: 72, name: 'C5', black: false, key: 'K' },
+      { midi: 73, name: 'C#5', black: true, key: 'O', after: 7 },
+      { midi: 74, name: 'D5', black: false, key: 'L' },
+      { midi: 75, name: 'D#5', black: true, key: 'P', after: 8 },
+      { midi: 76, name: 'E5', black: false },
       { midi: 77, name: 'F5', black: false },
-      { midi: 78, name: 'F#5', black: true, afterWhiteIndex: 10 },
+      { midi: 78, name: 'F#5', black: true, after: 10 },
       { midi: 79, name: 'G5', black: false },
-      { midi: 80, name: 'G#5', black: true, afterWhiteIndex: 11 },
+      { midi: 80, name: 'G#5', black: true, after: 11 },
       { midi: 81, name: 'A5', black: false },
-      { midi: 82, name: 'A#5', black: true, afterWhiteIndex: 12 },
+      { midi: 82, name: 'A#5', black: true, after: 12 },
       { midi: 83, name: 'B5', black: false }
     ];
 
-    function buildPiano() {
-      const container = document.getElementById('piano-keyboard');
-      const whiteKeys = PIANO_KEYS.filter(k => !k.black);
-      const blackKeys = PIANO_KEYS.filter(k => k.black);
-      const whiteWidthPct = 100 / whiteKeys.length;
+    function buildAstralPiano() {
+      const bed = document.getElementById('astral-piano-bed');
+      const whites = PIANO_LAYOUT.filter(k => !k.black);
+      const blacks = PIANO_LAYOUT.filter(k => k.black);
+      const wPct = 100 / whites.length;
 
-      let html = `<div class="grid grid-cols-14 h-full w-full gap-1" style="grid-template-columns: repeat(${whiteKeys.length}, minmax(0, 1fr));">`;
-      whiteKeys.forEach(k => {
+      let html = `<div class="grid h-full w-full gap-1" style="grid-template-columns: repeat(${whites.length}, minmax(0, 1fr));">`;
+      whites.forEach(k => {
         html += `
-          <button type="button" data-midi="${k.midi}" data-note="${k.name}" class="piano-white h-full flex flex-col justify-end items-center pb-2.5 cursor-pointer">
-            <span class="key-label font-display font-bold text-xs text-zinc-900">${formatNoteName(k.name)}</span>
-            ${k.kbd ? `<span class="text-[9px] font-bold text-zinc-400 mt-0.5">[${k.kbd}]</span>` : ''}
-          </button>
-        `;
+          <button type="button" data-midi="${k.midi}" data-raw="${k.name}" class="astral-white-key h-full flex flex-col justify-end items-center pb-2.5 cursor-pointer">
+            <span class="tuts-lbl font-mono-code font-bold text-xs">${fmtNote(k.name)}</span>
+            ${k.key ? `<span class="text-[9px] text-slate-400 mt-0.5">[${k.key}]</span>` : ''}
+          </button>`;
       });
       html += `</div>`;
 
-      blackKeys.forEach(k => {
-        const leftPct = (k.afterWhiteIndex + 1) * whiteWidthPct - (whiteWidthPct * 0.32);
-        const widthPct = whiteWidthPct * 0.64;
+      blacks.forEach(k => {
+        const left = (k.after + 1) * wPct - (wPct * 0.32);
+        const width = wPct * 0.64;
         html += `
-          <button type="button" data-midi="${k.midi}" data-note="${k.name}" style="left: ${leftPct}%; width: ${widthPct}%;" class="piano-black absolute top-0 h-[62%] flex flex-col justify-end items-center pb-2 cursor-pointer">
-            <span class="key-label font-display font-bold text-[10px] text-white">${formatNoteName(k.name.replace(/\d/, ''))}</span>
-          </button>
-        `;
+          <button type="button" data-midi="${k.midi}" data-raw="${k.name}" style="left:${left}%; width:${width}%;" class="astral-black-key absolute top-0 h-[61%] flex flex-col justify-end items-center pb-2 cursor-pointer">
+            <span class="tuts-lbl font-mono-code font-bold text-[10px]">${fmtNote(k.name.replace(/\d/, ''))}</span>
+          </button>`;
       });
 
-      container.innerHTML = html;
+      bed.innerHTML = html;
 
-      container.querySelectorAll('[data-midi]').forEach(btn => {
+      bed.querySelectorAll('[data-midi]').forEach(btn => {
         btn.addEventListener('pointerdown', () => {
-          const midi = Number(btn.dataset.midi);
-          handlePianoKeyPress(midi, btn);
+          onPianoKeyTriggered(Number(btn.dataset.midi), btn.dataset.raw, btn);
         });
       });
     }
 
-    function handlePianoKeyPress(midi, btnEl) {
-      playMidiNote(midi, 0.7);
-      if (currentMode === 'scales' && currentQuestion && currentQuestion.type === 'scales' && !questionAnswered) {
-        const maxLen = currentQuestion.scale.pitchClasses.length;
-        const idx = selectedScaleMidis.indexOf(midi);
+    function onPianoKeyTriggered(midi, rawName, btnEl) {
+      playPianoNote(midi, 0.75);
+      document.getElementById('last-played-readout').textContent = `Nada: ${fmtNote(rawName)}`;
+
+      if (!currentChallenge || turnLocked) return;
+
+      // Direct Sight-Reading Answer via Piano Key!
+      if (currentChallenge.mode === 'sight') {
+        const playedBase = rawName.replace(/[#0-9]/g, '');
+        const isSharp = rawName.includes('#');
+        const isCorrect = !isSharp && playedBase === currentChallenge.answerLetter;
+        btnEl?.classList.add(isCorrect ? 'key-good' : 'key-bad');
+        evaluateAnswer(
+          isCorrect,
+          `Nada ${fmtNote(currentChallenge.answerLetter)} Tepat Dimainkan!`,
+          `Kamu menekan tuts ${fmtNote(rawName)} yang selaras dengan garis paranada.`
+        );
+      }
+
+      // Chord Builder Toggle
+      else if (currentChallenge.mode === 'chord') {
+        const idx = pickedMidis.indexOf(midi);
         if (idx !== -1) {
-          selectedScaleMidis.splice(idx, 1);
-          btnEl?.classList.remove('key-selected');
-        } else if (selectedScaleMidis.length < maxLen) {
-          selectedScaleMidis.push(midi);
-          btnEl?.classList.add('key-selected');
+          pickedMidis.splice(idx, 1);
+          btnEl?.classList.remove('key-picked');
+        } else if (pickedMidis.length < 3) {
+          pickedMidis.push(midi);
+          btnEl?.classList.add('key-picked');
+        }
+        renderChordPills();
+      }
+
+      // Scale Builder Toggle
+      else if (currentChallenge.mode === 'scale') {
+        const maxNotes = currentChallenge.sc.pcs.length;
+        const idx = pickedMidis.indexOf(midi);
+        if (idx !== -1) {
+          pickedMidis.splice(idx, 1);
+          btnEl?.classList.remove('key-picked');
+        } else if (pickedMidis.length < maxNotes) {
+          pickedMidis.push(midi);
+          btnEl?.classList.add('key-picked');
         }
         renderScaleSlots();
       }
     }
 
-    function clearPianoHighlights() {
+    function clearKeyColors() {
       document.querySelectorAll('[data-midi]').forEach(el => {
-        el.classList.remove('key-selected', 'key-correct', 'key-wrong');
+        el.classList.remove('key-picked', 'key-good', 'key-bad');
       });
     }
 
-    function renderPianoLabels() {
-      const show = document.getElementById('toggle-key-labels').checked;
+    function refreshPianoLabels() {
+      const show = document.getElementById('chk-piano-labels').checked;
       document.querySelectorAll('[data-midi]').forEach(el => {
-        const rawNote = el.dataset.note;
-        const isBlack = el.classList.contains('piano-black');
-        const labelEl = el.querySelector('.key-label');
-        if (labelEl) {
-          labelEl.classList.toggle('hidden', !show);
-          labelEl.textContent = formatNoteName(isBlack ? rawNote.replace(/\d/, '') : rawNote);
+        const raw = el.dataset.raw;
+        const isBlack = el.classList.contains('astral-black-key');
+        const lbl = el.querySelector('.tuts-lbl');
+        if (lbl) {
+          lbl.classList.toggle('hidden', !show);
+          lbl.textContent = fmtNote(isBlack ? raw.replace(/\d/, '') : raw);
         }
       });
     }
 
-    document.getElementById('toggle-key-labels').addEventListener('change', renderPianoLabels);
+    document.getElementById('chk-piano-labels').addEventListener('change', refreshPianoLabels);
 
-    // Computer Keyboard Support (A S D F G H J K L)
+    document.getElementById('btn-notation-mode').addEventListener('click', (e) => {
+      useSolfege = !useSolfege;
+      e.target.textContent = useSolfege ? 'Do Re Mi' : 'C D E';
+      refreshPianoLabels();
+      if (currentChallenge) {
+        const m = isSandboxMode ? sandboxSubMode : STORY_CHAPTERS[activeChapterIndex].mode;
+        spawnChallenge(m, false);
+      }
+    });
+
+    // Keyboard shortcuts (Piano keys & Spacebar for Rhythm)
     document.addEventListener('keydown', (e) => {
-      if (e.repeat || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-      const key = e.key.toUpperCase();
-      const matched = PIANO_KEYS.find(k => k.kbd === key);
-      if (matched) {
-        const btn = document.querySelector(`[data-midi="${matched.midi}"]`);
-        handlePianoKeyPress(matched.midi, btn);
+      if (e.repeat || ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (e.code === 'Space' && currentChallenge?.mode === 'rhythm' && !document.getElementById('screen-gameplay').classList.contains('hidden')) {
+        e.preventDefault();
+        triggerRhythmTap();
+        return;
+      }
+      const k = e.key.toUpperCase();
+      const found = PIANO_LAYOUT.find(item => item.key === k);
+      if (found) {
+        const btn = document.querySelector(`[data-midi="${found.midi}"]`);
+        onPianoKeyTriggered(found.midi, found.name, btn);
       }
     });
 
     // ------------------------------------------------------------------------
-    // NAVIGATION & SESSION CONTROLS
+    // 10. MODALS, SANDBOX TABS & START TRIGGERS
     // ------------------------------------------------------------------------
-    document.querySelectorAll('.mode-tab').forEach(tab => {
+    document.getElementById('btn-start-story').addEventListener('click', () => {
+      const typed = document.getElementById('input-player-name').value.trim();
+      if (typed) {
+        playerName = typed;
+        localStorage.setItem('symphonia_player_name', playerName);
+      }
+      score = 0;
+      combo = 0;
+      launchChapter(0);
+    });
+
+    document.getElementById('btn-start-sandbox').addEventListener('click', () => {
+      const typed = document.getElementById('input-player-name').value.trim();
+      if (typed) playerName = typed;
+      launchSandbox();
+    });
+
+    document.querySelectorAll('.sb-tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        currentMode = tab.dataset.mode;
-        document.querySelectorAll('.mode-tab').forEach(t => {
-          t.classList.remove('bg-[#FFD166]');
-          t.classList.add('bg-white');
+        sandboxSubMode = tab.dataset.sbMode;
+        document.querySelectorAll('.sb-tab').forEach(t => {
+          t.classList.remove('btn-gold');
+          t.classList.add('btn-astral', 'text-slate-200');
         });
-        tab.classList.remove('bg-white');
-        tab.classList.add('bg-[#FFD166]');
-        generateQuestion(true);
+        tab.classList.remove('btn-astral', 'text-slate-200');
+        tab.classList.add('btn-gold');
+        spawnChallenge(sandboxSubMode, true);
       });
     });
 
-    document.getElementById('btn-session-practice').addEventListener('click', () => {
-      sessionType = 'practice';
-      clearInterval(timerInterval);
-      document.getElementById('timer-pill').classList.add('hidden');
-      showToast(currentLang === 'id' ? '🧘 Mode Latihan Santai aktif!' : '🧘 Practice Mode active!');
+    // Codex & Chapter Drawers
+    document.getElementById('btn-open-codex').addEventListener('click', () => {
+      document.getElementById('modal-codex').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-codex').addEventListener('click', () => {
+      document.getElementById('modal-codex').classList.add('hidden');
     });
 
-    document.getElementById('btn-session-timed').addEventListener('click', () => {
-      sessionType = 'timed';
-      score = 0;
-      streak = 0;
-      timeLeft = 60;
-      updateHud();
-      document.getElementById('hud-timer').textContent = '60';
-      document.getElementById('timer-pill').classList.remove('hidden');
-      generateQuestion(true);
+    document.getElementById('btn-chapter-drawer').addEventListener('click', () => {
+      const list = document.getElementById('chapter-list-container');
+      list.innerHTML = STORY_CHAPTERS.map((ch, i) => `
+        <button type="button" data-jump-ch="${i}" class="btn-astral w-full p-4 rounded-2xl text-left flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <div class="font-mono-code text-[10px] text-[#F5C451] uppercase">${ch.code}</div>
+            <div class="font-serif-epic font-bold text-sm sm:text-base text-white">${ch.title}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${ch.location}</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-amber-400/15 border border-amber-400/30 font-mono-code text-xs font-bold text-amber-300 shrink-0">
+            Mainkan ▸
+          </span>
+        </button>
+      `).join('');
 
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        timeLeft -= 1;
-        document.getElementById('hud-timer').textContent = String(timeLeft);
-        if (timeLeft <= 0) {
-          clearInterval(timerInterval);
-          sessionType = 'practice';
-          document.getElementById('timer-pill').classList.add('hidden');
-          showToast(currentLang === 'id'
-            ? `⏱️ Waktu habis! Skor akhir tantangan: ${score}`
-            : `⏱️ Time's up! Final challenge score: ${score}`);
-        }
-      }, 1000);
+      list.querySelectorAll('[data-jump-ch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('modal-chapters').classList.add('hidden');
+          launchChapter(Number(btn.dataset.jumpCh));
+        });
+      });
+
+      document.getElementById('modal-chapters').classList.remove('hidden');
     });
 
-    document.getElementById('btn-play-audio').addEventListener('click', () => {
-      if (currentQuestion?.play) currentQuestion.play();
+    document.getElementById('btn-close-chapters').addEventListener('click', () => {
+      document.getElementById('modal-chapters').classList.add('hidden');
     });
-    document.getElementById('btn-skip').addEventListener('click', () => generateQuestion(true));
-    document.getElementById('btn-next-question').addEventListener('click', () => generateQuestion(true));
 
-    // Initialize App
-    buildPiano();
-    applyLang(currentLang);
-    updateHud();
-    generateQuestion(false);
+    // Boot Piano
+    buildAstralPiano();
   </script>
 </body>
 </html>
