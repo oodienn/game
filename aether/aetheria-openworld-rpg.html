@@ -1,0 +1,3849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aetheria: Shards of the Realm — Open World Multiplayer RPG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070d19;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-fantasy {
+      font-family: 'Cinzel', serif;
+    }
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .fantasy-panel {
+      background: linear-gradient(145deg, rgba(12, 20, 38, 0.86), rgba(24, 36, 62, 0.78));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .fantasy-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border: 1px solid #fde68a;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fantasy-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 28px rgba(245, 158, 11, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      filter: brightness(1.08);
+    }
+    .fantasy-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+    #damage-vignette {
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 52%, rgba(220, 38, 38, 0.68) 100%);
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.95); }
+      15% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -16px) scale(0.98); }
+    }
+    .toast-anim {
+      animation: floatUpFade 2.8s forwards ease-out;
+    }
+    @keyframes dmgFloat {
+      0% { opacity: 1; transform: translate(-50%, 0px) scale(0.85); }
+      20% { opacity: 1; transform: translate(-50%, -14px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -46px) scale(0.95); }
+    }
+    .floating-dmg {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      animation: dmgFloat 0.95s forwards ease-out;
+      z-index: 25;
+      white-space: nowrap;
+    }
+    .remote-nameplate {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      z-index: 15;
+      text-align: center;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    #touch-joystick-zone {
+      touch-action: none;
+    }
+    .touch-controls-hidden {
+      display: none !important;
+    }
+    #portrait-warning {
+      display: none;
+    }
+    @media screen and (max-width: 767px) and (orientation: portrait) {
+      #portrait-warning.active-warning {
+        display: flex;
+      }
+    }
+    /* Custom thin scrollbar for chat */
+    .chat-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <!-- 3D Canvas injected here -->
+    <div id="canvas-wrapper" class="w-full h-full"></div>
+
+    <!-- Floating World Labels (Remote Players & Damage Popups) -->
+    <div id="world-overlay-layer" class="fixed inset-0 z-15 pointer-events-none overflow-hidden"></div>
+
+    <!-- Red Vignette when taking damage -->
+    <div id="damage-vignette" class="fixed inset-0 z-10"></div>
+
+    <!-- Floating Event Banner -->
+    <div id="event-banner" class="hidden fixed top-16 sm:top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-4 py-2 sm:px-5 sm:py-2.5 rounded-full fantasy-panel text-amber-200 font-semibold text-xs sm:text-sm tracking-wide shadow-lg border border-amber-400/50 text-center max-w-[92vw]">
+      ✨ Mana Crystal Acquired!
+    </div>
+
+    <!-- Portrait Orientation Helper on Mobile -->
+    <div id="portrait-warning" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex-col items-center justify-center p-6 text-center">
+      <div class="text-5xl mb-4 animate-bounce">📱🔄</div>
+      <h3 class="font-fantasy text-xl font-bold text-amber-300 mb-2">Putar Layar HP ke Lanskap</h3>
+      <p class="text-xs text-slate-300 max-w-xs mb-5 leading-relaxed">
+        Untuk pengalaman petualangan Open World 3D, skill RPG, dan kontrol joystick terbaik, miringkan HP kamu ke posisi horizontal (Landscape).
+      </p>
+      <button id="btn-dismiss-portrait" type="button" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs text-slate-200 font-semibold cursor-pointer">
+        Tetap Main Potret
+      </button>
+    </div>
+
+    <!-- ==================== HUD (IN-GAME RPG & MULTIPLAYER UI) ==================== -->
+    <div id="hud" class="hidden fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2 sm:p-4">
+      <!-- Top Bar -->
+      <div class="flex items-start justify-between gap-2">
+        <!-- Top-Left: Hero RPG Profile, HP/MP/XP Bars & Active Quest -->
+        <div class="flex flex-col gap-1.5 sm:gap-2 max-w-[205px] sm:max-w-sm w-full">
+          <div class="fantasy-panel rounded-xl sm:rounded-2xl p-1.5 sm:p-3 pointer-events-auto flex items-center gap-2 sm:gap-3">
+            <!-- Circular Character Portrait -->
+            <button id="hud-avatar-btn" title="Klik untuk ganti foto wajah karakter" class="relative shrink-0 w-10 h-10 sm:w-16 sm:h-16 rounded-full p-0.5 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 shadow-lg cursor-pointer group overflow-hidden">
+              <img id="hud-avatar-img" alt="Hero Avatar" class="w-full h-full object-cover rounded-full bg-slate-800" />
+              <div class="absolute inset-0 bg-slate-950/65 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-[9px] font-bold text-amber-200 rounded-full">
+                📷
+              </div>
+              <span id="hud-level-badge" class="absolute -bottom-0.5 -right-0.5 bg-amber-500 text-slate-950 font-black text-[9px] sm:text-[11px] px-1.5 py-0.2 rounded-full border border-amber-200 shadow">
+                Lv.1
+              </span>
+            </button>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between mb-0.5 gap-1">
+                <span id="hud-hero-name" class="font-fantasy text-amber-300 font-bold text-[10px] sm:text-sm tracking-wider uppercase flex items-center gap-1 truncate">
+                  <span class="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                  Aether Knight
+                </span>
+                <span id="hp-text" class="text-[9px] sm:text-[11px] font-bold text-slate-200 shrink-0">120/120</span>
+              </div>
+              <!-- Health Bar (HP) -->
+              <div class="w-full h-2 sm:h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/80 p-0.5 mb-1">
+                <div id="hp-bar" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-400 rounded-full transition-all duration-150" style="width: 100%;"></div>
+              </div>
+              <!-- Mana Bar (MP) -->
+              <div class="flex items-center justify-between text-[8px] sm:text-[10px] text-sky-200/90 mb-0.5">
+                <span>Mana (MP)</span>
+                <span id="mp-text" class="text-sky-300 font-semibold">100/100</span>
+              </div>
+              <div class="w-full h-1.5 sm:h-2 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/80 p-0.5 mb-1">
+                <div id="stamina-bar" class="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-sky-300 rounded-full transition-all duration-75" style="width: 100%;"></div>
+              </div>
+              <!-- XP Bar -->
+              <div class="w-full h-1 sm:h-1.5 bg-slate-950/90 rounded-full overflow-hidden">
+                <div id="xp-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-full transition-all duration-200" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Active Quest & Biome Card -->
+          <div class="fantasy-panel rounded-xl sm:rounded-2xl px-2 py-1.5 sm:px-3.5 sm:py-2 text-[9px] sm:text-xs pointer-events-auto">
+            <div class="flex items-center justify-between mb-0.5">
+              <span id="biome-indicator" class="text-[8px] sm:text-[10px] uppercase tracking-widest text-emerald-300 font-bold">🌿 Sanctuary Plaza</span>
+              <span id="time-indicator" class="text-[8px] sm:text-[10px] text-amber-200/80 font-semibold">☀️ Siang</span>
+            </div>
+            <div id="quest-objective" class="text-slate-100 font-medium leading-tight sm:leading-snug">
+              Kumpulkan 5 Kristal Mana (0/5) atau bicara ke Elder Lyra.
+            </div>
+          </div>
+
+          <!-- Multiplayer Live Chat Box (Collapsible) -->
+          <div id="chat-panel" class="fantasy-panel rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5 pointer-events-auto hidden sm:flex flex-col gap-1.5 max-w-xs">
+            <div class="flex items-center justify-between text-[10px] text-amber-300 font-bold">
+              <span id="chat-room-label">🌐 World-1 Chat</span>
+              <button id="btn-toggle-chat-size" type="button" class="text-slate-400 hover:text-white px-1 cursor-pointer">_</button>
+            </div>
+            <div id="chat-messages" class="chat-scroll h-20 overflow-y-auto space-y-1 text-[11px] text-slate-200 pr-1">
+              <div class="text-cyan-300/90 italic">Selamat datang di dunia Open World Aetheria!</div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-emote="👋 Halo!" class="quick-emote px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] text-amber-200 cursor-pointer">👋</button>
+              <button type="button" data-emote="⚔️ Ayo lawan Boss!" class="quick-emote px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] text-amber-200 cursor-pointer">⚔️</button>
+              <button type="button" data-emote="💎 Ada Crystal di sini!" class="quick-emote px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] text-amber-200 cursor-pointer">💎</button>
+              <form id="chat-form" class="flex-1 flex gap-1">
+                <input id="chat-input" type="text" maxlength="80" placeholder="Ketik pesan..." class="w-full px-2 py-0.5 rounded bg-slate-900/90 border border-slate-700 text-[11px] text-white focus:outline-none focus:border-amber-400" />
+                <button type="submit" class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold text-[10px] cursor-pointer">Kirim</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-Right: Online Players, Gold, Crystals, PvP Toggle, Radar & Menu -->
+        <div class="flex flex-col items-end gap-1.5 sm:gap-2">
+          <div class="flex flex-wrap justify-end items-center gap-1 sm:gap-1.5 pointer-events-auto">
+            <!-- Online Counter -->
+            <div class="fantasy-panel rounded-xl px-2 py-1 sm:px-3 sm:py-1.5 flex items-center gap-1.5" title="Pemain Online di World ini">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <div>
+                <div class="text-[7px] sm:text-[9px] uppercase tracking-wider text-emerald-300 font-bold">Online</div>
+                <div id="online-count" class="text-[11px] sm:text-sm font-extrabold text-white leading-none">1</div>
+              </div>
+            </div>
+
+            <!-- Gold -->
+            <div class="fantasy-panel rounded-xl px-2 py-1 sm:px-3 sm:py-1.5 flex items-center gap-1">
+              <span class="text-xs sm:text-base">🪙</span>
+              <div>
+                <div class="text-[7px] sm:text-[9px] uppercase tracking-wider text-amber-300 font-bold">Gold</div>
+                <div id="gold-count" class="text-[11px] sm:text-sm font-extrabold text-white leading-none">50</div>
+              </div>
+            </div>
+
+            <!-- Crystals -->
+            <div class="fantasy-panel rounded-xl px-2 py-1 sm:px-3 sm:py-1.5 flex items-center gap-1">
+              <span class="text-xs sm:text-base">💎</span>
+              <div>
+                <div class="text-[7px] sm:text-[9px] uppercase tracking-wider text-cyan-300 font-bold">Shards</div>
+                <div id="crystal-count" class="text-[11px] sm:text-sm font-extrabold text-white leading-none">0 / 5</div>
+              </div>
+            </div>
+
+            <!-- PvP / Co-op Mode Toggle -->
+            <button id="btn-pvp-toggle" title="Ganti Mode Co-op (Damai) atau PvP (Duel)" class="fantasy-panel hover:border-amber-300 rounded-xl px-2 py-1.5 sm:px-2.5 sm:py-2 text-emerald-300 font-bold text-[10px] sm:text-xs transition cursor-pointer">
+              🛡️ Co-op
+            </button>
+
+            <!-- NPC / Upgrade Shop Shortcut -->
+            <button id="btn-open-shop" title="Buka Toko & Upgrade Senjata" class="fantasy-panel hover:border-amber-300 rounded-xl p-1.5 sm:p-2 text-amber-200 text-xs sm:text-sm transition cursor-pointer">
+              ⚒️
+            </button>
+
+            <!-- Mobile Chat Button -->
+            <button id="btn-mobile-chat" title="Buka Chat Multiplayer" class="sm:hidden fantasy-panel rounded-xl p-1.5 text-cyan-200 text-xs transition cursor-pointer">
+              💬
+            </button>
+
+            <!-- Sound & Help -->
+            <button id="btn-audio" title="Toggle Sound" class="fantasy-panel hover:border-amber-300 rounded-xl p-1.5 sm:p-2 text-amber-200 text-xs sm:text-sm transition cursor-pointer">
+              🔊
+            </button>
+            <button id="btn-help" title="Panduan RPG" class="fantasy-panel hover:border-amber-300 rounded-xl p-1.5 sm:p-2 text-amber-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+              ?
+            </button>
+          </div>
+
+          <!-- Mini Radar / Compass -->
+          <div class="fantasy-panel rounded-full p-1 sm:p-1.5 relative w-16 h-16 sm:w-28 sm:h-28 flex items-center justify-center shadow-xl">
+            <canvas id="radar-canvas" width="112" height="112" class="w-full h-full rounded-full"></canvas>
+            <span class="hidden sm:inline-block absolute -bottom-5 text-[10px] font-semibold tracking-wider text-amber-200/90 bg-slate-900/80 px-2 py-0.5 rounded-full border border-amber-500/30">WORLD RADAR</span>
+          </div>
+
+          <!-- Quick Potions Bar -->
+          <div class="flex items-center gap-1.5 pointer-events-auto mt-0 sm:mt-4">
+            <button id="btn-hp-potion" class="fantasy-panel hover:border-rose-400 rounded-xl px-2 py-1 flex items-center gap-1 text-[10px] sm:text-xs text-rose-200 font-bold cursor-pointer active:scale-95">
+              <span>🧪</span>
+              <span id="hp-potion-count">2</span>
+              <span class="hidden md:inline text-[9px] text-slate-400">[3]</span>
+            </button>
+            <button id="btn-mp-potion" class="fantasy-panel hover:border-sky-400 rounded-xl px-2 py-1 flex items-center gap-1 text-[10px] sm:text-xs text-sky-200 font-bold cursor-pointer active:scale-95">
+              <span>💧</span>
+              <span id="mp-potion-count">2</span>
+              <span class="hidden md:inline text-[9px] text-slate-400">[4]</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Prompt: Nearby NPC / Chest Interaction -->
+      <div id="interact-prompt" class="hidden mx-auto pointer-events-auto">
+        <button id="btn-interact" class="fantasy-btn px-4 py-2 rounded-full text-slate-950 font-extrabold text-xs sm:text-sm tracking-wide shadow-xl cursor-pointer flex items-center gap-2">
+          <span>💬</span>
+          <span id="interact-label">Bicara dengan Elder Lyra [E]</span>
+        </button>
+      </div>
+
+      <!-- Bottom Bar: Mobile Joystick, RPG Skill Bar & Back Button -->
+      <div class="w-full flex items-end justify-between gap-2">
+        <!-- Left Bottom: Mobile Virtual Joystick + Back Button -->
+        <div class="flex flex-col items-start gap-2 pointer-events-auto">
+          <div id="touch-joystick-zone" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-slate-900/55 border-2 border-amber-400/40 backdrop-blur-sm flex items-center justify-center">
+            <div id="touch-joystick-knob" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-400/85 border border-amber-200 shadow-lg transform translate-x-0 translate-y-0"></div>
+          </div>
+
+          <a href="../index.html" class="fantasy-panel hover:border-amber-300 rounded-xl px-3 py-1.5 text-amber-200 font-bold text-xs no-underline flex items-center gap-1.5 transition">
+            <span>←</span>
+            <span>Keluar</span>
+          </a>
+        </div>
+
+        <!-- Desktop RPG Skill & Controls Bar -->
+        <div id="desktop-controls-hint" class="hidden md:flex mx-auto fantasy-panel rounded-2xl px-4 py-2 items-center gap-3 text-xs text-slate-200">
+          <button id="desk-skill-slash" class="flex flex-col items-center px-2.5 py-1 rounded-xl bg-slate-900/80 border border-amber-400/50 hover:border-amber-300 cursor-pointer">
+            <span class="text-amber-300 font-bold">⚔️ Slash</span>
+            <span class="text-[10px] text-slate-400">Klik / F</span>
+          </button>
+          <button id="desk-skill-fire" class="flex flex-col items-center px-2.5 py-1 rounded-xl bg-slate-900/80 border border-orange-400/50 hover:border-orange-300 cursor-pointer">
+            <span class="text-orange-300 font-bold">🔥 Aether Fire</span>
+            <span class="text-[10px] text-slate-400">[1] 15 MP</span>
+          </button>
+          <button id="desk-skill-nova" class="flex flex-col items-center px-2.5 py-1 rounded-xl bg-slate-900/80 border border-cyan-400/50 hover:border-cyan-300 cursor-pointer">
+            <span class="text-cyan-300 font-bold">✨ Nova Heal</span>
+            <span class="text-[10px] text-slate-400">[2] 30 MP</span>
+          </button>
+          <div class="h-7 w-px bg-slate-700"></div>
+          <div class="text-[11px] text-slate-300 space-y-0.5">
+            <div><kbd class="px-1 bg-slate-800 rounded text-amber-300">WASD</kbd> Gerak • <kbd class="px-1 bg-slate-800 rounded text-amber-300">Space</kbd> Lompat</div>
+            <div><kbd class="px-1 bg-slate-800 rounded text-amber-300">Shift</kbd> Dash • <kbd class="px-1 bg-slate-800 rounded text-amber-300">Drag</kbd> Kamera</div>
+          </div>
+        </div>
+
+        <!-- Mobile RPG Action & Skill Buttons -->
+        <div id="mobile-action-buttons" class="pointer-events-auto flex items-end gap-1.5 sm:gap-2">
+          <div class="flex flex-col gap-1.5">
+            <button id="btn-mobile-nova" class="w-10 h-10 rounded-full bg-cyan-600/90 border border-cyan-200 text-white font-bold text-[9px] shadow-lg active:scale-90 flex flex-col items-center justify-center leading-tight">
+              <span>✨</span><span>NOVA</span>
+            </button>
+            <button id="btn-mobile-dash" class="w-10 h-10 rounded-full bg-sky-600/90 border border-sky-200 text-white font-bold text-[9px] shadow-lg active:scale-90">
+              DASH
+            </button>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <button id="btn-mobile-fire" class="w-11 h-11 rounded-full bg-orange-600/90 border border-orange-200 text-white font-bold text-[9px] shadow-lg active:scale-90 flex flex-col items-center justify-center leading-tight">
+              <span>🔥</span><span>FIRE</span>
+            </button>
+            <button id="btn-mobile-jump" class="w-11 h-11 rounded-full bg-emerald-600/90 border border-emerald-200 text-white font-bold text-[9px] shadow-lg active:scale-90">
+              JUMP
+            </button>
+          </div>
+          <button id="btn-mobile-attack" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-amber-100 text-slate-950 font-black text-xs shadow-xl active:scale-90">
+            SLASH
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== START SCREEN OVERLAY ==================== -->
+    <div id="start-screen" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm overflow-y-auto">
+      <div class="fantasy-panel rounded-3xl max-w-xl w-full p-5 sm:p-7 text-center relative my-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] sm:text-xs font-bold tracking-widest uppercase mb-1.5">
+          <span>🌐 Multiplayer Open World RPG</span>
+        </div>
+        <h1 class="font-fantasy text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-600 drop-shadow mb-0.5">
+          AETHERIA
+        </h1>
+        <p class="font-fantasy text-[10px] sm:text-sm tracking-[0.22em] text-cyan-300 uppercase mb-3">
+          Shards of the Realm • Online Edition
+        </p>
+
+        <!-- Account Sync Status & Direct Login/Logout Trigger -->
+        <div id="game-auth-badge" class="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-cyan-400/40 text-[11px] text-cyan-200 mb-3">
+          <span id="game-auth-status">👤 Mode Tamu</span>
+          <button id="btn-open-game-auth" type="button" class="px-2.5 py-0.5 rounded-full bg-cyan-500/25 hover:bg-cyan-500/45 border border-cyan-400/60 text-cyan-100 font-bold cursor-pointer transition">
+            Login / Daftar
+          </button>
+        </div>
+
+        <!-- Custom Hero Name & Multiplayer World Channel -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3 text-left">
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-2.5">
+            <label for="hero-name-input" class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">Nama Karakter</label>
+            <input id="hero-name-input" type="text" maxlength="18" placeholder="Aether Knight" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:border-amber-400" />
+          </div>
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-2.5">
+            <label for="world-room-input" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Server / Kode Room Mabar</label>
+            <div class="flex gap-1.5">
+              <input id="world-room-input" type="text" maxlength="20" value="World-1" placeholder="World-1" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-emerald-200 text-xs font-bold focus:outline-none focus:border-emerald-400" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Face / Avatar Preview & Photo Uploader -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 bg-slate-900/75 border border-amber-400/30 rounded-2xl p-3 mb-3.5">
+          <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 shadow-lg shrink-0">
+            <img id="start-avatar-preview" alt="Preview Karakter" class="w-full h-full object-cover rounded-full bg-slate-800" />
+          </div>
+          <div class="text-center sm:text-left">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Wajah Karakter 3D (Tampil ke Pemain Lain)</div>
+            <p class="text-[11px] text-slate-300 leading-snug mb-2">
+              Unggah fotomu agar wajah asli menempel langsung di karakter 3D dan terlihat oleh teman mabar!
+            </p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <label for="face-photo-input" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 text-[11px] font-semibold cursor-pointer transition">
+                📷 Upload / Ganti Foto
+              </label>
+              <button id="btn-reset-face" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[11px] cursor-pointer transition">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <input id="face-photo-input" type="file" accept="image/*" class="hidden" />
+
+        <div class="grid grid-cols-2 gap-1.5 text-left text-[11px] text-slate-200 bg-slate-900/65 p-2.5 rounded-2xl border border-slate-700/70 mb-4">
+          <div><span class="text-amber-400 font-bold">Open World:</span> 4 Bioma, Siang/Malam & Peti</div>
+          <div><span class="text-emerald-400 font-bold">Multiplayer:</span> Mabar Real-Time, Chat & PvP</div>
+          <div><span class="text-orange-400 font-bold">RPG Skill:</span> Slash, Fireball, Nova Heal</div>
+          <div><span class="text-cyan-400 font-bold">Upgrade:</span> Naik Level & Tempa Pedang</div>
+        </div>
+
+        <button id="btn-start" class="fantasy-btn w-full py-3.5 px-6 rounded-2xl text-slate-950 font-fantasy font-black text-base sm:text-lg tracking-wider uppercase cursor-pointer">
+          Masuk ke Dunia Aetheria
+        </button>
+
+        <div class="mt-3">
+          <a href="../index.html" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-amber-300 transition no-underline">
+            <span>←</span>
+            <span>Kembali ke Halaman Utama</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== NPC & BLACKSMITH UPGRADE MODAL ==================== -->
+    <div id="npc-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+      <div class="fantasy-panel rounded-3xl max-w-lg w-full p-6 text-left">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-3xl">🧙‍♀️</span>
+            <div>
+              <h2 class="font-fantasy text-xl font-bold text-amber-300">Elder Lyra — Penjaga Sanctuary</h2>
+              <p class="text-xs text-emerald-300">Gold Kamu: <span id="shop-gold-display" class="font-extrabold">50</span> 🪙</p>
+            </div>
+          </div>
+          <button id="btn-close-npc" class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold cursor-pointer">✕</button>
+        </div>
+
+        <p class="text-xs text-slate-300 bg-slate-900/75 border border-slate-700/80 rounded-2xl p-3 mb-4 leading-relaxed">
+          "Selamat datang, Petualang! Jelajahi hutan Sakura, puncak Frostwind, dan gurun Ember. Kumpulkan 5 Mana Shard atau kalahkan penjaga untuk memperkuat pedangmu."
+        </p>
+
+        <div class="space-y-2.5 mb-4">
+          <!-- Free Heal -->
+          <div class="flex items-center justify-between bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-3">
+            <div>
+              <div class="text-xs font-bold text-emerald-300">💚 Restorasi Sanctuary</div>
+              <div class="text-[11px] text-slate-400">Pulihkan HP & MP hingga penuh secara gratis.</div>
+            </div>
+            <button id="btn-npc-heal" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+              Pulihkan
+            </button>
+          </div>
+
+          <!-- Weapon Upgrade -->
+          <div class="flex items-center justify-between bg-slate-900/80 border border-amber-500/30 rounded-2xl p-3">
+            <div>
+              <div id="weapon-upgrade-title" class="text-xs font-bold text-amber-300">⚔️ Tempa Pedang (Tier 1 → Tier 2)</div>
+              <div id="weapon-upgrade-desc" class="text-[11px] text-slate-400">Meningkatkan +15 Attack Damage & aura bilah baru.</div>
+            </div>
+            <button id="btn-upgrade-weapon" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer shrink-0">
+              100 🪙
+            </button>
+          </div>
+
+          <!-- Buy Potions -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-buy-hp-pot" class="flex items-center justify-between bg-slate-900/80 hover:border-rose-400 border border-slate-700 rounded-2xl p-2.5 text-left cursor-pointer">
+              <div>
+                <div class="text-xs font-bold text-rose-300">🧪 HP Potion</div>
+                <div class="text-[10px] text-slate-400">+60 HP instan</div>
+              </div>
+              <span class="px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-200 font-bold text-[11px]">25 🪙</span>
+            </button>
+            <button id="btn-buy-mp-pot" class="flex items-center justify-between bg-slate-900/80 hover:border-sky-400 border border-slate-700 rounded-2xl p-2.5 text-left cursor-pointer">
+              <div>
+                <div class="text-xs font-bold text-sky-300">💧 MP Elixir</div>
+                <div class="text-[10px] text-slate-400">+60 MP instan</div>
+              </div>
+              <span class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 font-bold text-[11px]">25 🪙</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-close-npc-bottom" class="fantasy-btn w-full py-2.5 rounded-xl text-slate-950 font-bold text-xs uppercase tracking-wider cursor-pointer">
+          Kembali Bertualang
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== IN-GAME LOGIN / REGISTER MODAL ==================== -->
+    <div id="game-auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+      <div class="fantasy-panel rounded-3xl max-w-md w-full p-6 text-left">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="game-auth-title" class="font-fantasy text-xl font-bold text-amber-300">Masuk ke Akun Aetheria</h2>
+          <button id="btn-close-game-auth" type="button" class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900/90 border border-slate-700 rounded-2xl mb-4">
+          <button id="game-tab-login" type="button" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer transition">
+            Masuk (Login)
+          </button>
+          <button id="game-tab-register" type="button" class="py-2 rounded-xl text-slate-300 font-bold text-xs cursor-pointer transition">
+            Daftar Baru
+          </button>
+        </div>
+
+        <form id="game-auth-form" class="space-y-3">
+          <div id="game-auth-name-group" class="hidden">
+            <label class="block text-[11px] font-bold uppercase text-amber-200/80 mb-1">Nama Petualang</label>
+            <input id="game-auth-name" type="text" placeholder="Contoh: Aether Knight" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-amber-200/80 mb-1">Email</label>
+            <input id="game-auth-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-amber-200/80 mb-1">Password</label>
+            <input id="game-auth-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div id="game-auth-error" class="hidden text-xs font-semibold text-rose-300 bg-rose-950/80 border border-rose-500/60 rounded-xl p-2.5"></div>
+          <button id="game-auth-submit" type="submit" class="fantasy-btn w-full py-3 rounded-xl text-slate-950 font-fantasy font-black text-sm uppercase tracking-wider cursor-pointer">
+            Masuk Sekarang
+          </button>
+        </form>
+
+        <div class="relative my-4 text-center">
+          <div class="border-t border-slate-700"></div>
+          <span class="bg-slate-900 px-3 text-[11px] font-bold text-slate-400 uppercase -top-2.5 relative rounded-full">atau</span>
+        </div>
+
+        <button id="btn-game-google-login" type="button" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 shadow transition">
+          <span>🌐</span>
+          <span>Lanjutkan dengan Google</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== HELP MODAL ==================== -->
+    <div id="help-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+      <div class="fantasy-panel rounded-3xl max-w-md w-full p-6 text-center">
+        <h2 class="font-fantasy text-2xl font-bold text-amber-300 mb-3">Panduan Open World RPG</h2>
+        <div class="space-y-2 text-left text-xs sm:text-sm text-slate-200 bg-slate-900/70 p-4 rounded-2xl border border-slate-700 mb-5">
+          <p>• <strong class="text-emerald-300">Multiplayer Real-Time:</strong> Pemain dengan <em>Kode Room</em> yang sama otomatis muncul di dunia 3D! Gunakan tombol <strong>🛡️ Co-op / ⚔️ PvP</strong> di kanan atas untuk mode damai atau duel.</p>
+          <p>• <strong class="text-amber-300">4 Bioma & Peti Harta:</strong> Jelajahi Sanctuary (tengah), Hutan Sakura (barat), Pegunungan Es Frostwind (utara), dan Gurun Lava Ember (timur).</p>
+          <p>• <strong class="text-orange-300">Skill RPG:</strong> <strong>Slash</strong> (Klik/F), <strong>Aether Fire</strong> (Tombol 1), <strong>Nova Heal</strong> (Tombol 2), dan <strong>Potion</strong> (Tombol 3 & 4).</p>
+          <p>• <strong class="text-cyan-300">Upgrade & Misi:</strong> Temui <strong>Elder Lyra</strong> di Sanctuary (atau klik ikon ⚒️) untuk memulihkan HP/MP dan menempa pedangmu.</p>
+        </div>
+        <button id="btn-close-help" class="fantasy-btn w-full py-3 rounded-xl text-slate-950 font-bold uppercase tracking-wider cursor-pointer">
+          Lanjutkan Bermain
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== PORTAL VICTORY / RESPAWN MODAL ==================== -->
+    <div id="end-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+      <div class="fantasy-panel rounded-3xl max-w-md w-full p-7 text-center">
+        <div id="end-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-3 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+          Quest Completed
+        </div>
+        <h2 id="end-title" class="font-fantasy text-3xl sm:text-4xl font-black text-amber-300 mb-2">
+          AETHERIA RESTORED!
+        </h2>
+        <p id="end-desc" class="text-slate-300 text-sm mb-5">
+          Portal Kuno telah aktif! Kamu bisa terus menjelajahi dunia Open World atau mereset misi kristal.
+        </p>
+        <div class="flex justify-around bg-slate-900/70 rounded-2xl p-3.5 border border-slate-700 mb-5">
+          <div>
+            <div class="text-xs text-slate-400">Level</div>
+            <div id="end-level" class="text-lg font-extrabold text-amber-300">Lv.1</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Enemies Slain</div>
+            <div id="end-kills" class="text-lg font-extrabold text-rose-400">0</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Gold</div>
+            <div id="end-gold" class="text-lg font-extrabold text-yellow-300">0</div>
+          </div>
+        </div>
+        <div class="flex gap-2.5">
+          <button id="btn-continue-roam" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/50 text-cyan-200 font-bold text-xs sm:text-sm uppercase tracking-wider cursor-pointer">
+            Lanjut Jelajah
+          </button>
+          <button id="btn-restart" class="flex-1 fantasy-btn py-3 rounded-2xl text-slate-950 font-fantasy font-black text-xs sm:text-sm uppercase tracking-wider cursor-pointer">
+            Bangkit / Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE AUTH, CLOUD SAVE & REAL-TIME MULTIPLAYER ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      GoogleAuthProvider,
+      signOut,
+      onAuthStateChanged,
+      updateProfile,
+      signInWithCustomToken
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      addDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      limit
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const defaultFirebaseConfig = {
+      apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
+      authDomain: "aetheria-4a824.firebaseapp.com",
+      projectId: "aetheria-4a824",
+      storageBucket: "aetheria-4a824.firebasestorage.app",
+      messagingSenderId: "446418389094",
+      appId: "1:446418389094:web:d167915d258facbbbac5a7"
+    };
+
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : defaultFirebaseConfig;
+    const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'aetheria-web-portal';
+    const safeAppId = String(rawAppId).split('/')[0] || 'aetheria-web-portal';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let activeUser = null;
+    const sessionGuestId = 'guest_' + Math.random().toString(36).substring(2, 10);
+    let userCloudProfile = {
+      name: 'Aether Knight',
+      avatarDataUrl: '',
+      level: 1,
+      xp: 0,
+      gold: 50,
+      weaponTier: 1,
+      totalKills: 0
+    };
+    let isGameRegisterMode = false;
+
+    function getCurrentPlayerId() {
+      return (activeUser && !activeUser.isAnonymous) ? activeUser.uid : sessionGuestId;
+    }
+
+    function getUserProfileDocRef(uid) {
+      return doc(db, 'artifacts', safeAppId, 'users', uid, 'profile', 'main');
+    }
+
+    function translateFirebaseError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return 'Email atau password salah. Silakan periksa kembali.';
+      }
+      if (code === 'auth/email-already-in-use') {
+        return 'Email ini sudah terdaftar. Silakan pilih tab Masuk (Login).';
+      }
+      if (code === 'auth/weak-password') {
+        return 'Password terlalu lemah (minimal 6 karakter).';
+      }
+      if (code === 'auth/unauthorized-domain') {
+        return 'Domain website ini belum ditambahkan ke Authorized Domains di Firebase Console.';
+      }
+      return err?.message || 'Gagal memproses akun. Periksa koneksi internetmu.';
+    }
+
+    async function syncGameCloudProfile(user) {
+      const statusEl = document.getElementById('game-auth-status');
+      const authActionBtn = document.getElementById('btn-open-game-auth');
+      const nameInput = document.getElementById('hero-name-input');
+
+      if (!user || user.isAnonymous) {
+        statusEl.textContent = '👤 Mode Tamu';
+        authActionBtn.textContent = 'Login / Daftar';
+        return;
+      }
+
+      const fallbackName = user.displayName || (user.email ? user.email.split('@')[0] : 'Aether Knight');
+      userCloudProfile.name = fallbackName;
+      statusEl.textContent = `☁️ ${fallbackName}`;
+      authActionBtn.textContent = 'Keluar';
+      if (nameInput && !nameInput.value) nameInput.value = fallbackName;
+
+      try {
+        const snap = await getDoc(getUserProfileDocRef(user.uid));
+        if (snap.exists()) {
+          userCloudProfile = { ...userCloudProfile, ...snap.data() };
+          statusEl.textContent = `☁️ ${userCloudProfile.name}`;
+          if (nameInput) nameInput.value = userCloudProfile.name;
+          if (window.loadRpgStatsFromCloud) {
+            window.loadRpgStatsFromCloud(userCloudProfile);
+          }
+          if (userCloudProfile.avatarDataUrl && window.applyCustomFaceFromUrl) {
+            window.applyCustomFaceFromUrl(userCloudProfile.avatarDataUrl);
+          }
+        }
+      } catch (err) {
+        if (err?.code !== 'permission-denied') {
+          console.warn('Info profil cloud:', err.message);
+        }
+      }
+    }
+
+    window.saveRpgProgressToCloud = async function(stats) {
+      if (!activeUser || activeUser.isAnonymous) return;
+      try {
+        await setDoc(getUserProfileDocRef(activeUser.uid), {
+          name: stats.name,
+          level: stats.level,
+          xp: stats.xp,
+          gold: stats.gold,
+          weaponTier: stats.weaponTier,
+          totalKills: stats.kills,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (_) {}
+    };
+
+    window.saveAvatarToCloud = async function(dataUrl) {
+      userCloudProfile.avatarDataUrl = dataUrl;
+      if (!activeUser || activeUser.isAnonymous) return;
+      try {
+        await setDoc(getUserProfileDocRef(activeUser.uid), {
+          avatarDataUrl: dataUrl,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (_) {}
+    };
+
+    // ==================== MULTIPLAYER SYNC ENGINE ====================
+    let unsubPlayers = null;
+    let unsubChat = null;
+    let unsubHits = null;
+    let mpSyncInterval = null;
+    let activeRoomId = 'World-1';
+    let lastAvatarBroadcasted = '';
+    const processedHitIds = new Set();
+
+    function sanitizeRoomId(raw) {
+      return (raw || 'World-1').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20) || 'World-1';
+    }
+
+    window.startMultiplayerSession = function(roomInput, heroName) {
+      stopMultiplayerSession();
+      activeRoomId = sanitizeRoomId(roomInput);
+      const myId = getCurrentPlayerId();
+      document.getElementById('chat-room-label').textContent = `🌐 ${activeRoomId} Chat`;
+
+      const playersCol = collection(db, 'artifacts', safeAppId, 'public', 'data', 'worlds', activeRoomId, 'players');
+      const chatCol = collection(db, 'artifacts', safeAppId, 'public', 'data', 'worlds', activeRoomId, 'chat');
+      const hitsCol = collection(db, 'artifacts', safeAppId, 'public', 'data', 'worlds', activeRoomId, 'hits');
+
+      // 1. Listen to all players in this world
+      unsubPlayers = onSnapshot(playersCol, (snapshot) => {
+        const now = Date.now();
+        const activeIds = new Set();
+        let onlineCounter = 1; // self
+
+        snapshot.forEach((docSnap) => {
+          const pid = docSnap.id;
+          if (pid === myId) return;
+          const data = docSnap.data();
+          if (!data || (now - (data.lastSeen || 0) > 16000)) return;
+
+          activeIds.add(pid);
+          onlineCounter++;
+          if (window.updateRemotePlayer) {
+            window.updateRemotePlayer(pid, data);
+          }
+        });
+
+        document.getElementById('online-count').textContent = String(onlineCounter);
+        if (window.cleanupRemotePlayers) {
+          window.cleanupRemotePlayers(activeIds);
+        }
+      }, (err) => {
+        console.warn('Multiplayer sync info:', err.message);
+      });
+
+      // 2. Listen to World Chat
+      const chatQuery = query(chatCol, orderBy('timestamp', 'desc'), limit(18));
+      unsubChat = onSnapshot(chatQuery, (snapshot) => {
+        const msgs = [];
+        snapshot.forEach((d) => msgs.push(d.data()));
+        msgs.reverse();
+        const box = document.getElementById('chat-messages');
+        if (!box) return;
+        box.innerHTML = msgs.map(m => {
+          const safeSender = String(m.sender || 'Hero').replace(/</g, '&lt;');
+          const safeText = String(m.text || '').replace(/</g, '&lt;');
+          return `<div><span class="text-amber-300 font-bold">[${safeSender}]:</span> <span class="text-slate-100">${safeText}</span></div>`;
+        }).join('') || '<div class="text-cyan-300/80 italic">Belum ada pesan. Sapa pemain lain!</div>';
+        box.scrollTop = box.scrollHeight;
+      }, () => {});
+
+      // 3. Listen to PvP Hits directed at me
+      unsubHits = onSnapshot(hitsCol, (snapshot) => {
+        const now = Date.now();
+        snapshot.docChanges().forEach((change) => {
+          if (change.type === 'added') {
+            const hitId = change.doc.id;
+            const hit = change.doc.data();
+            if (processedHitIds.has(hitId)) return;
+            processedHitIds.add(hitId);
+            if (hit.targetId === myId && (now - (hit.timestamp || 0) < 6000)) {
+              if (window.receivePvpDamage) {
+                window.receivePvpDamage(hit.damage || 15, hit.attackerName || 'Pemain');
+              }
+            }
+          }
+        });
+      }, () => {});
+
+      // 4. Broadcast my position & RPG state every 130ms
+      const myDocRef = doc(db, 'artifacts', safeAppId, 'public', 'data', 'worlds', activeRoomId, 'players', myId);
+      mpSyncInterval = setInterval(() => {
+        if (!window.getLocalPlayerNetState) return;
+        const state = window.getLocalPlayerNetState();
+        if (!state) return;
+
+        const payload = {
+          name: heroName || state.name,
+          x: Math.round(state.x * 100) / 100,
+          y: Math.round(state.y * 100) / 100,
+          z: Math.round(state.z * 100) / 100,
+          ry: Math.round(state.ry * 100) / 100,
+          hp: Math.ceil(state.hp),
+          maxHp: Math.ceil(state.maxHp),
+          level: state.level,
+          weaponTier: state.weaponTier,
+          pvp: state.pvp,
+          moving: state.moving,
+          attacking: state.attacking,
+          skillType: state.skillType || '',
+          lastSeen: Date.now()
+        };
+
+        // Only include avatarDataUrl when it changes to keep network super fast
+        if (state.avatarDataUrl && state.avatarDataUrl !== lastAvatarBroadcasted) {
+          payload.avatarDataUrl = state.avatarDataUrl;
+          lastAvatarBroadcasted = state.avatarDataUrl;
+        }
+
+        setDoc(myDocRef, payload, { merge: true }).catch(() => {});
+      }, 130);
+
+      // Clean up presence on tab close
+      window.addEventListener('beforeunload', () => {
+        deleteDoc(myDocRef).catch(() => {});
+      });
+    };
+
+    function stopMultiplayerSession() {
+      if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
+      if (unsubChat) { unsubChat(); unsubChat = null; }
+      if (unsubHits) { unsubHits(); unsubHits = null; }
+      if (mpSyncInterval) { clearInterval(mpSyncInterval); mpSyncInterval = null; }
+    }
+
+    window.sendWorldChatMessage = async function(text) {
+      const clean = (text || '').trim().slice(0, 80);
+      if (!clean) return;
+      const state = window.getLocalPlayerNetState ? window.getLocalPlayerNetState() : { name: 'Hero' };
+      const chatCol = collection(db, 'artifacts', safeAppId, 'public', 'data', 'worlds', activeRoomId, 'chat');
+      try {
+        await addDoc(chatCol, {
+          sender: state.name || 'Hero',
+          text: clean,
+          timestamp: Date.now()
+        });
+      } catch (_) {}
+    };
+
+    window.sendPvpHitEvent = async function(targetId, damage, attackerName) {
+      const hitsCol = collection(db, 'artifacts', safeAppId, 'public', 'data', 'worlds', activeRoomId, 'hits');
+      try {
+        await addDoc(hitsCol, {
+          targetId,
+          damage,
+          attackerName,
+          timestamp: Date.now()
+        });
+      } catch (_) {}
+    };
+
+    // Auth Modal & Form Event Listeners
+    const gameAuthModal = document.getElementById('game-auth-modal');
+    const gameAuthError = document.getElementById('game-auth-error');
+
+    function setGameAuthTab(register) {
+      isGameRegisterMode = register;
+      gameAuthError.classList.add('hidden');
+      const tabLogin = document.getElementById('game-tab-login');
+      const tabReg = document.getElementById('game-tab-register');
+      const nameGroup = document.getElementById('game-auth-name-group');
+      const titleEl = document.getElementById('game-auth-title');
+      const submitBtn = document.getElementById('game-auth-submit');
+
+      if (register) {
+        tabReg.classList.add('bg-amber-500', 'text-slate-950');
+        tabReg.classList.remove('text-slate-300');
+        tabLogin.classList.remove('bg-amber-500', 'text-slate-950');
+        tabLogin.classList.add('text-slate-300');
+        nameGroup.classList.remove('hidden');
+        titleEl.textContent = 'Buat Akun Aetheria';
+        submitBtn.textContent = 'Daftar & Main';
+      } else {
+        tabLogin.classList.add('bg-amber-500', 'text-slate-950');
+        tabLogin.classList.remove('text-slate-300');
+        tabReg.classList.remove('bg-amber-500', 'text-slate-950');
+        tabReg.classList.add('text-slate-300');
+        nameGroup.classList.add('hidden');
+        titleEl.textContent = 'Masuk ke Akun Aetheria';
+        submitBtn.textContent = 'Masuk Sekarang';
+      }
+    }
+
+    document.getElementById('btn-open-game-auth').addEventListener('click', async () => {
+      if (activeUser && !activeUser.isAnonymous) {
+        await signOut(auth);
+        if (window.showGameBanner) window.showGameBanner('👋 Berhasil keluar dari akun.');
+      } else {
+        setGameAuthTab(false);
+        gameAuthModal.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-close-game-auth').addEventListener('click', () => {
+      gameAuthModal.classList.add('hidden');
+    });
+
+    document.getElementById('game-tab-login').addEventListener('click', () => setGameAuthTab(false));
+    document.getElementById('game-tab-register').addEventListener('click', () => setGameAuthTab(true));
+
+    document.getElementById('game-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      gameAuthError.classList.add('hidden');
+      const submitBtn = document.getElementById('game-auth-submit');
+      const prevText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memproses...';
+
+      const email = document.getElementById('game-auth-email').value.trim();
+      const password = document.getElementById('game-auth-password').value;
+      const customName = document.getElementById('game-auth-name').value.trim();
+
+      try {
+        if (isGameRegisterMode) {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const finalName = customName || email.split('@')[0];
+          await updateProfile(cred.user, { displayName: finalName });
+          userCloudProfile.name = finalName;
+          await setDoc(getUserProfileDocRef(cred.user.uid), {
+            name: finalName,
+            email,
+            updatedAt: Date.now()
+          }, { merge: true });
+          if (window.showGameBanner) window.showGameBanner(`🎉 Akun ${finalName} berhasil dibuat!`);
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          if (window.showGameBanner) window.showGameBanner('☁️ Berhasil masuk ke akun!');
+        }
+        gameAuthModal.classList.add('hidden');
+      } catch (err) {
+        gameAuthError.textContent = translateFirebaseError(err);
+        gameAuthError.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevText;
+      }
+    });
+
+    document.getElementById('btn-game-google-login').addEventListener('click', async () => {
+      gameAuthError.classList.add('hidden');
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(auth, provider);
+        gameAuthModal.classList.add('hidden');
+        if (window.showGameBanner) window.showGameBanner('☁️ Berhasil masuk dengan Google!');
+      } catch (err) {
+        if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/popup-closed-by-user') {
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirErr) {
+            gameAuthError.textContent = translateFirebaseError(redirErr);
+            gameAuthError.classList.remove('hidden');
+          }
+        } else {
+          gameAuthError.textContent = translateFirebaseError(err);
+          gameAuthError.classList.remove('hidden');
+        }
+      }
+    });
+
+    getRedirectResult(auth).then((res) => {
+      if (res && res.user && window.showGameBanner) {
+        window.showGameBanner('☁️ Berhasil masuk dengan Google!');
+      }
+    }).catch(() => {});
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      activeUser = user;
+      syncGameCloudProfile(user);
+    });
+  </script>
+
+  <!-- ==================== 3D OPEN WORLD RPG & MULTIPLAYER ENGINE ==================== -->
+  <script>
+    // --------------------------------------------------------------------------
+    // PROCEDURAL SOUND EFFECTS (WEB AUDIO API)
+    // --------------------------------------------------------------------------
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+      playTone(freq, endFreq, duration, type = 'sine', vol = 0.15, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+      playSlash() {
+        this.playTone(520, 130, 0.15, 'sawtooth', 0.13);
+        this.playTone(320, 95, 0.14, 'triangle', 0.11);
+      }
+      playFireball() {
+        this.playTone(260, 620, 0.22, 'sawtooth', 0.14);
+        this.playTone(180, 90, 0.25, 'triangle', 0.14, 0.05);
+      }
+      playNova() {
+        this.playTone(330, 880, 0.32, 'sine', 0.16);
+        this.playTone(495, 1174, 0.35, 'triangle', 0.14, 0.06);
+      }
+      playHit() { this.playTone(175, 55, 0.16, 'square', 0.16); }
+      playCrystal() {
+        this.playTone(587.33, 587.33, 0.16, 'sine', 0.16, 0);
+        this.playTone(880.00, 880.00, 0.22, 'sine', 0.16, 0.09);
+        this.playTone(1174.66, 1318.5, 0.35, 'triangle', 0.18, 0.18);
+      }
+      playChest() {
+        this.playTone(440, 554.37, 0.15, 'triangle', 0.16, 0);
+        this.playTone(659.25, 880, 0.28, 'triangle', 0.18, 0.1);
+      }
+      playLevelUp() {
+        [440, 554.37, 659.25, 880, 1108.73].forEach((n, i) => {
+          this.playTone(n, n * 1.02, 0.32, 'triangle', 0.18, i * 0.09);
+        });
+      }
+      playJump() { this.playTone(200, 440, 0.17, 'sine', 0.11); }
+      playDash() { this.playTone(340, 720, 0.14, 'triangle', 0.12); }
+      playHeal() { this.playTone(460, 690, 0.24, 'sine', 0.14); }
+      playPlayerHurt() { this.playTone(145, 62, 0.26, 'sawtooth', 0.18); }
+    }
+
+    const sfx = new SoundFX();
+
+    // --------------------------------------------------------------------------
+    // WORLD CONSTANTS & GAME STATE
+    // --------------------------------------------------------------------------
+    const WORLD_RADIUS = 195;
+    const TOTAL_CRYSTALS = 5;
+
+    const WEAPON_TIERS = [
+      { tier: 1, name: 'Skyforged Iron Blade', bonusAtk: 0, cost: 0, color: 0xbae6fd, emissive: 0x38bdf8 },
+      { tier: 2, name: 'Runic Sapphire Edge', bonusAtk: 16, cost: 100, color: 0x60a5fa, emissive: 0x2563eb },
+      { tier: 3, name: 'Solar Phoenix Claymore', bonusAtk: 35, cost: 240, color: 0xfde047, emissive: 0xf97316 },
+      { tier: 4, name: 'Celestial Aether Sovereign', bonusAtk: 60, cost: 500, color: 0xf5d0fe, emissive: 0xc026d3 }
+    ];
+
+    const gameState = {
+      started: false,
+      paused: false,
+      crystals: 0,
+      kills: 0,
+      portalActive: false,
+      elapsedTime: 0,
+      dayTime: 0.28, // 0..1 (0.25 = bright morning/noon, 0.5 = sunset, 0.75 = starlight night)
+      screenShake: 0,
+      hitstop: 0,
+      pvpEnabled: false
+    };
+
+    // --------------------------------------------------------------------------
+    // SCENE, CINEMATIC RENDERER & DYNAMIC SKY DOME
+    // --------------------------------------------------------------------------
+    const container = document.getElementById('canvas-wrapper');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x8ecdf8, 0.0046);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 460);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    container.appendChild(renderer.domElement);
+
+    // Custom Atmospheric Sky Dome Shader
+    const skyUniforms = {
+      topColor: { value: new THREE.Color(0x1d4ed8) },
+      horizonColor: { value: new THREE.Color(0x93c5fd) },
+      bottomColor: { value: new THREE.Color(0xdbeafe) },
+      sunDirection: { value: new THREE.Vector3(0.4, 0.8, 0.3).normalize() },
+      sunColor: { value: new THREE.Color(0xfef08a) }
+    };
+
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(390, 32, 20),
+      new THREE.ShaderMaterial({
+        uniforms: skyUniforms,
+        side: THREE.BackSide,
+        depthWrite: false,
+        vertexShader: `
+          varying vec3 vWorldPosition;
+          void main() {
+            vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+            vWorldPosition = worldPosition.xyz;
+            gl_Position = projectionMatrix * viewMatrix * worldPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 topColor;
+          uniform vec3 horizonColor;
+          uniform vec3 bottomColor;
+          uniform vec3 sunDirection;
+          uniform vec3 sunColor;
+          varying vec3 vWorldPosition;
+          void main() {
+            vec3 dir = normalize(vWorldPosition);
+            float h = dir.y;
+            vec3 col = mix(horizonColor, topColor, pow(max(h, 0.0), 0.65));
+            col = mix(col, bottomColor, pow(max(-h, 0.0), 0.5));
+            float sunAmt = max(dot(dir, normalize(sunDirection)), 0.0);
+            col += sunColor * pow(sunAmt, 24.0) * 0.55;
+            col += sunColor * pow(sunAmt, 260.0) * 1.4;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(skyDome);
+
+    // Twinkling Night Stars
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 550;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(Math.random() * 0.88 + 0.1);
+      const r = 365;
+      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.cos(phi);
+      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xfef9c3, size: 1.6, transparent: true, opacity: 0.0 });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x365314, 0.82);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.25);
+    dirLight.position.set(65, 110, 55);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 10;
+    dirLight.shadow.camera.far = 260;
+    const shadowBound = 95;
+    dirLight.shadow.camera.left = -shadowBound;
+    dirLight.shadow.camera.right = shadowBound;
+    dirLight.shadow.camera.top = shadowBound;
+    dirLight.shadow.camera.bottom = -shadowBound;
+    dirLight.shadow.bias = -0.0004;
+    scene.add(dirLight);
+    scene.add(dirLight.target);
+
+    // --------------------------------------------------------------------------
+    // PROCEDURAL PBR TEXTURES
+    // --------------------------------------------------------------------------
+    function createGrassDetailTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1800; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const shade = 215 + Math.floor(Math.random() * 40);
+        ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+        ctx.fillRect(x, y, 2, 5);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(36, 36);
+      return tex;
+    }
+
+    function createStoneTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      for (let row = 0; row < 8; row++) {
+        const y = row * 32;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+        const offset = (row % 2) * 32;
+        for (let col = 0; col < 5; col++) {
+          const x = col * 64 + offset;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke();
+        }
+      }
+      for (let i = 0; i < 500; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)';
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 4, 4);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    const grassDetailTex = createGrassDetailTexture();
+    const stoneTex = createStoneTexture();
+
+    // --------------------------------------------------------------------------
+    // OPEN WORLD TERRAIN, BIOMES & SHIMMERING AETHER RIVER
+    // --------------------------------------------------------------------------
+    const WATER_LEVEL = -0.55;
+
+    function getBiomeAt(x, z) {
+      const dist = Math.hypot(x, z);
+      if (dist < 24) return 'sanctuary';
+      if (z < -42 && Math.abs(x) < 95) return 'frostwind';
+      if (x < -38) return 'sakura';
+      if (x > 38) return 'ember';
+      return 'meadow';
+    }
+
+    function getTerrainHeight(x, z) {
+      const dist = Math.hypot(x, z);
+      // Central Sanctuary Island (flat stone plaza)
+      if (dist < 22) return 0.45;
+
+      // Ring River Moat between dist 23 and 31 (except 4 stone bridge corridors!)
+      const onBridgeX = Math.abs(x) < 4.2 && dist >= 20 && dist <= 34;
+      const onBridgeZ = Math.abs(z) < 4.2 && dist >= 20 && dist <= 34;
+      if (onBridgeX || onBridgeZ) {
+        return 0.55;
+      }
+      if (dist >= 22 && dist <= 32) {
+        const riverT = Math.sin(((dist - 22) / 10) * Math.PI);
+        return 0.45 - riverT * 2.1; // dips below WATER_LEVEL (-0.55)
+      }
+
+      const blend = Math.min(1, Math.max(0, (dist - 32) / 22));
+      let hills =
+        Math.sin(x * 0.038) * Math.cos(z * 0.038) * 4.5 +
+        Math.sin(x * 0.09 + z * 0.07) * 1.5 +
+        Math.cos(dist * 0.05) * 2.2;
+
+      // Frostwind northern mountains are higher
+      if (z < -45) {
+        hills += Math.min(14, (-z - 45) * 0.11);
+      }
+
+      const rim = Math.max(0, (dist - (WORLD_RADIUS - 22)) * 0.65);
+      return (hills * blend) + rim;
+    }
+
+    function buildTerrain() {
+      const size = WORLD_RADIUS * 2.25;
+      const segments = 170;
+      const geo = new THREE.PlaneGeometry(size, size, segments, segments);
+      geo.rotateX(-Math.PI / 2);
+
+      const posAttr = geo.attributes.position;
+      const colors = [];
+      const color = new THREE.Color();
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const z = posAttr.getZ(i);
+        const y = getTerrainHeight(x, z);
+        posAttr.setY(i, y);
+
+        const dist = Math.hypot(x, z);
+        const biome = getBiomeAt(x, z);
+
+        if (dist < 21.5) {
+          // Sanctuary Cobblestone
+          color.setHex(0x94a3b8);
+        } else if (y < WATER_LEVEL + 0.15) {
+          // Riverbed sand/pebbles
+          color.setHex(0xcbd5e1);
+        } else if (biome === 'frostwind') {
+          // Snow & Ice Highlands
+          color.setHex(y > 8 ? 0xf8fafc : 0xdbeafe);
+        } else if (biome === 'sakura') {
+          // Lush Blossom Meadow with pink petal tint
+          const petalMix = Math.sin(x * 0.15) * Math.cos(z * 0.15);
+          if (petalMix > 0.45) color.setHex(0xfbcfe8);
+          else color.setHex(0x22c55e);
+        } else if (biome === 'ember') {
+          // Scorched Volcanic Ash & Ember Cracks
+          const crack = Math.abs(Math.sin(x * 0.12) + Math.cos(z * 0.12));
+          if (crack < 0.14) color.setHex(0xf97316);
+          else color.setHex(0x334155);
+        } else if (Math.abs(x) < 3.6 || Math.abs(z) < 3.6) {
+          // Main Royal Stone/Dirt Pathways
+          color.setHex(0xb49a78);
+        } else {
+          // Emerald Meadow
+          const shade = 0.9 + Math.sin(x * 0.18) * 0.1;
+          color.setRGB(0.2 * shade, 0.58 * shade, 0.24 * shade);
+        }
+        colors.push(color.r, color.g, color.b);
+      }
+
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+
+      const terrainMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        map: grassDetailTex,
+        bumpMap: grassDetailTex,
+        bumpScale: 0.12,
+        roughness: 0.85,
+        metalness: 0.05
+      }));
+      terrainMesh.receiveShadow = true;
+      scene.add(terrainMesh);
+
+      // Shimmering Aether Ring Water
+      const waterGeo = new THREE.RingGeometry(21.2, 33.2, 64);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x0369a1,
+        emissiveIntensity: 0.35,
+        roughness: 0.12,
+        metalness: 0.75,
+        transparent: true,
+        opacity: 0.82
+      });
+      const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+      waterMesh.position.y = WATER_LEVEL;
+      waterMesh.receiveShadow = true;
+      scene.add(waterMesh);
+      window.aetherWaterMesh = waterMesh;
+
+      // 4 Arched Stone Bridges over the Aether River
+      const bridgeMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0xcbd5e1, roughness: 0.75 });
+      const bridgeDirs = [
+        { x: 0, z: 27, ry: 0 },
+        { x: 0, z: -27, ry: 0 },
+        { x: 27, z: 0, ry: Math.PI / 2 },
+        { x: -27, z: 0, ry: Math.PI / 2 }
+      ];
+      bridgeDirs.forEach(b => {
+        const bg = new THREE.Group();
+        bg.position.set(b.x, 0.55, b.z);
+        bg.rotation.y = b.ry;
+
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.45, 12.5), bridgeMat);
+        deck.receiveShadow = true;
+        deck.castShadow = true;
+        bg.add(deck);
+
+        [-3.1, 3.1].forEach(rx => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.9, 12.5), bridgeMat);
+          rail.position.set(rx, 0.55, 0);
+          rail.castShadow = true;
+          bg.add(rail);
+        });
+        scene.add(bg);
+      });
+    }
+
+    buildTerrain();
+
+    // --------------------------------------------------------------------------
+    // CENTRAL ANCIENT PORTAL, CAMPFIRE, LANTERNS & NPC ELDER LYRA
+    // --------------------------------------------------------------------------
+    const portalGroup = new THREE.Group();
+    portalGroup.position.set(0, getTerrainHeight(0, -10), -10);
+    scene.add(portalGroup);
+
+    const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x94a3b8, roughness: 0.72 });
+    const daisMesh = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 7.6, 0.65, 16), stoneMat);
+    daisMesh.position.y = 0.32;
+    daisMesh.receiveShadow = true;
+    portalGroup.add(daisMesh);
+
+    const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(1.3, 7.2, 1.3), stoneMat);
+    leftPillar.position.set(-3.2, 3.9, -1.8);
+    leftPillar.castShadow = true;
+    portalGroup.add(leftPillar);
+
+    const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(1.3, 7.2, 1.3), stoneMat);
+    rightPillar.position.set(3.2, 3.9, -1.8);
+    rightPillar.castShadow = true;
+    portalGroup.add(rightPillar);
+
+    const topLintel = new THREE.Mesh(new THREE.BoxGeometry(8.8, 1.25, 1.7), stoneMat);
+    topLintel.position.set(0, 7.8, -1.8);
+    topLintel.castShadow = true;
+    portalGroup.add(topLintel);
+
+    const portalCoreMat = new THREE.MeshBasicMaterial({
+      color: 0x0ea5e9,
+      transparent: true,
+      opacity: 0.25,
+      side: THREE.DoubleSide
+    });
+    const portalCore = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 6.5), portalCoreMat);
+    portalCore.position.set(0, 3.9, -1.8);
+    portalGroup.add(portalCore);
+
+    const portalLight = new THREE.PointLight(0x38bdf8, 1.4, 24);
+    portalLight.position.set(0, 4.0, -0.8);
+    portalGroup.add(portalLight);
+
+    // Warm Campfire & Elder Lyra NPC on Sanctuary Plaza
+    const npcGroup = new THREE.Group();
+    const npcPos = new THREE.Vector3(7.5, getTerrainHeight(7.5, 4.5), 4.5);
+    npcGroup.position.copy(npcPos);
+    npcGroup.rotation.y = -0.65;
+    scene.add(npcGroup);
+
+    // Elder Lyra Mesh
+    const robeMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.7 });
+    const trimGoldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.6, roughness: 0.3 });
+    const npcBody = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.65, 1.55, 10), robeMat);
+    npcBody.position.y = 0.78;
+    npcBody.castShadow = true;
+    npcGroup.add(npcBody);
+
+    const npcHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.38, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 })
+    );
+    npcHead.position.y = 1.82;
+    npcHead.castShadow = true;
+    npcGroup.add(npcHead);
+
+    const npcHat = new THREE.Mesh(new THREE.ConeGeometry(0.58, 0.85, 10), robeMat);
+    npcHat.position.y = 2.32;
+    npcGroup.add(npcHat);
+
+    const npcStaff = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.2, 6), trimGoldMat);
+    npcStaff.position.set(0.58, 1.1, 0.2);
+    npcGroup.add(npcStaff);
+
+    const npcOrb = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.18, 0),
+      new THREE.MeshBasicMaterial({ color: 0x34d399 })
+    );
+    npcOrb.position.set(0.58, 2.28, 0.2);
+    npcGroup.add(npcOrb);
+
+    // Floating Quest Marker (!) above Elder Lyra
+    const questMarker = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.26, 0),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    );
+    questMarker.position.y = 3.05;
+    npcGroup.add(questMarker);
+
+    // Campfire next to Elder Lyra
+    const firePos = new THREE.Vector3(4.5, getTerrainHeight(4.5, 5.5), 5.5);
+    const fireRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.75, 0.16, 6, 10),
+      stoneMat
+    );
+    fireRing.rotation.x = Math.PI / 2;
+    fireRing.position.copy(firePos).add(new THREE.Vector3(0, 0.1, 0));
+    scene.add(fireRing);
+
+    const fireFlame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.48, 1.15, 7),
+      new THREE.MeshBasicMaterial({ color: 0xf97316 })
+    );
+    fireFlame.position.copy(firePos).add(new THREE.Vector3(0, 0.55, 0));
+    scene.add(fireFlame);
+
+    const fireLight = new THREE.PointLight(0xfb923c, 2.2, 18);
+    fireLight.position.copy(firePos).add(new THREE.Vector3(0, 1.4, 0));
+    scene.add(fireLight);
+
+    // --------------------------------------------------------------------------
+    // POPULATE 4 BIOMES, LANTERNS, FIREFLIES & COLLIDERS
+    // --------------------------------------------------------------------------
+    const colliders = [
+      { x: 0, z: -11.8, radius: 4.5 },
+      { x: npcPos.x, z: npcPos.z, radius: 1.0 }
+    ];
+    const nightLanternLights = [];
+    const fireflies = [];
+    const sakuraPetals = [];
+
+    function populateOpenWorld() {
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+      const sakuraTrunkMat = new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.85 });
+      const rockMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x64748b, roughness: 0.9 });
+      const iceMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.15 });
+      const obsidianMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0xea580c, emissiveIntensity: 0.2, roughness: 0.7 });
+
+      // Glowing Sanctuary & Bridge Lanterns
+      const lanternCoords = [
+        [-5, 19], [5, 19], [-5, -19], [5, -19],
+        [19, -5], [19, 5], [-19, -5], [-19, 5],
+        [-35, 0], [35, 0], [0, -35], [0, 35]
+      ];
+      lanternCoords.forEach(([lx, lz]) => {
+        const ly = getTerrainHeight(lx, lz);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 3.2, 6), stoneMat);
+        post.position.set(lx, ly + 1.6, lz);
+        post.castShadow = true;
+        scene.add(post);
+
+        const bulb = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.28, 0),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        );
+        bulb.position.set(lx, ly + 3.35, lz);
+        scene.add(bulb);
+
+        const pLight = new THREE.PointLight(0xfbbf24, 1.3, 16);
+        pLight.position.set(lx, ly + 3.35, lz);
+        scene.add(pLight);
+        nightLanternLights.push(pLight);
+      });
+
+      // Biome-specific Trees, Crystal Spires & Volcanic Pillars
+      for (let i = 0; i < 185; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 35 + Math.random() * (WORLD_RADIUS - 42);
+        const x = Math.cos(angle) * dist;
+        const z = Math.sin(angle) * dist;
+        // Keep main roads clear
+        if (Math.abs(x) < 5.5 || Math.abs(z) < 5.5) continue;
+
+        const y = getTerrainHeight(x, z);
+        const biome = getBiomeAt(x, z);
+
+        if (biome === 'sakura') {
+          const tree = new THREE.Group();
+          tree.position.set(x, y, z);
+          const scale = 0.9 + Math.random() * 0.75;
+          tree.scale.setScalar(scale);
+
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.55, 2.8, 7), sakuraTrunkMat);
+          trunk.position.y = 1.4;
+          trunk.castShadow = true;
+          tree.add(trunk);
+
+          const pinkMat = new THREE.MeshStandardMaterial({
+            color: i % 2 === 0 ? 0xf472b6 : 0xf9a8d4,
+            emissive: 0xdb2777,
+            emissiveIntensity: 0.12,
+            roughness: 0.75
+          });
+          const canopy1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.4, 1), pinkMat);
+          canopy1.position.y = 3.6;
+          canopy1.castShadow = true;
+          tree.add(canopy1);
+
+          const canopy2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.7, 1), pinkMat);
+          canopy2.position.set(0.9, 4.5, 0.5);
+          tree.add(canopy2);
+
+          scene.add(tree);
+          colliders.push({ x, z, radius: 0.8 * scale });
+        } else if (biome === 'frostwind') {
+          if (i % 3 === 0) {
+            // Ice Crystal Spire
+            const h = 3.2 + Math.random() * 4.5;
+            const spire = new THREE.Mesh(new THREE.ConeGeometry(1.1, h, 5), iceMat);
+            spire.position.set(x, y + h * 0.45, z);
+            spire.rotation.z = (Math.random() - 0.5) * 0.25;
+            spire.castShadow = true;
+            scene.add(spire);
+            colliders.push({ x, z, radius: 0.95 });
+          } else {
+            // Snowy Pine Tree
+            const tree = new THREE.Group();
+            tree.position.set(x, y, z);
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, 2.4, 6), trunkMat);
+            trunk.position.y = 1.2;
+            tree.add(trunk);
+            const snowLeafMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.7 });
+            const c1 = new THREE.Mesh(new THREE.ConeGeometry(2.2, 3.8, 7), snowLeafMat);
+            c1.position.y = 3.5;
+            c1.castShadow = true;
+            tree.add(c1);
+            scene.add(tree);
+            colliders.push({ x, z, radius: 0.8 });
+          }
+        } else if (biome === 'ember') {
+          // Scorched Obsidian Pillars & Magma Rocks
+          const h = 2.8 + Math.random() * 5.0;
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, h, 1.4), obsidianMat);
+          pillar.position.set(x, y + h * 0.45, z);
+          pillar.rotation.y = Math.random() * Math.PI;
+          pillar.castShadow = true;
+          scene.add(pillar);
+          colliders.push({ x, z, radius: 1.0 });
+        } else {
+          // Emerald Meadow Pine / Oak Trees
+          const tree = new THREE.Group();
+          tree.position.set(x, y, z);
+          const scale = 0.85 + Math.random() * 0.8;
+          tree.scale.setScalar(scale);
+
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.54, 2.7, 6), trunkMat);
+          trunk.position.y = 1.35;
+          trunk.castShadow = true;
+          tree.add(trunk);
+
+          const leafColors = [0x15803d, 0x16a34a, 0x22c55e, 0x0d9488];
+          const leafMat = new THREE.MeshStandardMaterial({
+            color: leafColors[i % leafColors.length],
+            roughness: 0.8
+          });
+          const cone1 = new THREE.Mesh(new THREE.ConeGeometry(2.35, 3.7, 7), leafMat);
+          cone1.position.y = 3.6;
+          cone1.castShadow = true;
+          tree.add(cone1);
+
+          const cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.7, 2.8, 7), leafMat);
+          cone2.position.y = 5.4;
+          cone2.castShadow = true;
+          tree.add(cone2);
+
+          scene.add(tree);
+          colliders.push({ x, z, radius: 0.8 * scale });
+        }
+      }
+
+      // Scenic Rocks
+      for (let i = 0; i < 45; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 36 + Math.random() * (WORLD_RADIUS - 44);
+        const x = Math.cos(angle) * dist;
+        const z = Math.sin(angle) * dist;
+        if (Math.abs(x) < 5 || Math.abs(z) < 5) continue;
+        const y = getTerrainHeight(x, z);
+        const r = 0.9 + Math.random() * 1.4;
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rockMat);
+        rock.position.set(x, y + r * 0.5, z);
+        rock.rotation.set(Math.random(), Math.random(), Math.random());
+        rock.castShadow = true;
+        rock.receiveShadow = true;
+        scene.add(rock);
+        colliders.push({ x, z, radius: r * 0.85 });
+      }
+
+      // Floating Golden & Cyan Fireflies across the Open World
+      const fireflyGeo = new THREE.SphereGeometry(0.11, 6, 6);
+      for (let i = 0; i < 110; i++) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: i % 2 === 0 ? 0xfef08a : 0x67e8f9
+        });
+        const mesh = new THREE.Mesh(fireflyGeo, mat);
+        const rx = (Math.random() - 0.5) * (WORLD_RADIUS * 1.6);
+        const rz = (Math.random() - 0.5) * (WORLD_RADIUS * 1.6);
+        const baseY = getTerrainHeight(rx, rz) + 1.2 + Math.random() * 2.5;
+        mesh.position.set(rx, baseY, rz);
+        scene.add(mesh);
+        fireflies.push({
+          mesh,
+          baseX: rx,
+          baseY,
+          baseZ: rz,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.8 + Math.random() * 1.2
+        });
+      }
+
+      // Falling Sakura Petals in the West Grove
+      const petalGeo = new THREE.PlaneGeometry(0.24, 0.16);
+      const petalMat = new THREE.MeshBasicMaterial({ color: 0xf9a8d4, side: THREE.DoubleSide });
+      for (let i = 0; i < 65; i++) {
+        const p = new THREE.Mesh(petalGeo, petalMat);
+        const px = -45 - Math.random() * 95;
+        const pz = (Math.random() - 0.5) * 140;
+        p.position.set(px, 3 + Math.random() * 12, pz);
+        scene.add(p);
+        sakuraPetals.push({ mesh: p, baseX: px, baseZ: pz, phase: Math.random() * 6 });
+      }
+    }
+
+    populateOpenWorld();
+
+    // --------------------------------------------------------------------------
+    // CHARACTER FACE GENERATOR & HERO MESH BUILDER (LOCAL & REMOTE PLAYERS)
+    // --------------------------------------------------------------------------
+    const player = {
+      name: 'Aether Knight',
+      mesh: new THREE.Group(),
+      position: new THREE.Vector3(0, getTerrainHeight(0, 8), 8),
+      velocity: new THREE.Vector3(0, 0, 0),
+      rotationY: Math.PI,
+      speed: 14.0,
+      jumpForce: 15.8,
+      onGround: true,
+      // RPG Stats
+      level: 1,
+      xp: 0,
+      nextXp: 100,
+      gold: 50,
+      weaponTier: 1,
+      baseAtk: 26,
+      hp: 120,
+      maxHp: 120,
+      mp: 100,
+      maxMp: 100,
+      hpPotions: 2,
+      mpPotions: 2,
+      // Timers
+      dashTimer: 0,
+      dashCooldown: 0,
+      invulnTimer: 0,
+      attackTimer: 0,
+      attackCooldown: 0,
+      fireCooldown: 0,
+      novaCooldown: 0,
+      hasHitThisSwing: false,
+      animTime: 0,
+      parts: {},
+      faceMaterial: null,
+      bladeMaterial: null,
+      avatarDataUrl: '',
+      lastSkillEffect: ''
+    };
+
+    function createFloralHijabTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 512, 512);
+
+      const leafCoords = [
+        [60, 70, 0.3], [190, 50, -0.4], [340, 85, 0.6], [450, 60, -0.2],
+        [90, 210, -0.5], [250, 190, 0.4], [410, 220, 0.2], [50, 360, 0.5],
+        [200, 340, -0.3], [350, 370, 0.4], [460, 340, -0.6], [130, 460, 0.2]
+      ];
+      leafCoords.forEach(([lx, ly, rot]) => {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(rot);
+        ctx.fillStyle = 'rgba(148, 163, 158, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 28, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      const roseCoords = [
+        [115, 110, 24], [285, 125, 26], [425, 140, 22],
+        [75, 275, 25], [220, 260, 28], [375, 285, 24],
+        [145, 410, 26], [315, 415, 25], [455, 420, 20]
+      ];
+      roseCoords.forEach(([rx, ry, r]) => {
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath(); ctx.arc(rx, ry, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#db2777';
+        ctx.beginPath(); ctx.arc(rx - 3, ry - 2, r * 0.65, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fbcfe8';
+        ctx.beginPath(); ctx.arc(rx + 4, ry + 3, r * 0.36, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function generateCharacterFaceCanvas(uploadedImg = null) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const hijabTex = createFloralHijabTexture();
+      ctx.drawImage(hijabTex.image, 0, 0, 512, 512);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(256, 268, 174, 204, 0, 0, Math.PI * 2);
+      ctx.lineWidth = 18;
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+      ctx.stroke();
+      ctx.clip();
+
+      if (uploadedImg) {
+        const imgAspect = uploadedImg.width / uploadedImg.height;
+        let drawW = 390;
+        let drawH = 390;
+        if (imgAspect > 1) drawW = 390 * imgAspect;
+        else drawH = 390 / imgAspect;
+        ctx.drawImage(uploadedImg, 256 - drawW / 2, 264 - drawH * 0.46, drawW, drawH);
+      } else {
+        const skinGrad = ctx.createRadialGradient(256, 250, 35, 256, 270, 210);
+        skinGrad.addColorStop(0, '#f3c6a5');
+        skinGrad.addColorStop(0.75, '#e2ab85');
+        skinGrad.addColorStop(1, '#c98d67');
+        ctx.fillStyle = skinGrad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.fillStyle = 'rgba(225, 112, 112, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(175, 295, 34, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(337, 295, 34, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#3b2820';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(152, 222); ctx.quadraticCurveTo(188, 208, 222, 220);
+        ctx.moveTo(290, 220); ctx.quadraticCurveTo(324, 208, 360, 222);
+        ctx.stroke();
+
+        [188, 324].forEach((ex) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(ex, 248, 28, 17, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#291a14';
+          ctx.beginPath(); ctx.arc(ex, 248, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ex - 5, 243, 4.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        ctx.strokeStyle = '#8c4a43';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(212, 344); ctx.quadraticCurveTo(256, 370, 300, 344);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.ellipse(256, 268, 176, 206, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      return canvas;
+    }
+
+    function createHeroRig(tunicColorHex = 0x2c5282) {
+      const root = new THREE.Group();
+      const parts = {};
+
+      const armorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.45, roughness: 0.35 });
+      const tunicMat = new THREE.MeshStandardMaterial({ color: tunicColorHex, roughness: 0.7 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.65, roughness: 0.28 });
+      const bootGloveMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.8 });
+      const capeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, side: THREE.DoubleSide });
+
+      const hijabTex = createFloralHijabTexture();
+      const hijabMat = new THREE.MeshStandardMaterial({ map: hijabTex, roughness: 0.75 });
+      const initFaceTex = new THREE.CanvasTexture(generateCharacterFaceCanvas(null));
+      const faceFrontMat = new THREE.MeshStandardMaterial({ map: initFaceTex, roughness: 0.6 });
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 0.55), tunicMat);
+      torso.position.y = 1.45;
+      torso.castShadow = true;
+      root.add(torso);
+      parts.torso = torso;
+
+      const chest = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.62, 0.6), armorMat);
+      chest.position.y = 0.2;
+      torso.add(chest);
+
+      const belt = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.16, 0.58), goldMat);
+      belt.position.y = -0.38;
+      torso.add(belt);
+
+      const cape = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 1.32), capeMat);
+      cape.position.set(0, 0.02, -0.32);
+      cape.rotation.x = 0.22;
+      torso.add(cape);
+      parts.cape = cape;
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 2.38, 0);
+      const headMaterials = [hijabMat, hijabMat, hijabMat, hijabMat, faceFrontMat, hijabMat];
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.78, 0.74), headMaterials);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      const hijabDrape = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.62, 0.42, 8), hijabMat);
+      hijabDrape.position.set(0, -0.42, -0.02);
+      headGroup.add(hijabDrape);
+
+      const circletBand = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 0.78), armorMat);
+      circletBand.position.y = 0.24;
+      headGroup.add(circletBand);
+      root.add(headGroup);
+      parts.head = headGroup;
+
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.88, 0.36), bootGloveMat);
+      leftLeg.position.set(-0.24, 0.44, 0);
+      leftLeg.castShadow = true;
+      root.add(leftLeg);
+      parts.leftLeg = leftLeg;
+
+      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.88, 0.36), bootGloveMat);
+      rightLeg.position.set(0.24, 0.44, 0);
+      rightLeg.castShadow = true;
+      root.add(rightLeg);
+      parts.rightLeg = rightLeg;
+
+      const leftArm = new THREE.Group();
+      leftArm.position.set(-0.68, 1.85, 0);
+      const lPauldron = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.42), goldMat);
+      lPauldron.position.y = -0.05;
+      leftArm.add(lPauldron);
+      const lArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.82, 0.3), bootGloveMat);
+      lArmMesh.position.y = -0.34;
+      leftArm.add(lArmMesh);
+      const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.38, 0.12, 6), goldMat);
+      shield.rotation.x = Math.PI / 2;
+      shield.position.set(-0.14, -0.45, 0.25);
+      leftArm.add(shield);
+      root.add(leftArm);
+      parts.leftArm = leftArm;
+
+      const rightArm = new THREE.Group();
+      rightArm.position.set(0.68, 1.85, 0);
+      const rPauldron = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.42), goldMat);
+      rPauldron.position.y = -0.05;
+      rightArm.add(rPauldron);
+      const rArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.82, 0.3), bootGloveMat);
+      rArmMesh.position.y = -0.34;
+      rightArm.add(rArmMesh);
+
+      const swordGroup = new THREE.Group();
+      swordGroup.position.set(0, -0.68, 0.15);
+      swordGroup.rotation.x = Math.PI / 2.3;
+      const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.36, 0.12), goldMat);
+      swordGroup.add(hilt);
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.16), goldMat);
+      guard.position.y = 0.2;
+      swordGroup.add(guard);
+
+      const bladeMat = new THREE.MeshStandardMaterial({
+        color: 0xbae6fd,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.9,
+        roughness: 0.15
+      });
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.56, 0.06), bladeMat);
+      blade.position.y = 1.02;
+      blade.castShadow = true;
+      swordGroup.add(blade);
+      rightArm.add(swordGroup);
+      root.add(rightArm);
+      parts.rightArm = rightArm;
+
+      const slashGeo = new THREE.RingGeometry(1.1, 2.6, 20, 1, -Math.PI * 0.45, Math.PI * 0.9);
+      slashGeo.rotateX(-Math.PI / 2);
+      const slashMat = new THREE.MeshBasicMaterial({
+        color: 0x7dd3fc,
+        transparent: true,
+        opacity: 0.0,
+        side: THREE.DoubleSide
+      });
+      const slashArc = new THREE.Mesh(slashGeo, slashMat);
+      slashArc.position.set(0, 1.35, 0.4);
+      root.add(slashArc);
+      parts.slashArc = slashArc;
+
+      return { root, parts, faceMaterial: faceFrontMat, bladeMaterial: bladeMat };
+    }
+
+    const localRig = createHeroRig(0x2c5282);
+    player.mesh = localRig.root;
+    player.parts = localRig.parts;
+    player.faceMaterial = localRig.faceMaterial;
+    player.bladeMaterial = localRig.bladeMaterial;
+    player.mesh.position.copy(player.position);
+    scene.add(player.mesh);
+
+    function updateWeaponVisuals(bladeMat, tier) {
+      const cfg = WEAPON_TIERS[Math.min(WEAPON_TIERS.length - 1, Math.max(0, tier - 1))];
+      bladeMat.color.setHex(cfg.color);
+      bladeMat.emissive.setHex(cfg.emissive);
+      bladeMat.emissiveIntensity = 0.8 + tier * 0.25;
+    }
+
+    function applyCharacterFaceTexture(uploadedImg = null) {
+      const faceCanvas = generateCharacterFaceCanvas(uploadedImg);
+      const fullDataUrl = faceCanvas.toDataURL('image/png');
+
+      // Also create a lightweight 128x128 thumbnail for multiplayer network sync
+      const thumbCanvas = document.createElement('canvas');
+      thumbCanvas.width = 128; thumbCanvas.height = 128;
+      thumbCanvas.getContext('2d').drawImage(faceCanvas, 0, 0, 128, 128);
+      player.avatarDataUrl = thumbCanvas.toDataURL('image/jpeg', 0.72);
+
+      const startPreview = document.getElementById('start-avatar-preview');
+      const hudAvatar = document.getElementById('hud-avatar-img');
+      if (startPreview) startPreview.src = fullDataUrl;
+      if (hudAvatar) hudAvatar.src = fullDataUrl;
+
+      const faceTex = new THREE.CanvasTexture(faceCanvas);
+      faceTex.needsUpdate = true;
+      if (player.faceMaterial) {
+        if (player.faceMaterial.map) player.faceMaterial.map.dispose();
+        player.faceMaterial.map = faceTex;
+        player.faceMaterial.needsUpdate = true;
+      }
+    }
+
+    applyCharacterFaceTexture(null);
+
+    window.applyCustomFaceFromUrl = function(url) {
+      if (!url) return;
+      const img = new Image();
+      img.onload = () => applyCharacterFaceTexture(img);
+      img.src = url;
+    };
+
+    const facePhotoInput = document.getElementById('face-photo-input');
+    facePhotoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          applyCharacterFaceTexture(img);
+          if (window.saveAvatarToCloud) window.saveAvatarToCloud(player.avatarDataUrl);
+          showBanner('✨ Foto wajah berhasil dipasang ke karakter 3D!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-reset-face').addEventListener('click', () => {
+      facePhotoInput.value = '';
+      applyCharacterFaceTexture(null);
+      if (window.saveAvatarToCloud) window.saveAvatarToCloud('');
+    });
+
+    document.getElementById('hud-avatar-btn').addEventListener('click', () => {
+      facePhotoInput.click();
+    });
+
+    // --------------------------------------------------------------------------
+    // REMOTE MULTIPLAYER HEROES MANAGER
+    // --------------------------------------------------------------------------
+    const remotePlayers = new Map();
+    const worldOverlayLayer = document.getElementById('world-overlay-layer');
+
+    window.updateRemotePlayer = function(pid, data) {
+      let rp = remotePlayers.get(pid);
+      if (!rp) {
+        const tunicPalette = [0x0f766e, 0x7e22ce, 0xb91c1c, 0x0369a1, 0xb45309];
+        const colorHex = tunicPalette[pid.charCodeAt(0) % tunicPalette.length];
+        const rig = createHeroRig(colorHex);
+        rig.root.position.set(data.x || 0, data.y || 1, data.z || 0);
+        scene.add(rig.root);
+
+        const labelEl = document.createElement('div');
+        labelEl.className = 'remote-nameplate';
+        worldOverlayLayer.appendChild(labelEl);
+
+        rp = {
+          id: pid,
+          rig,
+          labelEl,
+          targetPos: new THREE.Vector3(data.x || 0, data.y || 1, data.z || 0),
+          targetRy: data.ry || 0,
+          animTime: 0,
+          lastAvatarUrl: '',
+          data
+        };
+        remotePlayers.set(pid, rp);
+      }
+
+      rp.data = data;
+      rp.targetPos.set(data.x || 0, data.y || 1, data.z || 0);
+      rp.targetRy = data.ry || 0;
+      updateWeaponVisuals(rp.rig.bladeMaterial, data.weaponTier || 1);
+
+      if (data.avatarDataUrl && data.avatarDataUrl !== rp.lastAvatarUrl) {
+        rp.lastAvatarUrl = data.avatarDataUrl;
+        const img = new Image();
+        img.onload = () => {
+          const tex = new THREE.CanvasTexture(img);
+          tex.needsUpdate = true;
+          rp.rig.faceMaterial.map = tex;
+          rp.rig.faceMaterial.needsUpdate = true;
+        };
+        img.src = data.avatarDataUrl;
+      }
+
+      const hpPct = Math.max(0, Math.min(100, ((data.hp || 100) / (data.maxHp || 100)) * 100));
+      const pvpBadge = data.pvp ? '<span class="text-rose-400 font-black ml-1">[PvP]</span>' : '';
+      const safeName = String(data.name || 'Hero').replace(/</g, '&lt;');
+      rp.labelEl.innerHTML = `
+        <div class="px-2 py-0.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-[10px] font-bold text-white shadow">
+          <span class="text-amber-300">Lv.${data.level || 1}</span> ${safeName}${pvpBadge}
+        </div>
+        <div class="w-16 h-1 bg-slate-900 rounded-full overflow-hidden mx-auto mt-0.5 border border-slate-700">
+          <div class="h-full bg-emerald-400" style="width:${hpPct}%"></div>
+        </div>
+      `;
+    };
+
+    window.cleanupRemotePlayers = function(activeIds) {
+      for (const [pid, rp] of remotePlayers.entries()) {
+        if (!activeIds.has(pid)) {
+          scene.remove(rp.rig.root);
+          if (rp.labelEl && rp.labelEl.parentNode) rp.labelEl.parentNode.removeChild(rp.labelEl);
+          remotePlayers.delete(pid);
+        }
+      }
+    };
+
+    window.getLocalPlayerNetState = function() {
+      if (!gameState.started) return null;
+      return {
+        name: player.name,
+        x: player.position.x,
+        y: player.position.y,
+        z: player.position.z,
+        ry: player.rotationY,
+        hp: player.hp,
+        maxHp: player.maxHp,
+        level: player.level,
+        weaponTier: player.weaponTier,
+        pvp: gameState.pvpEnabled,
+        moving: Math.hypot(player.velocity.x, player.velocity.z) > 0.2,
+        attacking: player.attackTimer > 0,
+        skillType: player.lastSkillEffect,
+        avatarDataUrl: player.avatarDataUrl
+      };
+    };
+
+    window.receivePvpDamage = function(dmg, attackerName) {
+      if (!gameState.pvpEnabled) return;
+      damagePlayer(dmg);
+      showBanner(`⚔️ Diserang oleh ${attackerName} (-${dmg} HP)!`);
+    };
+
+    // --------------------------------------------------------------------------
+    // CRYSTALS, TREASURE CHESTS, PROJECTILES, PARTICLES & OPEN WORLD MONSTERS
+    // --------------------------------------------------------------------------
+    const crystals = [];
+    const chests = [];
+    const healingOrbs = [];
+    const enemies = [];
+    const projectiles = [];
+    const particles = [];
+
+    const crystalLocations = [
+      { x: -58, z: -42 },  // Sakura North-West
+      { x: 64, z: -38 },   // Ember North-East
+      { x: -68, z: 54 },   // Sakura South-West
+      { x: 72, z: 58 },    // Ember South-East
+      { x: 0, z: -115 }    // Frostwind Summit
+    ];
+
+    function spawnCrystals() {
+      crystals.forEach(c => scene.remove(c.mesh));
+      crystals.length = 0;
+
+      const crystalGeo = new THREE.OctahedronGeometry(1.0, 0);
+      const crystalMat = new THREE.MeshStandardMaterial({
+        color: 0x22d3ee,
+        emissive: 0x06b6d4,
+        emissiveIntensity: 0.9,
+        roughness: 0.15,
+        metalness: 0.25
+      });
+
+      crystalLocations.forEach((loc, idx) => {
+        const group = new THREE.Group();
+        const y = getTerrainHeight(loc.x, loc.z) + 1.65;
+        group.position.set(loc.x, y, loc.z);
+
+        const gem = new THREE.Mesh(crystalGeo, crystalMat);
+        gem.castShadow = true;
+        group.add(gem);
+
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 0.35, 8), stoneMat);
+        base.position.y = -1.45;
+        base.receiveShadow = true;
+        group.add(base);
+
+        const light = new THREE.PointLight(0x22d3ee, 1.5, 16);
+        group.add(light);
+
+        scene.add(group);
+        crystals.push({
+          id: idx,
+          mesh: group,
+          gem,
+          position: new THREE.Vector3(loc.x, y, loc.z),
+          collected: false,
+          phase: idx * 1.3
+        });
+      });
+    }
+
+    function spawnTreasureChests() {
+      chests.forEach(c => scene.remove(c.mesh));
+      chests.length = 0;
+
+      const chestCoords = [
+        { x: -46, z: 12 },
+        { x: -84, z: -18 },
+        { x: 48, z: 14 },
+        { x: 88, z: -22 },
+        { x: -24, z: -82 },
+        { x: 26, z: -86 },
+        { x: 0, z: 76 }
+      ];
+
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.75 });
+      const bandMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.7, roughness: 0.25 });
+
+      chestCoords.forEach((loc, idx) => {
+        const group = new THREE.Group();
+        const y = getTerrainHeight(loc.x, loc.z);
+        group.position.set(loc.x, y, loc.z);
+        group.rotation.y = idx * 0.9;
+
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.75, 0.95), woodMat);
+        box.position.y = 0.38;
+        box.castShadow = true;
+        group.add(box);
+
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 1.36, 8, 1, false, 0, Math.PI), bandMat);
+        lid.rotation.z = Math.PI / 2;
+        lid.position.y = 0.75;
+        group.add(lid);
+
+        scene.add(group);
+        chests.push({
+          mesh: group,
+          lid,
+          position: new THREE.Vector3(loc.x, y, loc.z),
+          opened: false,
+          gold: 40 + idx * 15,
+          xp: 45 + idx * 10
+        });
+      });
+    }
+
+    function createEnemy(type, x, z) {
+      const group = new THREE.Group();
+      const y = getTerrainHeight(x, z);
+      group.position.set(x, y, z);
+
+      let maxHp = 50;
+      let speed = 5.4;
+      let damage = 12;
+      let xpReward = 30;
+      let goldReward = 15;
+      let level = 1;
+
+      if (type === 'slime') {
+        level = 1; maxHp = 45; speed = 4.8; damage = 10; xpReward = 28; goldReward = 14;
+        const body = new THREE.Mesh(
+          new THREE.SphereGeometry(0.88, 12, 10),
+          new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.25 })
+        );
+        body.scale.set(1.15, 0.85, 1.15);
+        body.position.y = 0.72;
+        body.castShadow = true;
+        group.add(body);
+
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), eyeMat);
+        eyeL.position.set(-0.28, 0.85, 0.78);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.28;
+        group.add(eyeL, eyeR);
+      } else if (type === 'goblin') {
+        level = 3; maxHp = 80; speed = 6.5; damage = 16; xpReward = 50; goldReward = 26;
+        const torso = new THREE.Mesh(
+          new THREE.BoxGeometry(0.98, 1.25, 0.62),
+          new THREE.MeshStandardMaterial({ color: 0x7e22ce, roughness: 0.65 })
+        );
+        torso.position.y = 1.1;
+        torso.castShadow = true;
+        group.add(torso);
+
+        const head = new THREE.Mesh(
+          new THREE.BoxGeometry(0.72, 0.68, 0.68),
+          new THREE.MeshStandardMaterial({ color: 0x581c87, roughness: 0.65 })
+        );
+        head.position.y = 2.08;
+        group.add(head);
+
+        const club = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 1.15, 0.24),
+          new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x9a3412 })
+        );
+        club.position.set(0.7, 1.15, 0.35);
+        club.rotation.x = Math.PI / 3;
+        group.add(club);
+      } else if (type === 'frost_golem') {
+        level = 6; maxHp = 220; speed = 5.6; damage = 24; xpReward = 140; goldReward = 85;
+        const body = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(1.4, 0),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.2 })
+        );
+        body.position.y = 1.65;
+        body.castShadow = true;
+        group.add(body);
+
+        const crown = new THREE.Mesh(
+          new THREE.ConeGeometry(1.0, 1.1, 5),
+          new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.7, roughness: 0.2 })
+        );
+        crown.position.y = 3.25;
+        group.add(crown);
+      } else if (type === 'ember_lord') {
+        level = 8; maxHp = 280; speed = 6.2; damage = 28; xpReward = 190; goldReward = 120;
+        const body = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(1.5, 0),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0xdc2626, emissiveIntensity: 0.45, roughness: 0.5 })
+        );
+        body.position.y = 1.75;
+        body.castShadow = true;
+        group.add(body);
+
+        const core = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.75, 0),
+          new THREE.MeshBasicMaterial({ color: 0xf97316 })
+        );
+        core.position.set(0, 1.75, 1.1);
+        group.add(core);
+      }
+
+      const hpBg = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.6, 0.2),
+        new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })
+      );
+      hpBg.position.y = (type === 'frost_golem' || type === 'ember_lord') ? 4.2 : 2.85;
+      group.add(hpBg);
+
+      const hpFill = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.52, 0.14),
+        new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide })
+      );
+      hpFill.position.set(0, hpBg.position.y, 0.01);
+      group.add(hpFill);
+
+      scene.add(group);
+
+      enemies.push({
+        type,
+        level,
+        mesh: group,
+        hpBar: hpFill,
+        hpBg,
+        position: new THREE.Vector3(x, y, z),
+        homePos: new THREE.Vector3(x, y, z),
+        velocity: new THREE.Vector3(),
+        hp: maxHp,
+        maxHp,
+        speed,
+        damage,
+        xpReward,
+        goldReward,
+        radius: (type === 'frost_golem' || type === 'ember_lord') ? 1.75 : 1.0,
+        attackCooldown: 0,
+        respawnTimer: 0,
+        patrolAngle: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnAllEnemies() {
+      enemies.forEach(e => scene.remove(e.mesh));
+      enemies.length = 0;
+
+      const spawnConfigs = [
+        // Meadow & Sakura
+        { type: 'slime', x: -38, z: -22 },
+        { type: 'slime', x: -52, z: -36 },
+        { type: 'goblin', x: -62, z: -45 },
+        { type: 'slime', x: -45, z: 36 },
+        { type: 'goblin', x: -65, z: 50 },
+        // Ember East
+        { type: 'slime', x: 42, z: -24 },
+        { type: 'goblin', x: 58, z: -34 },
+        { type: 'goblin', x: 68, z: 52 },
+        { type: 'ember_lord', x: 92, z: 12 },
+        // Frostwind North
+        { type: 'goblin', x: -16, z: -86 },
+        { type: 'goblin', x: 16, z: -86 },
+        { type: 'frost_golem', x: 0, z: -108 }
+      ];
+
+      spawnConfigs.forEach(cfg => createEnemy(cfg.type, cfg.x, cfg.z));
+    }
+
+    // --------------------------------------------------------------------------
+    // FLOATING DAMAGE / XP NUMBERS & PARTICLES
+    // --------------------------------------------------------------------------
+    function showFloatingText(worldPos, text, colorClass = 'text-amber-300 text-base') {
+      const proj = worldPos.clone().add(new THREE.Vector3(0, 2.4, 0)).project(camera);
+      if (proj.z > 1) return;
+      const sx = (proj.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+
+      const el = document.createElement('div');
+      el.className = `floating-dmg ${colorClass}`;
+      el.style.left = `${sx}px`;
+      el.style.top = `${sy}px`;
+      el.textContent = text;
+      worldOverlayLayer.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 950);
+    }
+
+    function spawnParticles(pos, colorHex, count = 12, speed = 6) {
+      const geo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      for (let i = 0; i < count; i++) {
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(pos);
+        const angle = Math.random() * Math.PI * 2;
+        const up = 2 + Math.random() * speed;
+        const spd = 1.5 + Math.random() * speed;
+        scene.add(mesh);
+        particles.push({
+          mesh,
+          vel: new THREE.Vector3(Math.cos(angle) * spd, up, Math.sin(angle) * spd),
+          life: 0.45 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function spawnHealingOrb(pos) {
+      const mesh = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.45, 0),
+        new THREE.MeshBasicMaterial({ color: 0x4ade80 })
+      );
+      mesh.position.copy(pos).add(new THREE.Vector3(0, 1.0, 0));
+      scene.add(mesh);
+      healingOrbs.push({ mesh, position: mesh.position, phase: Math.random() * 6 });
+    }
+
+    // --------------------------------------------------------------------------
+    // RPG REWARDS, LEVEL UP & COMBAT SKILLS
+    // --------------------------------------------------------------------------
+    function getPlayerAttackPower() {
+      const weaponBonus = WEAPON_TIERS[Math.min(WEAPON_TIERS.length - 1, player.weaponTier - 1)].bonusAtk;
+      return player.baseAtk + (player.level - 1) * 6 + weaponBonus;
+    }
+
+    function grantXpAndGold(xpGain, goldGain) {
+      player.xp += xpGain;
+      player.gold += goldGain;
+
+      while (player.xp >= player.nextXp) {
+        player.xp -= player.nextXp;
+        player.level++;
+        player.nextXp = Math.round(player.nextXp * 1.35);
+        player.maxHp += 25;
+        player.maxMp += 15;
+        player.hp = player.maxHp;
+        player.mp = player.maxMp;
+        sfx.playLevelUp();
+        spawnParticles(player.position.clone().add(new THREE.Vector3(0, 1.5, 0)), 0xfbbf24, 30, 10);
+        showFloatingText(player.position, `🎉 LEVEL UP! Lv.${player.level}`, 'text-yellow-300 text-xl');
+        showBanner(`🎉 Naik ke Level ${player.level}! Max HP & Attack meningkat!`);
+      }
+
+      updateHUD();
+      if (window.saveRpgProgressToCloud) {
+        window.saveRpgProgressToCloud({
+          name: player.name,
+          level: player.level,
+          xp: player.xp,
+          gold: player.gold,
+          weaponTier: player.weaponTier,
+          kills: gameState.kills
+        });
+      }
+    }
+
+    function damageEnemy(enemy, rawDamage, isCrit = false) {
+      if (enemy.hp <= 0) return;
+      enemy.hp -= rawDamage;
+      showFloatingText(
+        enemy.position,
+        isCrit ? `CRIT -${rawDamage}!` : `-${rawDamage}`,
+        isCrit ? 'text-amber-300 text-lg' : 'text-white text-sm'
+      );
+      spawnParticles(enemy.position.clone().add(new THREE.Vector3(0, 1.2, 0)), isCrit ? 0xfbbf24 : 0x38bdf8, 10, 6);
+
+      if (enemy.hp <= 0) {
+        enemy.mesh.visible = false;
+        enemy.respawnTimer = 22; // Respawn in 22s so Open World stays alive!
+        gameState.kills++;
+        spawnParticles(enemy.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xef4444, 20, 8);
+        showFloatingText(enemy.position.clone().add(new THREE.Vector3(0, 0.6, 0)), `+${enemy.xpReward} XP • +${enemy.goldReward}🪙`, 'text-emerald-300 text-xs');
+        grantXpAndGold(enemy.xpReward, enemy.goldReward);
+        if (Math.random() < 0.65) spawnHealingOrb(enemy.position);
+      }
+    }
+
+    function triggerJump() {
+      if (player.onGround) {
+        player.velocity.y = player.jumpForce;
+        player.onGround = false;
+        sfx.playJump();
+        spawnParticles(player.position, 0xe2e8f0, 6, 3);
+      }
+    }
+
+    function triggerDash() {
+      if (player.dashCooldown <= 0 && player.mp >= 15) {
+        player.mp -= 15;
+        player.dashTimer = 0.22;
+        player.dashCooldown = 0.65;
+        player.invulnTimer = 0.35;
+        sfx.playDash();
+        spawnParticles(player.position.clone().add(new THREE.Vector3(0, 1, 0)), 0x38bdf8, 12, 5);
+      }
+    }
+
+    function triggerAttack() {
+      if (player.attackCooldown <= 0) {
+        player.attackTimer = 0.25;
+        player.attackCooldown = 0.38;
+        player.hasHitThisSwing = false;
+        sfx.playSlash();
+      }
+    }
+
+    function triggerFireballSkill() {
+      if (player.fireCooldown > 0 || player.mp < 15) {
+        if (player.mp < 15) showBanner('💧 Mana tidak cukup untuk Aether Fire!');
+        return;
+      }
+      player.mp -= 15;
+      player.fireCooldown = 0.85;
+      player.attackTimer = 0.22;
+      player.lastSkillEffect = 'fire_' + Date.now();
+      sfx.playFireball();
+
+      const forwardVec = new THREE.Vector3(Math.sin(player.rotationY), 0, Math.cos(player.rotationY)).normalize();
+      const spawnPos = player.position.clone().add(new THREE.Vector3(0, 1.5, 0)).addScaledVector(forwardVec, 1.2);
+
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xf97316 })
+      );
+      orb.position.copy(spawnPos);
+      const pLight = new THREE.PointLight(0xf97316, 2.0, 12);
+      orb.add(pLight);
+      scene.add(orb);
+
+      projectiles.push({
+        mesh: orb,
+        vel: forwardVec.multiplyScalar(32),
+        life: 1.4,
+        damage: Math.round(getPlayerAttackPower() * 1.45)
+      });
+      updateHUD();
+    }
+
+    function triggerNovaSkill() {
+      if (player.novaCooldown > 0 || player.mp < 30) {
+        if (player.mp < 30) showBanner('💧 Mana tidak cukup untuk Nova Heal!');
+        return;
+      }
+      player.mp -= 30;
+      player.novaCooldown = 2.5;
+      player.lastSkillEffect = 'nova_' + Date.now();
+      sfx.playNova();
+
+      // Self-heal + AoE shockwave
+      const healAmt = 25 + player.level * 5;
+      player.hp = Math.min(player.maxHp, player.hp + healAmt);
+      showFloatingText(player.position, `+${healAmt} HP`, 'text-emerald-300 text-base');
+      spawnParticles(player.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0x22d3ee, 28, 9);
+
+      const novaDmg = Math.round(getPlayerAttackPower() * 1.35);
+      enemies.forEach(enemy => {
+        if (enemy.hp <= 0) return;
+        if (enemy.position.distanceTo(player.position) <= 7.5 + enemy.radius) {
+          damageEnemy(enemy, novaDmg, true);
+          const push = new THREE.Vector3().subVectors(enemy.position, player.position).setY(0).normalize();
+          enemy.velocity.addScaledVector(push, 16);
+        }
+      });
+      updateHUD();
+    }
+
+    function useHpPotion() {
+      if (player.hpPotions <= 0) return showBanner('🧪 HP Potion habis! Beli di Elder Lyra.');
+      if (player.hp >= player.maxHp) return showBanner('💚 HP sudah penuh!');
+      player.hpPotions--;
+      player.hp = Math.min(player.maxHp, player.hp + 60);
+      sfx.playHeal();
+      spawnParticles(player.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0x4ade80, 14, 5);
+      showFloatingText(player.position, '+60 HP', 'text-emerald-300 text-base');
+      updateHUD();
+    }
+
+    function useMpPotion() {
+      if (player.mpPotions <= 0) return showBanner('💧 MP Elixir habis! Beli di Elder Lyra.');
+      if (player.mp >= player.maxMp) return showBanner('💧 Mana sudah penuh!');
+      player.mpPotions--;
+      player.mp = Math.min(player.maxMp, player.mp + 60);
+      sfx.playHeal();
+      spawnParticles(player.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0x38bdf8, 14, 5);
+      showFloatingText(player.position, '+60 MP', 'text-sky-300 text-base');
+      updateHUD();
+    }
+
+    function damagePlayer(amount) {
+      if (player.invulnTimer > 0) return;
+      player.hp = Math.max(0, player.hp - amount);
+      player.invulnTimer = 0.7;
+      gameState.screenShake = 0.32;
+      sfx.playPlayerHurt();
+      showFloatingText(player.position, `-${amount}`, 'text-rose-400 text-base');
+
+      const vig = document.getElementById('damage-vignette');
+      vig.style.opacity = '1';
+      setTimeout(() => { vig.style.opacity = '0'; }, 180);
+
+      updateHUD();
+
+      if (player.hp <= 0) {
+        // Open World RPG Respawn at Sanctuary Plaza!
+        player.hp = player.maxHp;
+        player.mp = player.maxMp;
+        player.position.set(0, getTerrainHeight(0, 8), 8);
+        player.velocity.set(0, 0, 0);
+        showBanner('💫 Kamu pingsan dan dibangkitkan kembali di Sanctuary Plaza!');
+        updateHUD();
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // INPUT HANDLING (KEYBOARD, MULTI-TOUCH CAMERA, VIRTUAL JOYSTICK)
+    // --------------------------------------------------------------------------
+    const keys = {};
+    let cameraYaw = 0;
+    let cameraPitch = 0.42;
+    let cameraDistance = 14.0;
+
+    let cameraTouchId = null;
+    let prevCamPos = { x: 0, y: 0 };
+    let isMouseDragging = false;
+    let mouseDownPos = { x: 0, y: 0 };
+
+    const joystickInput = { x: 0, y: 0, active: false, touchId: null };
+
+    const joyZoneEl = document.getElementById('touch-joystick-zone');
+    const mobileBtnsEl = document.getElementById('mobile-action-buttons');
+    const desktopHintEl = document.getElementById('desktop-controls-hint');
+
+    function setTouchControlsVisible(visible) {
+      if (visible) {
+        joyZoneEl.classList.remove('touch-controls-hidden');
+        mobileBtnsEl.classList.remove('touch-controls-hidden');
+        desktopHintEl.classList.add('touch-controls-hidden');
+      } else {
+        joyZoneEl.classList.add('touch-controls-hidden');
+        mobileBtnsEl.classList.add('touch-controls-hidden');
+        desktopHintEl.classList.remove('touch-controls-hidden');
+      }
+    }
+
+    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.matchMedia('(pointer: coarse)').matches;
+    setTouchControlsVisible(isTouchDevice);
+
+    window.addEventListener('touchstart', () => setTouchControlsVisible(true), { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      keys[e.code] = true;
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'KeyF'].includes(e.code)) {
+        setTouchControlsVisible(false);
+      }
+      if (!gameState.started || gameState.paused) return;
+
+      if (e.code === 'Space') { e.preventDefault(); triggerJump(); }
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') triggerDash();
+      if (e.code === 'KeyF' || e.code === 'KeyJ') triggerAttack();
+      if (e.code === 'Digit1') triggerFireballSkill();
+      if (e.code === 'Digit2') triggerNovaSkill();
+      if (e.code === 'Digit3') useHpPotion();
+      if (e.code === 'Digit4') useMpPotion();
+      if (e.code === 'KeyE') handleContextInteract();
+    });
+
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    const domElement = renderer.domElement;
+
+    domElement.addEventListener('mousedown', (e) => {
+      if (!gameState.started || gameState.paused) return;
+      isMouseDragging = true;
+      prevCamPos = { x: e.clientX, y: e.clientY };
+      mouseDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isMouseDragging) return;
+      const dx = e.clientX - prevCamPos.x;
+      const dy = e.clientY - prevCamPos.y;
+      prevCamPos = { x: e.clientX, y: e.clientY };
+      cameraYaw -= dx * 0.0065;
+      cameraPitch = Math.max(0.14, Math.min(1.18, cameraPitch + dy * 0.0055));
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (isMouseDragging) {
+        const moveDist = Math.hypot(e.clientX - mouseDownPos.x, e.clientY - mouseDownPos.y);
+        if (moveDist < 6 && e.button === 0 && gameState.started && !gameState.paused) {
+          triggerAttack();
+        }
+      }
+      isMouseDragging = false;
+    });
+
+    domElement.addEventListener('touchstart', (e) => {
+      if (!gameState.started || gameState.paused) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (cameraTouchId === null && t.identifier !== joystickInput.touchId) {
+          cameraTouchId = t.identifier;
+          prevCamPos = { x: t.clientX, y: t.clientY };
+        }
+      }
+    }, { passive: true });
+
+    domElement.addEventListener('touchmove', (e) => {
+      if (cameraTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === cameraTouchId) {
+          const dx = t.clientX - prevCamPos.x;
+          const dy = t.clientY - prevCamPos.y;
+          prevCamPos = { x: t.clientX, y: t.clientY };
+          cameraYaw -= dx * 0.0075;
+          cameraPitch = Math.max(0.14, Math.min(1.18, cameraPitch + dy * 0.0065));
+        }
+      }
+    }, { passive: true });
+
+    const endCameraTouch = (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === cameraTouchId) cameraTouchId = null;
+      }
+    };
+    domElement.addEventListener('touchend', endCameraTouch);
+    domElement.addEventListener('touchcancel', endCameraTouch);
+
+    domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cameraDistance = Math.max(7, Math.min(26, cameraDistance + e.deltaY * 0.01));
+    }, { passive: false });
+
+    const joyZone = document.getElementById('touch-joystick-zone');
+    const joyKnob = document.getElementById('touch-joystick-knob');
+
+    joyZone.addEventListener('touchstart', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const touch = e.changedTouches[0];
+      joystickInput.active = true;
+      joystickInput.touchId = touch.identifier;
+      updateJoystick(touch);
+    }, { passive: false });
+
+    joyZone.addEventListener('touchmove', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joystickInput.touchId) updateJoystick(e.changedTouches[i]);
+      }
+    }, { passive: false });
+
+    const resetJoystick = (e) => {
+      if (e && e.changedTouches) {
+        let matched = false;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === joystickInput.touchId) matched = true;
+        }
+        if (!matched) return;
+      }
+      joystickInput.active = false;
+      joystickInput.touchId = null;
+      joystickInput.x = 0;
+      joystickInput.y = 0;
+      joyKnob.style.transform = `translate(0px, 0px)`;
+    };
+    joyZone.addEventListener('touchend', resetJoystick);
+    joyZone.addEventListener('touchcancel', resetJoystick);
+
+    function updateJoystick(touch) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.36;
+      let dx = touch.clientX - cx;
+      let dy = touch.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joystickInput.x = dx / maxR;
+      joystickInput.y = dy / maxR;
+    }
+
+    // Mobile & Desktop Skill Button Bindings
+    document.getElementById('btn-mobile-attack').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); triggerAttack(); }, { passive: false });
+    document.getElementById('btn-mobile-fire').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); triggerFireballSkill(); }, { passive: false });
+    document.getElementById('btn-mobile-nova').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); triggerNovaSkill(); }, { passive: false });
+    document.getElementById('btn-mobile-jump').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); triggerJump(); }, { passive: false });
+    document.getElementById('btn-mobile-dash').addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); triggerDash(); }, { passive: false });
+
+    document.getElementById('desk-skill-slash').addEventListener('click', triggerAttack);
+    document.getElementById('desk-skill-fire').addEventListener('click', triggerFireballSkill);
+    document.getElementById('desk-skill-nova').addEventListener('click', triggerNovaSkill);
+    document.getElementById('btn-hp-potion').addEventListener('click', useHpPotion);
+    document.getElementById('btn-mp-potion').addEventListener('click', useMpPotion);
+
+    // --------------------------------------------------------------------------
+    // NPC INTERACTION, SHOP & UPGRADE SYSTEM
+    // --------------------------------------------------------------------------
+    let currentContextAction = null;
+
+    function openNpcShopModal() {
+      gameState.paused = true;
+      document.getElementById('shop-gold-display').textContent = String(player.gold);
+      const nextTierCfg = WEAPON_TIERS[player.weaponTier];
+      const upTitle = document.getElementById('weapon-upgrade-title');
+      const upDesc = document.getElementById('weapon-upgrade-desc');
+      const upBtn = document.getElementById('btn-upgrade-weapon');
+
+      if (nextTierCfg) {
+        upTitle.textContent = `⚔️ Tempa: ${nextTierCfg.name} (Tier ${nextTierCfg.tier})`;
+        upDesc.textContent = `Bonus Attack +${nextTierCfg.bonusAtk} & aura pedang baru.`;
+        upBtn.textContent = `${nextTierCfg.cost} 🪙`;
+        upBtn.disabled = false;
+      } else {
+        upTitle.textContent = `⚔️ ${WEAPON_TIERS[WEAPON_TIERS.length - 1].name} (MAX)`;
+        upDesc.textContent = 'Pedangmu telah mencapai kekuatan legendaris tertinggi!';
+        upBtn.textContent = 'MAX';
+        upBtn.disabled = true;
+      }
+      document.getElementById('npc-modal').classList.remove('hidden');
+    }
+
+    function handleContextInteract() {
+      if (currentContextAction === 'npc') {
+        openNpcShopModal();
+      } else if (currentContextAction && currentContextAction.type === 'chest') {
+        const chest = currentContextAction.chest;
+        if (!chest.opened) {
+          chest.opened = true;
+          chest.lid.rotation.x = -0.85;
+          sfx.playChest();
+          spawnParticles(chest.position.clone().add(new THREE.Vector3(0, 1, 0)), 0xfbbf24, 22, 7);
+          player.hpPotions++;
+          grantXpAndGold(chest.xp, chest.gold);
+          showBanner(`🎁 Peti Dibuka! +${chest.gold} Gold, +${chest.xp} XP & +1 HP Potion!`);
+        }
+      }
+    }
+
+    document.getElementById('btn-interact').addEventListener('click', handleContextInteract);
+    document.getElementById('btn-open-shop').addEventListener('click', openNpcShopModal);
+    document.getElementById('btn-close-npc').addEventListener('click', () => { gameState.paused = false; document.getElementById('npc-modal').classList.add('hidden'); });
+    document.getElementById('btn-close-npc-bottom').addEventListener('click', () => { gameState.paused = false; document.getElementById('npc-modal').classList.add('hidden'); });
+
+    document.getElementById('btn-npc-heal').addEventListener('click', () => {
+      player.hp = player.maxHp;
+      player.mp = player.maxMp;
+      sfx.playHeal();
+      updateHUD();
+      showBanner('💚 HP & Mana dipulihkan penuh oleh Elder Lyra!');
+    });
+
+    document.getElementById('btn-upgrade-weapon').addEventListener('click', () => {
+      const nextTierCfg = WEAPON_TIERS[player.weaponTier];
+      if (!nextTierCfg) return;
+      if (player.gold < nextTierCfg.cost) {
+        return showBanner(`🪙 Gold kurang! Butuh ${nextTierCfg.cost} Gold.`);
+      }
+      player.gold -= nextTierCfg.cost;
+      player.weaponTier = nextTierCfg.tier;
+      updateWeaponVisuals(player.bladeMaterial, player.weaponTier);
+      sfx.playLevelUp();
+      openNpcShopModal();
+      updateHUD();
+      showBanner(`⚔️ Pedang ditempa menjadi ${nextTierCfg.name}!`);
+      if (window.saveRpgProgressToCloud) {
+        window.saveRpgProgressToCloud({ name: player.name, level: player.level, xp: player.xp, gold: player.gold, weaponTier: player.weaponTier, kills: gameState.kills });
+      }
+    });
+
+    document.getElementById('btn-buy-hp-pot').addEventListener('click', () => {
+      if (player.gold < 25) return showBanner('🪙 Gold tidak cukup (butuh 25 Gold).');
+      player.gold -= 25;
+      player.hpPotions++;
+      sfx.playChest();
+      document.getElementById('shop-gold-display').textContent = String(player.gold);
+      updateHUD();
+    });
+
+    document.getElementById('btn-buy-mp-pot').addEventListener('click', () => {
+      if (player.gold < 25) return showBanner('🪙 Gold tidak cukup (butuh 25 Gold).');
+      player.gold -= 25;
+      player.mpPotions++;
+      sfx.playChest();
+      document.getElementById('shop-gold-display').textContent = String(player.gold);
+      updateHUD();
+    });
+
+    // PvP Toggle & Chat Controls
+    document.getElementById('btn-pvp-toggle').addEventListener('click', (e) => {
+      gameState.pvpEnabled = !gameState.pvpEnabled;
+      if (gameState.pvpEnabled) {
+        e.currentTarget.textContent = '⚔️ PvP ON';
+        e.currentTarget.classList.remove('text-emerald-300');
+        e.currentTarget.classList.add('text-rose-400', 'border-rose-400');
+        showBanner('⚔️ Mode PvP Aktif! Kamu bisa berduel dengan pemain PvP lain.');
+      } else {
+        e.currentTarget.textContent = '🛡️ Co-op';
+        e.currentTarget.classList.remove('text-rose-400', 'border-rose-400');
+        e.currentTarget.classList.add('text-emerald-300');
+        showBanner('🛡️ Mode Co-op Damai Aktif.');
+      }
+    });
+
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      if (window.sendWorldChatMessage && input.value.trim()) {
+        window.sendWorldChatMessage(input.value);
+        input.value = '';
+      }
+    });
+
+    document.querySelectorAll('.quick-emote').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (window.sendWorldChatMessage) window.sendWorldChatMessage(btn.dataset.emote);
+      });
+    });
+
+    document.getElementById('btn-mobile-chat').addEventListener('click', () => {
+      const cp = document.getElementById('chat-panel');
+      cp.classList.toggle('hidden');
+      cp.classList.toggle('flex');
+    });
+
+    document.getElementById('btn-toggle-chat-size').addEventListener('click', () => {
+      document.getElementById('chat-messages').classList.toggle('hidden');
+    });
+
+    // --------------------------------------------------------------------------
+    // HUD & WORLD RADAR RENDERER
+    // --------------------------------------------------------------------------
+    const radarCanvas = document.getElementById('radar-canvas');
+    const radarCtx = radarCanvas.getContext('2d');
+
+    function showBanner(text) {
+      const banner = document.getElementById('event-banner');
+      banner.textContent = text;
+      banner.classList.remove('hidden', 'toast-anim');
+      void banner.offsetWidth;
+      banner.classList.add('toast-anim');
+    }
+    window.showGameBanner = showBanner;
+
+    window.loadRpgStatsFromCloud = function(prof) {
+      if (!prof) return;
+      player.level = prof.level || 1;
+      player.xp = prof.xp || 0;
+      player.nextXp = Math.round(100 * Math.pow(1.35, player.level - 1));
+      player.gold = prof.gold ?? 50;
+      player.weaponTier = prof.weaponTier || 1;
+      player.maxHp = 120 + (player.level - 1) * 25;
+      player.maxMp = 100 + (player.level - 1) * 15;
+      player.hp = player.maxHp;
+      player.mp = player.maxMp;
+      updateWeaponVisuals(player.bladeMaterial, player.weaponTier);
+      updateHUD();
+    };
+
+    function updateHUD() {
+      document.getElementById('hud-level-badge').textContent = `Lv.${player.level}`;
+      document.getElementById('hp-text').textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
+      document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
+      document.getElementById('mp-text').textContent = `${Math.ceil(player.mp)}/${player.maxMp}`;
+      document.getElementById('stamina-bar').style.width = `${(player.mp / player.maxMp) * 100}%`;
+      document.getElementById('xp-bar').style.width = `${Math.min(100, (player.xp / player.nextXp) * 100)}%`;
+
+      document.getElementById('gold-count').textContent = `${player.gold}`;
+      document.getElementById('crystal-count').textContent = `${gameState.crystals} / ${TOTAL_CRYSTALS}`;
+      document.getElementById('hp-potion-count').textContent = `${player.hpPotions}`;
+      document.getElementById('mp-potion-count').textContent = `${player.mpPotions}`;
+
+      const biome = getBiomeAt(player.position.x, player.position.z);
+      const biomeLabels = {
+        sanctuary: '🏛️ Sanctuary Plaza',
+        sakura: '🌸 Whispering Sakura',
+        frostwind: '❄️ Frostwind Highlands',
+        ember: '🌋 Scorched Ember Wastes',
+        meadow: '🌿 Emerald Meadow'
+      };
+      document.getElementById('biome-indicator').textContent = biomeLabels[biome] || '🌿 Aetheria';
+
+      if (gameState.portalActive) {
+        document.getElementById('quest-objective').innerHTML =
+          `<span class="text-emerald-300 font-bold">Portal Aktif!</span> Masuk ke Portal Kuno di Sanctuary.`;
+      } else {
+        document.getElementById('quest-objective').textContent =
+          `Kumpulkan 5 Mana Shard (${gameState.crystals}/${TOTAL_CRYSTALS}) & kalahkan Boss.`;
+      }
+    }
+
+    function drawRadar() {
+      const w = radarCanvas.width;
+      const h = radarCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const scale = 0.52;
+
+      radarCtx.clearRect(0, 0, w, h);
+
+      radarCtx.fillStyle = 'rgba(10, 18, 36, 0.88)';
+      radarCtx.beginPath();
+      radarCtx.arc(cx, cy, cx - 2, 0, Math.PI * 2);
+      radarCtx.fill();
+
+      radarCtx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      radarCtx.lineWidth = 1;
+      radarCtx.beginPath();
+      radarCtx.arc(cx, cy, cx * 0.55, 0, Math.PI * 2);
+      radarCtx.stroke();
+
+      const cosA = Math.cos(-cameraYaw);
+      const sinA = Math.sin(-cameraYaw);
+
+      function toRadar(wx, wz) {
+        const dx = (wx - player.position.x) * scale;
+        const dz = (wz - player.position.z) * scale;
+        const rx = dx * cosA - dz * sinA;
+        const rz = dx * sinA + dz * cosA;
+        const dist = Math.hypot(rx, rz);
+        const maxR = cx - 7;
+        if (dist > maxR) return { x: cx + (rx / dist) * maxR, y: cy + (rz / dist) * maxR };
+        return { x: cx + rx, y: cy + rz };
+      }
+
+      // Portal & Sanctuary (Gold)
+      const pPos = toRadar(0, -10);
+      radarCtx.fillStyle = '#fbbf24';
+      radarCtx.beginPath(); radarCtx.arc(pPos.x, pPos.y, 4, 0, Math.PI * 2); radarCtx.fill();
+
+      // Mana Shards (Cyan)
+      crystals.forEach(c => {
+        if (c.collected) return;
+        const pt = toRadar(c.position.x, c.position.z);
+        radarCtx.fillStyle = '#22d3ee';
+        radarCtx.beginPath(); radarCtx.arc(pt.x, pt.y, 3.6, 0, Math.PI * 2); radarCtx.fill();
+      });
+
+      // Remote Online Players (Bright Emerald Green)
+      remotePlayers.forEach(rp => {
+        const pt = toRadar(rp.targetPos.x, rp.targetPos.z);
+        radarCtx.fillStyle = '#34d399';
+        radarCtx.beginPath(); radarCtx.arc(pt.x, pt.y, 3.8, 0, Math.PI * 2); radarCtx.fill();
+      });
+
+      // Enemies (Red)
+      enemies.forEach(e => {
+        if (e.hp <= 0) return;
+        const pt = toRadar(e.position.x, e.position.z);
+        const isBoss = e.type === 'frost_golem' || e.type === 'ember_lord';
+        radarCtx.fillStyle = isBoss ? '#f43f5e' : '#ef4444';
+        radarCtx.beginPath(); radarCtx.arc(pt.x, pt.y, isBoss ? 4.2 : 2.3, 0, Math.PI * 2); radarCtx.fill();
+      });
+
+      // Self Arrow
+      radarCtx.fillStyle = '#ffffff';
+      radarCtx.beginPath();
+      radarCtx.moveTo(cx, cy - 5);
+      radarCtx.lineTo(cx - 4, cy + 4);
+      radarCtx.lineTo(cx + 4, cy + 4);
+      radarCtx.closePath();
+      radarCtx.fill();
+    }
+
+    // --------------------------------------------------------------------------
+    // COLLISIONS, DAY/NIGHT ATMOSPHERE & GAME LOOP UPDATES
+    // --------------------------------------------------------------------------
+    function resolveWorldCollisions(pos, radius) {
+      const dist = Math.hypot(pos.x, pos.z);
+      const maxDist = WORLD_RADIUS - 6;
+      if (dist > maxDist) {
+        pos.x = (pos.x / dist) * maxDist;
+        pos.z = (pos.z / dist) * maxDist;
+      }
+
+      for (let i = 0; i < colliders.length; i++) {
+        const c = colliders[i];
+        const dx = pos.x - c.x;
+        const dz = pos.z - c.z;
+        const d = Math.hypot(dx, dz);
+        const minDist = radius + c.radius;
+        if (d < minDist && d > 0.001) {
+          const push = (minDist - d) / d;
+          pos.x += dx * push;
+          pos.z += dz * push;
+        }
+      }
+    }
+
+    function updateDayNightCycle(dt) {
+      gameState.dayTime = (gameState.dayTime + dt * 0.0045) % 1; // ~3.7 min full cycle
+      const sunAngle = gameState.dayTime * Math.PI * 2;
+      const sunHeight = Math.sin(sunAngle); // -1 night .. +1 noon
+
+      skyUniforms.sunDirection.value.set(Math.cos(sunAngle) * 0.6, sunHeight, Math.sin(sunAngle + 0.5) * 0.6).normalize();
+      dirLight.position.set(
+        player.position.x + Math.cos(sunAngle) * 80,
+        player.position.y + Math.max(25, sunHeight * 110),
+        player.position.z + 55
+      );
+      dirLight.target.position.copy(player.position);
+
+      const dayTop = new THREE.Color(0x1d4ed8);
+      const dayHorizon = new THREE.Color(0x93c5fd);
+      const sunsetTop = new THREE.Color(0x4c1d95);
+      const sunsetHorizon = new THREE.Color(0xfb923c);
+      const nightTop = new THREE.Color(0x030712);
+      const nightHorizon = new THREE.Color(0x1e1b4b);
+
+      const timeEl = document.getElementById('time-indicator');
+      if (sunHeight > 0.25) {
+        skyUniforms.topColor.value.copy(dayTop);
+        skyUniforms.horizonColor.value.copy(dayHorizon);
+        scene.fog.color.copy(dayHorizon);
+        dirLight.intensity = 1.25;
+        hemiLight.intensity = 0.85;
+        starMat.opacity = 0;
+        if (timeEl) timeEl.textContent = '☀️ Siang';
+      } else if (sunHeight > -0.15) {
+        const t = (sunHeight + 0.15) / 0.4;
+        skyUniforms.topColor.value.copy(sunsetTop).lerp(dayTop, t);
+        skyUniforms.horizonColor.value.copy(sunsetHorizon).lerp(dayHorizon, t);
+        scene.fog.color.copy(skyUniforms.horizonColor.value);
+        dirLight.intensity = 0.75 + t * 0.5;
+        starMat.opacity = (1 - t) * 0.5;
+        if (timeEl) timeEl.textContent = '🌅 Senja';
+      } else {
+        const t = Math.min(1, (-sunHeight - 0.15) / 0.5);
+        skyUniforms.topColor.value.copy(sunsetTop).lerp(nightTop, t);
+        skyUniforms.horizonColor.value.copy(sunsetHorizon).lerp(nightHorizon, t);
+        scene.fog.color.copy(nightHorizon);
+        dirLight.intensity = 0.35;
+        hemiLight.intensity = 0.42;
+        starMat.opacity = 0.45 + t * 0.55;
+        if (timeEl) timeEl.textContent = '🌙 Malam';
+      }
+
+      // Boost lanterns at dusk/night
+      const lanternPower = sunHeight < 0.15 ? 2.4 : 0.6;
+      nightLanternLights.forEach(l => { l.intensity = lanternPower; });
+    }
+
+    function updatePlayer(dt) {
+      player.mp = Math.min(player.maxMp, player.mp + 7.5 * dt);
+      if (player.dashCooldown > 0) player.dashCooldown -= dt;
+      if (player.invulnTimer > 0) player.invulnTimer -= dt;
+      if (player.attackCooldown > 0) player.attackCooldown -= dt;
+      if (player.fireCooldown > 0) player.fireCooldown -= dt;
+      if (player.novaCooldown > 0) player.novaCooldown -= dt;
+
+      let moveForward = 0;
+      let moveRight = 0;
+      if (keys['KeyW'] || keys['ArrowUp']) moveForward += 1;
+      if (keys['KeyS'] || keys['ArrowDown']) moveForward -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) moveRight += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) moveRight -= 1;
+
+      if (joystickInput.active) {
+        moveForward -= joystickInput.y;
+        moveRight += joystickInput.x;
+      }
+
+      const inputLen = Math.hypot(moveForward, moveRight);
+      if (inputLen > 1) {
+        moveForward /= inputLen;
+        moveRight /= inputLen;
+      }
+
+      const forwardDir = new THREE.Vector3(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
+      const rightDir = new THREE.Vector3(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
+
+      const moveDir = new THREE.Vector3()
+        .addScaledVector(forwardDir, moveForward)
+        .addScaledVector(rightDir, moveRight);
+
+      let currentSpeed = player.speed;
+      if (player.dashTimer > 0) {
+        player.dashTimer -= dt;
+        currentSpeed = player.speed * 2.55;
+        if (moveDir.lengthSq() < 0.01) {
+          moveDir.set(Math.sin(player.rotationY), 0, Math.cos(player.rotationY));
+        }
+      }
+
+      if (moveDir.lengthSq() > 0.001) {
+        moveDir.normalize();
+        player.velocity.x = moveDir.x * currentSpeed;
+        player.velocity.z = moveDir.z * currentSpeed;
+        player.position.x += player.velocity.x * dt;
+        player.position.z += player.velocity.z * dt;
+
+        const targetRot = Math.atan2(moveDir.x, moveDir.z);
+        let diff = targetRot - player.rotationY;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        player.rotationY += diff * Math.min(1, 14 * dt);
+      } else {
+        player.velocity.x = 0;
+        player.velocity.z = 0;
+      }
+
+      player.velocity.y -= 38 * dt;
+      player.position.y += player.velocity.y * dt;
+
+      resolveWorldCollisions(player.position, 0.65);
+
+      const groundY = getTerrainHeight(player.position.x, player.position.z);
+      if (player.position.y <= groundY) {
+        player.position.y = groundY;
+        player.velocity.y = 0;
+        player.onGround = true;
+      }
+
+      player.mesh.position.copy(player.position);
+      player.mesh.rotation.y = player.rotationY;
+      player.mesh.visible = !(player.invulnTimer > 0 && Math.floor(player.invulnTimer * 20) % 2 === 0 && player.dashTimer <= 0);
+
+      // Limb & Cape Animation
+      const isMoving = moveDir.lengthSq() > 0.01;
+      if (isMoving && player.onGround) {
+        player.animTime += dt * 12;
+        player.parts.leftLeg.rotation.x = Math.sin(player.animTime) * 0.65;
+        player.parts.rightLeg.rotation.x = -Math.sin(player.animTime) * 0.65;
+        player.parts.leftArm.rotation.x = -Math.sin(player.animTime) * 0.45;
+        player.parts.cape.rotation.x = 0.48 + Math.sin(player.animTime * 2) * 0.12;
+      } else {
+        player.animTime += dt * 3;
+        player.parts.leftLeg.rotation.x *= 0.85;
+        player.parts.rightLeg.rotation.x *= 0.85;
+        player.parts.leftArm.rotation.x = Math.sin(player.animTime) * 0.06;
+        player.parts.cape.rotation.x = 0.2 + Math.sin(player.animTime) * 0.05;
+      }
+
+      // Sword Slash Hit Detection (Monsters + Optional PvP Remote Players)
+      if (player.attackTimer > 0) {
+        player.attackTimer -= dt;
+        const progress = 1 - (player.attackTimer / 0.25);
+        player.parts.rightArm.rotation.x = -Math.PI * 0.65 + Math.sin(progress * Math.PI) * 1.65;
+        player.parts.rightArm.rotation.y = Math.cos(progress * Math.PI) * 0.9;
+        player.parts.slashArc.material.opacity = Math.sin(progress * Math.PI) * 0.85;
+        player.parts.slashArc.rotation.y = (progress - 0.5) * 1.4;
+
+        if (!player.hasHitThisSwing && progress > 0.22 && progress < 0.78) {
+          const forwardVec = new THREE.Vector3(Math.sin(player.rotationY), 0, Math.cos(player.rotationY));
+          let hitAny = false;
+          const atkPower = getPlayerAttackPower();
+
+          enemies.forEach(enemy => {
+            if (enemy.hp <= 0) return;
+            const toEnemy = new THREE.Vector3().subVectors(enemy.position, player.position).setY(0);
+            const dist = toEnemy.length();
+            if (dist <= 3.7 + enemy.radius) {
+              toEnemy.normalize();
+              if (forwardVec.dot(toEnemy) > 0.12) {
+                const isCrit = Math.random() < 0.22;
+                const dmg = isCrit ? Math.round(atkPower * 1.6) : atkPower;
+                damageEnemy(enemy, dmg, isCrit);
+                enemy.velocity.addScaledVector(toEnemy, 13);
+                hitAny = true;
+              }
+            }
+          });
+
+          // PvP Duel Hit Detection
+          if (gameState.pvpEnabled && window.sendPvpHitEvent) {
+            remotePlayers.forEach(rp => {
+              if (!rp.data || !rp.data.pvp) return;
+              const toRp = new THREE.Vector3().subVectors(rp.targetPos, player.position).setY(0);
+              if (toRp.length() <= 3.8) {
+                toRp.normalize();
+                if (forwardVec.dot(toRp) > 0.15) {
+                  const pvpDmg = Math.max(12, Math.round(atkPower * 0.6));
+                  window.sendPvpHitEvent(rp.id, pvpDmg, player.name);
+                  showFloatingText(rp.targetPos, `PvP -${pvpDmg}`, 'text-rose-400 text-base');
+                  hitAny = true;
+                }
+              }
+            });
+          }
+
+          if (hitAny) {
+            player.hasHitThisSwing = true;
+            gameState.screenShake = 0.2;
+            gameState.hitstop = 0.035;
+            sfx.playHit();
+          }
+        }
+      } else {
+        player.parts.rightArm.rotation.x *= 0.8;
+        player.parts.rightArm.rotation.y *= 0.8;
+        player.parts.slashArc.material.opacity = 0;
+      }
+
+      // Context Interaction Check (Elder Lyra NPC or Unopened Chests)
+      const promptBox = document.getElementById('interact-prompt');
+      const promptLabel = document.getElementById('interact-label');
+      currentContextAction = null;
+
+      if (player.position.distanceTo(npcPos) < 4.5) {
+        currentContextAction = 'npc';
+        promptLabel.textContent = 'Bicara / Upgrade di Elder Lyra [E]';
+        promptBox.classList.remove('hidden');
+      } else {
+        for (let i = 0; i < chests.length; i++) {
+          const ch = chests[i];
+          if (!ch.opened && player.position.distanceTo(ch.position) < 3.4) {
+            currentContextAction = { type: 'chest', chest: ch };
+            promptLabel.textContent = 'Buka Peti Harta Karun [E]';
+            promptBox.classList.remove('hidden');
+            break;
+          }
+        }
+      }
+      if (!currentContextAction) promptBox.classList.add('hidden');
+    }
+
+    function updateRemotePlayersVisuals(dt) {
+      remotePlayers.forEach(rp => {
+        const prevPos = rp.rig.root.position.clone();
+        rp.rig.root.position.lerp(rp.targetPos, Math.min(1, 10 * dt));
+
+        let diff = rp.targetRy - rp.rig.root.rotation.y;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        rp.rig.root.rotation.y += diff * Math.min(1, 12 * dt);
+
+        const moveSpeed = rp.rig.root.position.distanceTo(prevPos) / Math.max(0.001, dt);
+        if (moveSpeed > 0.4) {
+          rp.animTime += dt * 12;
+          rp.rig.parts.leftLeg.rotation.x = Math.sin(rp.animTime) * 0.6;
+          rp.rig.parts.rightLeg.rotation.x = -Math.sin(rp.animTime) * 0.6;
+          rp.rig.parts.cape.rotation.x = 0.45;
+        } else {
+          rp.rig.parts.leftLeg.rotation.x *= 0.85;
+          rp.rig.parts.rightLeg.rotation.x *= 0.85;
+          rp.rig.parts.cape.rotation.x = 0.2;
+        }
+
+        if (rp.data && rp.data.attacking) {
+          rp.rig.parts.rightArm.rotation.x = -1.2;
+          rp.rig.parts.slashArc.material.opacity = 0.7;
+        } else {
+          rp.rig.parts.rightArm.rotation.x *= 0.8;
+          rp.rig.parts.slashArc.material.opacity = 0;
+        }
+
+        // Project 3D Head Position to 2D Screen Nameplate
+        const headWorld = rp.rig.root.position.clone().add(new THREE.Vector3(0, 3.25, 0));
+        const proj = headWorld.project(camera);
+        if (proj.z < 1 && rp.rig.root.position.distanceTo(camera.position) < 95) {
+          const sx = (proj.x * 0.5 + 0.5) * window.innerWidth;
+          const sy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+          rp.labelEl.style.display = 'block';
+          rp.labelEl.style.left = `${sx}px`;
+          rp.labelEl.style.top = `${sy}px`;
+        } else {
+          rp.labelEl.style.display = 'none';
+        }
+      });
+    }
+
+    function updateEnemies(dt) {
+      enemies.forEach(enemy => {
+        if (enemy.hp <= 0) {
+          if (enemy.respawnTimer > 0) {
+            enemy.respawnTimer -= dt;
+            if (enemy.respawnTimer <= 0) {
+              enemy.hp = enemy.maxHp;
+              enemy.position.copy(enemy.homePos);
+              enemy.mesh.position.copy(enemy.homePos);
+              enemy.mesh.visible = true;
+            }
+          }
+          return;
+        }
+
+        if (enemy.attackCooldown > 0) enemy.attackCooldown -= dt;
+
+        enemy.hpBg.lookAt(camera.position);
+        enemy.hpBar.lookAt(camera.position);
+        enemy.hpBar.scale.x = Math.max(0.001, enemy.hp / enemy.maxHp);
+
+        const toPlayer = new THREE.Vector3().subVectors(player.position, enemy.position).setY(0);
+        const distToPlayer = toPlayer.length();
+
+        const isBoss = enemy.type === 'frost_golem' || enemy.type === 'ember_lord';
+        const aggroRange = isBoss ? 26 : 17;
+        const attackRange = isBoss ? 3.4 : 2.1;
+
+        if (distToPlayer < aggroRange) {
+          toPlayer.normalize();
+          enemy.mesh.rotation.y = Math.atan2(toPlayer.x, toPlayer.z);
+
+          if (distToPlayer > attackRange) {
+            enemy.position.x += toPlayer.x * enemy.speed * dt;
+            enemy.position.z += toPlayer.z * enemy.speed * dt;
+          } else if (enemy.attackCooldown <= 0) {
+            damagePlayer(enemy.damage);
+            enemy.attackCooldown = isBoss ? 1.25 : 1.5;
+            enemy.velocity.addScaledVector(toPlayer, 6);
+          }
+        } else {
+          enemy.patrolAngle += dt * 0.65;
+          const targetX = enemy.homePos.x + Math.cos(enemy.patrolAngle) * 4.0;
+          const targetZ = enemy.homePos.z + Math.sin(enemy.patrolAngle) * 4.0;
+          const dx = targetX - enemy.position.x;
+          const dz = targetZ - enemy.position.z;
+          const d = Math.hypot(dx, dz);
+          if (d > 0.2) {
+            enemy.position.x += (dx / d) * (enemy.speed * 0.35) * dt;
+            enemy.position.z += (dz / d) * (enemy.speed * 0.35) * dt;
+            enemy.mesh.rotation.y = Math.atan2(dx, dz);
+          }
+        }
+
+        enemy.position.x += enemy.velocity.x * dt;
+        enemy.position.z += enemy.velocity.z * dt;
+        enemy.velocity.multiplyScalar(Math.pow(0.05, dt));
+
+        resolveWorldCollisions(enemy.position, enemy.radius);
+        enemy.position.y = getTerrainHeight(enemy.position.x, enemy.position.z);
+
+        if (enemy.type === 'slime') {
+          enemy.position.y += Math.abs(Math.sin(gameState.elapsedTime * 5 + enemy.patrolAngle)) * 0.35;
+        }
+
+        enemy.mesh.position.copy(enemy.position);
+      });
+    }
+
+    function updateWorldObjects(dt) {
+      // Animate River, Fireflies, Sakura Petals, Campfire & NPC Marker
+      if (window.aetherWaterMesh) {
+        window.aetherWaterMesh.position.y = WATER_LEVEL + Math.sin(gameState.elapsedTime * 2.2) * 0.06;
+      }
+      fireFlame.scale.set(1 + Math.sin(gameState.elapsedTime * 14) * 0.12, 1 + Math.cos(gameState.elapsedTime * 11) * 0.18, 1);
+      questMarker.rotation.y += dt * 2.4;
+      questMarker.position.y = 3.05 + Math.sin(gameState.elapsedTime * 3.5) * 0.14;
+
+      fireflies.forEach(f => {
+        f.phase += dt * f.speed;
+        f.mesh.position.y = f.baseY + Math.sin(f.phase) * 0.65;
+        f.mesh.position.x = f.baseX + Math.cos(f.phase * 0.7) * 0.8;
+      });
+
+      sakuraPetals.forEach(p => {
+        p.phase += dt * 1.4;
+        p.mesh.position.y -= dt * 1.3;
+        p.mesh.position.x = p.baseX + Math.sin(p.phase) * 2.2;
+        p.mesh.rotation.x += dt * 2;
+        p.mesh.rotation.z += dt * 1.5;
+        if (p.mesh.position.y < getTerrainHeight(p.mesh.position.x, p.mesh.position.z)) {
+          p.mesh.position.y = 12 + Math.random() * 5;
+        }
+      });
+
+      // Projectiles (Aether Fireballs)
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const proj = projectiles[i];
+        proj.life -= dt;
+        proj.mesh.position.addScaledVector(proj.vel, dt);
+
+        let hit = false;
+        for (let j = 0; j < enemies.length; j++) {
+          const enemy = enemies[j];
+          if (enemy.hp <= 0) continue;
+          if (proj.mesh.position.distanceTo(enemy.position.clone().add(new THREE.Vector3(0, 1.2, 0))) < 1.6 + enemy.radius) {
+            damageEnemy(enemy, proj.damage, true);
+            sfx.playHit();
+            spawnParticles(proj.mesh.position, 0xf97316, 18, 8);
+            hit = true;
+            break;
+          }
+        }
+
+        if (hit || proj.life <= 0) {
+          scene.remove(proj.mesh);
+          projectiles.splice(i, 1);
+        }
+      }
+
+      // Mana Shards Collection
+      crystals.forEach(c => {
+        if (c.collected) return;
+        c.phase += dt * 2.5;
+        c.gem.rotation.y += dt * 1.8;
+        c.gem.position.y = Math.sin(c.phase) * 0.28;
+
+        if (player.position.distanceTo(c.position) < 2.7) {
+          c.collected = true;
+          c.mesh.visible = false;
+          gameState.crystals++;
+          sfx.playCrystal();
+          spawnParticles(c.position, 0x22d3ee, 24, 8);
+          grantXpAndGold(65, 35);
+
+          if (gameState.crystals >= TOTAL_CRYSTALS) {
+            gameState.portalActive = true;
+            portalCoreMat.opacity = 0.88;
+            portalCoreMat.color.setHex(0xfbbf24);
+            portalLight.color.setHex(0xfbbf24);
+            portalLight.intensity = 3.8;
+            showBanner('🌟 Semua 5 Shard Terkumpul! Masuk ke Portal Kuno di Sanctuary!');
+          } else {
+            showBanner(`💎 Mana Shard Ditemukan! (${gameState.crystals}/${TOTAL_CRYSTALS}) +65 XP`);
+          }
+          updateHUD();
+        }
+      });
+
+      // Healing Orbs
+      for (let i = healingOrbs.length - 1; i >= 0; i--) {
+        const orb = healingOrbs[i];
+        orb.phase += dt * 3;
+        orb.mesh.rotation.y += dt * 2.5;
+        orb.mesh.position.y = getTerrainHeight(orb.position.x, orb.position.z) + 0.9 + Math.sin(orb.phase) * 0.2;
+
+        if (player.position.distanceTo(orb.position) < 2.2) {
+          player.hp = Math.min(player.maxHp, player.hp + 25);
+          sfx.playHeal();
+          spawnParticles(orb.position, 0x4ade80, 12, 5);
+          scene.remove(orb.mesh);
+          healingOrbs.splice(i, 1);
+          showFloatingText(player.position, '+25 HP', 'text-emerald-300 text-sm');
+          updateHUD();
+        }
+      }
+
+      // Ancient Portal Activation
+      portalCore.rotation.z = Math.sin(gameState.elapsedTime * 2) * 0.04;
+      if (gameState.portalActive) {
+        const distToPortal = Math.hypot(player.position.x, player.position.z + 11.8);
+        if (distToPortal < 3.4) {
+          gameState.portalActive = false;
+          sfx.playLevelUp();
+          grantXpAndGold(250, 150);
+          document.getElementById('end-level').textContent = `Lv.${player.level}`;
+          document.getElementById('end-kills').textContent = `${gameState.kills}`;
+          document.getElementById('end-gold').textContent = `${player.gold}`;
+          document.getElementById('end-modal').classList.remove('hidden');
+        }
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        p.vel.y -= 18 * dt;
+        p.mesh.position.addScaledVector(p.vel, dt);
+        p.mesh.scale.setScalar(Math.max(0.01, p.life * 1.4));
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          particles.splice(i, 1);
+        }
+      }
+    }
+
+    function updateCamera(dt) {
+      const targetPos = player.position.clone().add(new THREE.Vector3(0, 1.85, 0));
+
+      const offsetX = Math.sin(cameraYaw) * Math.cos(cameraPitch) * cameraDistance;
+      const offsetY = Math.sin(cameraPitch) * cameraDistance;
+      const offsetZ = Math.cos(cameraYaw) * Math.cos(cameraPitch) * cameraDistance;
+
+      const desiredCamPos = targetPos.clone().add(new THREE.Vector3(offsetX, offsetY, offsetZ));
+      const minCamY = getTerrainHeight(desiredCamPos.x, desiredCamPos.z) + 1.1;
+      if (desiredCamPos.y < minCamY) desiredCamPos.y = minCamY;
+
+      camera.position.lerp(desiredCamPos, Math.min(1, 14 * dt));
+
+      if (gameState.screenShake > 0) {
+        gameState.screenShake -= dt;
+        camera.position.x += (Math.random() - 0.5) * 0.42;
+        camera.position.y += (Math.random() - 0.5) * 0.42;
+      }
+
+      camera.lookAt(targetPos);
+    }
+
+    // --------------------------------------------------------------------------
+    // START, RESET & MAIN ANIMATION LOOP
+    // --------------------------------------------------------------------------
+    function resetCrystalsAndQuests() {
+      gameState.crystals = 0;
+      gameState.portalActive = false;
+      portalCoreMat.opacity = 0.25;
+      portalCoreMat.color.setHex(0x0ea5e9);
+      portalLight.color.setHex(0x38bdf8);
+      portalLight.intensity = 1.4;
+      spawnCrystals();
+      spawnTreasureChests();
+      updateHUD();
+    }
+
+    async function requestLandscapeAndFullscreen() {
+      try {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement && docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        } else if (!document.webkitFullscreenElement && docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (_) {}
+      const portraitWarn = document.getElementById('portrait-warning');
+      if (portraitWarn && window.innerWidth < 768 && window.innerHeight > window.innerWidth) {
+        portraitWarn.classList.add('active-warning');
+      }
+    }
+
+    document.getElementById('btn-dismiss-portrait').addEventListener('click', () => {
+      document.getElementById('portrait-warning').classList.remove('active-warning');
+    });
+
+    document.getElementById('btn-start').addEventListener('click', () => {
+      sfx.init();
+      requestLandscapeAndFullscreen();
+
+      const customName = document.getElementById('hero-name-input').value.trim();
+      if (customName) player.name = customName;
+      document.getElementById('hud-hero-name').innerHTML =
+        `<span class="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span> ${player.name}`;
+
+      const roomCode = document.getElementById('world-room-input').value.trim() || 'World-1';
+
+      gameState.started = true;
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+
+      resetCrystalsAndQuests();
+      spawnAllEnemies();
+      updateHUD();
+
+      if (window.startMultiplayerSession) {
+        window.startMultiplayerSession(roomCode, player.name);
+      }
+      showBanner(`🌍 Selamat datang di ${roomCode}, ${player.name}!`);
+    });
+
+    document.getElementById('btn-continue-roam').addEventListener('click', () => {
+      document.getElementById('end-modal').classList.add('hidden');
+      showBanner('🧭 Melanjutkan penjelajahan Open World Aetheria!');
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      sfx.init();
+      document.getElementById('end-modal').classList.add('hidden');
+      player.hp = player.maxHp;
+      player.mp = player.maxMp;
+      player.position.set(0, getTerrainHeight(0, 8), 8);
+      resetCrystalsAndQuests();
+      spawnAllEnemies();
+    });
+
+    document.getElementById('btn-help').addEventListener('click', () => {
+      gameState.paused = true;
+      document.getElementById('help-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-help').addEventListener('click', () => {
+      gameState.paused = false;
+      document.getElementById('help-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-audio').addEventListener('click', (e) => {
+      sfx.init();
+      const muted = sfx.toggleMute();
+      e.currentTarget.textContent = muted ? '🔇' : '🔊';
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      const dt = Math.min(rawDt, 0.05);
+
+      updateDayNightCycle(dt);
+
+      if (!gameState.started) {
+        const t = now * 0.00028;
+        camera.position.set(Math.sin(t) * 32, 16, Math.cos(t) * 32);
+        camera.lookAt(0, 3.0, -4);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (!gameState.paused) {
+        if (gameState.hitstop > 0) {
+          gameState.hitstop -= dt;
+        } else {
+          gameState.elapsedTime += dt;
+          updatePlayer(dt);
+          updateRemotePlayersVisuals(dt);
+          updateEnemies(dt);
+          updateWorldObjects(dt);
+          updateHUD();
+        }
+        updateCamera(dt);
+        drawRadar();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    spawnCrystals();
+    spawnTreasureChests();
+    spawnAllEnemies();
+    lastTime = performance.now();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
