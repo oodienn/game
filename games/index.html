@@ -1,1 +1,617 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>oodienn.play — Portal & Daftar Game Web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background-color: #FFFDF7; color: #18181B; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .flat-card { background-color: #FFFFFF; border: 3px solid #18181B; box-shadow: 6px 6px 0px #18181B; }
+    .flat-btn { border: 3px solid #18181B; box-shadow: 4px 4px 0px #18181B; transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
+    .flat-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #18181B; }
+    .flat-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0px #18181B; }
+    .bg-dot-grid { background-image: radial-gradient(#18181B 1.2px, transparent 1.2px); background-size: 24px 24px; }
+    .cat-active { background-color: #18181B !important; color: #FFFFFF !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300">
 
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b-[3px] border-zinc-900">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <a href="./" class="flex items-center gap-2.5 no-underline shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl">A</div>
+        <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">oodienn<span class="text-[#FF5E5B]">.play</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 font-bold text-sm text-zinc-800">
+        <a href="./" class="text-[#FF5E5B] underline decoration-2 underline-offset-4" data-i18n="nav_home">Beranda</a>
+        <a href="#daftar-game" class="hover:text-[#FF5E5B] transition" data-i18n="nav_games">Daftar Game</a>
+        <a href="./profile/" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
+        <a href="./profile/achievements/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_achievements">Achievement</a>
+        <a href="./stats/" class="hover:text-[#10B981] transition" data-i18n="nav_stats">Statistik</a>
+        <a href="./friends/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_friends">Teman</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-zinc-100 border-[3px] border-zinc-900 rounded-xl p-0.5 shadow-[3px_3px_0px_#18181B]">
+          <button id="lang-id" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer bg-zinc-900 text-white">ID</button>
+          <button id="lang-en" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer text-zinc-700">EN</button>
+        </div>
+
+        <button id="btn-auth" type="button" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer">
+          <span data-i18n="btn_login">Masuk Google</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div class="md:hidden border-t-2 border-zinc-900 bg-white px-3 py-2 flex items-center justify-around text-xs font-bold">
+      <a href="./" class="text-[#FF5E5B]" data-i18n="nav_home">Beranda</a>
+      <a href="#daftar-game" class="text-zinc-700" data-i18n="nav_games">Game</a>
+      <a href="./profile/" class="text-zinc-700" data-i18n="nav_profile">Profil</a>
+      <a href="./profile/achievements/" class="text-zinc-700" data-i18n="nav_achievements">Achievement</a>
+      <a href="./stats/" class="text-zinc-700" data-i18n="nav_stats">Statistik</a>
+      <a href="./friends/" class="text-zinc-700" data-i18n="nav_friends">Teman</a>
+    </div>
+  </header>
+
+  <main class="flex-1 bg-dot-grid py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto space-y-8">
+
+      <!-- Hero Section -->
+      <section class="flat-card rounded-3xl p-6 sm:p-10 bg-[#FEF3C7] relative overflow-hidden">
+        <div class="max-w-3xl space-y-4">
+          <span class="inline-block px-3 py-1 rounded-xl bg-white border-2 border-zinc-900 font-display font-bold text-xs uppercase tracking-wide" data-i18n="hero_badge">
+            🕹️ Portal Game Web Ringan
+          </span>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold text-zinc-900 leading-tight" data-i18n="hero_title">
+            Main Langsung di Browser, Simpan Skor di Cloud.
+          </h1>
+          <p class="text-sm sm:text-base text-zinc-700 font-medium leading-relaxed" data-i18n="hero_desc">
+            Tanpa instalasi. Login sekali untuk menyinkronkan profil, statistik kemenangan, dan daftar teman di seluruh game oodienn.play.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="#daftar-game" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-sm px-5 py-3.5 rounded-2xl no-underline" data-i18n="hero_cta_browse">
+              🎮 Lihat Semua Game (4)
+            </a>
+            <a href="./music/" class="flat-btn bg-[#C4B5FD] text-zinc-900 font-display font-bold text-sm px-5 py-3.5 rounded-2xl no-underline" data-i18n="hero_cta_music">
+              🎼 Main Nocturne of Symphonia
+            </a>
+            <a href="#crystal-rush" class="flat-btn bg-white text-zinc-900 font-display font-bold text-sm px-5 py-3.5 rounded-2xl no-underline" data-i18n="hero_cta_mini">
+              💎 Coba Crystal Rush
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- User Status Strip (shown when logged in) -->
+      <section id="user-strip" class="hidden flat-card rounded-2xl p-4 bg-white flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl border-[3px] border-zinc-900 bg-[#E0F2FE] flex items-center justify-center text-xl overflow-hidden">
+            <img id="strip-avatar" class="hidden w-full h-full object-cover" alt="Avatar" />
+            <span id="strip-avatar-fb">🕹️</span>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-zinc-500" data-i18n="welcome_back">Selamat datang kembali,</div>
+            <div id="strip-name" class="font-display font-bold text-lg text-zinc-900">Aether Knight</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="./profile/" class="flat-btn bg-[#E0F2FE] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_profile">Profil</a>
+          <a href="./profile/achievements/" class="flat-btn bg-[#FEF3C7] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_achievements">Achievement</a>
+          <a href="./stats/" class="flat-btn bg-[#DCFCE7] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_stats">Statistik</a>
+          <a href="./friends/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_friends">Teman</a>
+          <button id="btn-logout" type="button" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="btn_logout">Keluar</button>
+        </div>
+      </section>
+
+      <!-- Filter & Search Bar for Game Directory -->
+      <section id="daftar-game" class="flat-card rounded-3xl p-5 sm:p-6 bg-white space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900" data-i18n="dir_title">
+              Daftar Game oodienn.play
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-600 font-medium" data-i18n="dir_subtitle">
+              Pilih kategori atau cari judul game favoritmu untuk langsung bermain.
+            </p>
+          </div>
+
+          <div class="w-full md:w-72">
+            <input
+              id="game-search"
+              type="text"
+              data-i18n-placeholder="search_placeholder"
+              placeholder="🔍 Cari judul game..."
+              class="w-full px-4 py-2.5 rounded-xl bg-[#FFFDF7] border-[3px] border-zinc-900 font-bold text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:bg-[#FEF3C7]"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" data-filter="all" class="filter-btn flat-btn cat-active bg-white text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="cat_all">
+            Semua (4)
+          </button>
+          <button type="button" data-filter="rpg" class="filter-btn flat-btn bg-[#FEF3C7] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="cat_rpg">
+            ⚔️ RPG & Cerita
+          </button>
+          <button type="button" data-filter="action" class="filter-btn flat-btn bg-[#E0F2FE] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="cat_action">
+            🥊 3D Arena
+          </button>
+          <button type="button" data-filter="music" class="filter-btn flat-btn bg-[#EDE9FE] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="cat_music">
+            🎼 Musik & Edukasi
+          </button>
+          <button type="button" data-filter="minigame" class="filter-btn flat-btn bg-[#DCFCE7] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="cat_mini">
+            💎 Mini-Game
+          </button>
+        </div>
+      </section>
+
+      <!-- Games Grid (4 Games) -->
+      <section id="games-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Game 1: Aetheria Open-World RPG (/aether) -->
+        <article data-category="rpg" data-search="aetheria 3d open-world rpg fantasi bioma pedang" class="game-card flat-card rounded-3xl p-6 bg-white flex flex-col justify-between gap-5">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl bg-[#FEF3C7] border-2 border-zinc-900 font-display font-bold text-xs" data-i18n="aether_badge">3D OPEN-WORLD RPG</span>
+              <span class="text-xs font-bold text-[#10B981]">CLOUD SYNC</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Aetheria</h2>
+            <p class="text-sm text-zinc-600 font-medium leading-relaxed" data-i18n="aether_desc">
+              Jelajahi dunia fantasi 3D, kalahkan monster di 4 bioma, tempa pedang legendaris, dan buka achievement yang terhubung langsung ke akunmu.
+            </p>
+            <div class="h-44 rounded-2xl border-[3px] border-zinc-900 bg-gradient-to-br from-[#FDE047] via-[#F59E0B] to-[#EA580C] flex items-center justify-center text-6xl shadow-[4px_4px_0px_#18181B]">
+              ⚔️
+            </div>
+          </div>
+          <a href="./aether/" class="flat-btn w-full text-center bg-[#FFD166] text-zinc-900 font-display font-bold text-sm py-3.5 rounded-2xl no-underline" data-i18n="btn_play_aether">
+            ⚔️ Jelajahi Aetheria
+          </a>
+        </article>
+
+        <!-- Game 2: Nocturne of Symphonia (/music) -->
+        <article data-category="rpg music" data-search="nocturne of symphonia musik teori piano rpg partitur akor" class="game-card flat-card rounded-3xl p-6 bg-white flex flex-col justify-between gap-5">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl bg-[#EDE9FE] border-2 border-zinc-900 font-display font-bold text-xs" data-i18n="music_badge">STORY MUSIC RPG</span>
+              <span class="font-display font-bold text-xs text-zinc-700">
+                <span data-i18n="best_label">Rekor:</span> <span id="music-best" class="text-[#7C3AED]">0</span> XP
+              </span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Nocturne of Symphonia</h2>
+            <p class="text-sm text-zinc-600 font-medium leading-relaxed" data-i18n="music_desc">
+              Petualangan RPG teori musik 5 Chapter dengan cutscene sinematik! Kalahkan Lord Malakor dengan memainkan partitur, akor, dan tangga nada di piano 2 oktaf.
+            </p>
+            <div class="h-44 rounded-2xl border-[3px] border-zinc-900 bg-gradient-to-br from-[#8B5CF6] via-[#6366F1] to-[#1E1B4B] flex items-center justify-center text-6xl shadow-[4px_4px_0px_#18181B]">
+              🎼
+            </div>
+          </div>
+          <a href="./music/" class="flat-btn w-full text-center bg-[#C4B5FD] text-zinc-900 font-display font-bold text-sm py-3.5 rounded-2xl no-underline" data-i18n="btn_play_music">
+            🎹 Mainkan Symphonia
+          </a>
+        </article>
+
+        <!-- Game 3: Street Brawl 3D (/sb3d/games.html) -->
+        <article data-category="action" data-search="street brawl 3d arena pvp bertarung" class="game-card flat-card rounded-3xl p-6 bg-white flex flex-col justify-between gap-5">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl bg-[#E0F2FE] border-2 border-zinc-900 font-display font-bold text-xs">3D ARENA PVP</span>
+              <span class="text-xs font-bold text-zinc-500">v1.0</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Street Brawl 3D</h2>
+            <p class="text-sm text-zinc-600 font-medium leading-relaxed" data-i18n="sb3d_desc">
+              Pertarungan arena 3D cepat langsung di browser. Kalahkan lawan, kumpulkan kemenangan PvP, dan naikkan peringkat kekuatanmu di papan statistik.
+            </p>
+            <div class="h-44 rounded-2xl border-[3px] border-zinc-900 bg-gradient-to-br from-[#22D3EE] via-[#38BDF8] to-[#818CF8] flex items-center justify-center text-6xl shadow-[4px_4px_0px_#18181B]">
+              🥊
+            </div>
+          </div>
+          <a href="./sb3d/games.html" class="flat-btn w-full text-center bg-[#22D3EE] text-zinc-900 font-display font-bold text-sm py-3.5 rounded-2xl no-underline" data-i18n="btn_launch_game">
+            🚀 Mainkan Sekarang
+          </a>
+        </article>
+
+        <!-- Game 4: Crystal Rush Mini-Game -->
+        <article id="crystal-rush" data-category="minigame" data-search="crystal rush mini-game refleks kristal 15 detik" class="game-card flat-card rounded-3xl p-6 bg-white flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl bg-[#DCFCE7] border-2 border-zinc-900 font-display font-bold text-xs">MINI-GAME • 15S</span>
+              <span class="font-display font-bold text-xs text-zinc-700">
+                <span data-i18n="best_label">Rekor:</span> <span id="rush-best" class="text-[#10B981]">0</span>
+              </span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Crystal Rush 💎</h2>
+            <p class="text-sm text-zinc-600 font-medium" data-i18n="rush_desc">
+              Klik kristal yang muncul secepat mungkin dalam 15 detik! Rekor otomatis tersimpan ke profilmu.
+            </p>
+
+            <!-- Play Area -->
+            <div id="rush-arena" class="relative h-44 rounded-2xl border-[3px] border-zinc-900 bg-[#FFFDF7] overflow-hidden select-none">
+              <div id="rush-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#FFFDF7]/90 z-10 p-4 text-center">
+                <div id="rush-status" class="font-display font-bold text-lg text-zinc-900 mb-2" data-i18n="rush_ready">Siap menguji refleks?</div>
+                <button id="btn-start-rush" type="button" class="flat-btn bg-[#10B981] text-white font-display font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer" data-i18n="rush_start">
+                  ▶ Mulai (15 Detik)
+                </button>
+              </div>
+              <button id="rush-target" type="button" class="hidden absolute w-12 h-12 rounded-2xl bg-[#FFD166] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] text-2xl flex items-center justify-center cursor-pointer active:scale-90 transition-transform">
+                💎
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-zinc-100 border-2 border-zinc-900 font-display font-bold text-sm">
+            <span>⏱️ <span id="rush-time">15</span>s</span>
+            <span>💎 <span data-i18n="score_label">Skor:</span> <span id="rush-score">0</span></span>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Empty Search State -->
+      <section id="empty-games" class="hidden flat-card rounded-3xl p-8 bg-white text-center space-y-3">
+        <div class="text-4xl">🔎</div>
+        <h3 class="font-display font-bold text-xl text-zinc-900" data-i18n="empty_title">Game tidak ditemukan</h3>
+        <p class="text-sm text-zinc-600 font-medium" data-i18n="empty_desc">Coba kata kunci lain atau tampilkan semua kategori game.</p>
+        <button id="btn-reset-search" type="button" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer" data-i18n="btn_reset_filter">
+          Reset Pencarian
+        </button>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="border-t-[3px] border-zinc-900 bg-white py-6 px-4 text-center text-xs font-bold text-zinc-600">
+    © 2026 oodienn.play — Love you.
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-zinc-900 text-white border-[3px] border-[#FFD166] shadow-[5px_5px_0px_#18181B] font-bold text-xs sm:text-sm"></div>
+
+  <!-- Cookie Consent Banner -->
+  <div id="cookie-banner" class="hidden fixed bottom-4 left-4 right-4 z-50 max-w-4xl mx-auto">
+    <div class="flat-card rounded-2xl p-4 sm:p-5 bg-[#FFFDF7] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#FFD166] border-2 border-zinc-900 flex items-center justify-center text-xl shrink-0">
+          🍪
+        </div>
+        <div class="space-y-1">
+          <h3 class="font-display font-bold text-sm sm:text-base text-zinc-900" data-i18n="cookie_title">
+            Kami Menggunakan Penyimpanan Browser & Cookie
+          </h3>
+          <p class="text-xs text-zinc-600 font-medium leading-relaxed" data-i18n="cookie_desc">
+            Situs ini menggunakan penyimpanan lokal dan cookie pihak ketiga (Google/Firebase) untuk menjaga sesi login, bahasa, dan rekor skor kamu.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+        <button id="btn-cookie-decline" type="button" class="flat-btn flex-1 sm:flex-none bg-zinc-100 text-zinc-900 font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer" data-i18n="cookie_decline">
+          Tolak
+        </button>
+        <button id="btn-cookie-accept" type="button" class="flat-btn flex-1 sm:flex-none bg-[#10B981] text-white font-display font-bold text-xs px-5 py-2.5 rounded-xl cursor-pointer" data-i18n="cookie_accept">
+          Terima Semua
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const translations = {
+      id: {
+        nav_home: 'Beranda', nav_games: 'Daftar Game', nav_profile: 'Profil', nav_achievements: 'Achievement', nav_stats: 'Statistik', nav_friends: 'Teman',
+        btn_login: 'Masuk Google', btn_logout: 'Keluar',
+        hero_badge: '🕹️ Portal Game Web Ringan',
+        hero_title: 'Main Langsung di Browser, Simpan Skor di Cloud.',
+        hero_desc: 'Tanpa instalasi. Login sekali untuk menyinkronkan profil, statistik kemenangan, dan daftar teman di seluruh game oodienn.play.',
+        hero_cta_browse: '🎮 Lihat Semua Game (4)', hero_cta_music: '🎼 Main Nocturne of Symphonia', hero_cta_mini: '💎 Coba Crystal Rush',
+        welcome_back: 'Selamat datang kembali,',
+        dir_title: 'Daftar Game oodienn.play',
+        dir_subtitle: 'Pilih kategori atau cari judul game favoritmu untuk langsung bermain.',
+        search_placeholder: '🔍 Cari judul game...',
+        cat_all: 'Semua (4)', cat_rpg: '⚔️ RPG & Cerita', cat_action: '🥊 3D Arena', cat_music: '🎼 Musik & Edukasi', cat_mini: '💎 Mini-Game',
+        aether_badge: '3D OPEN-WORLD RPG',
+        aether_desc: 'Jelajahi dunia fantasi 3D, kalahkan monster di 4 bioma, tempa pedang legendaris, dan buka achievement yang terhubung langsung ke akunmu.',
+        btn_play_aether: '⚔️ Jelajahi Aetheria',
+        music_badge: 'STORY MUSIC RPG',
+        music_desc: 'Petualangan RPG teori musik 5 Chapter dengan cutscene sinematik! Kalahkan Lord Malakor dengan memainkan partitur, akor, dan tangga nada di piano 2 oktaf.',
+        btn_play_music: '🎹 Mainkan Symphonia',
+        sb3d_desc: 'Pertarungan arena 3D cepat langsung di browser. Kalahkan lawan, kumpulkan kemenangan PvP, dan naikkan peringkat kekuatanmu di papan statistik.',
+        btn_launch_game: '🚀 Mainkan Sekarang',
+        best_label: 'Rekor:', score_label: 'Skor:',
+        rush_desc: 'Klik kristal yang muncul secepat mungkin dalam 15 detik! Rekor otomatis tersimpan ke profilmu.',
+        rush_ready: 'Siap menguji refleks?', rush_start: '▶ Mulai (15 Detik)',
+        rush_done: 'Waktu habis! Skor:', rush_new_best: '🎉 Rekor baru tersimpan!',
+        empty_title: 'Game tidak ditemukan',
+        empty_desc: 'Coba kata kunci lain atau tampilkan semua kategori game.',
+        btn_reset_filter: 'Reset Pencarian',
+        cookie_title: 'Kami Menggunakan Penyimpanan Browser & Cookie',
+        cookie_desc: 'Situs ini menggunakan penyimpanan lokal dan cookie pihak ketiga (Google/Firebase) untuk menjaga sesi login, bahasa, dan rekor skor kamu.',
+        cookie_decline: 'Tolak',
+        cookie_accept: 'Terima Semua'
+      },
+      en: {
+        nav_home: 'Home', nav_games: 'Games', nav_profile: 'Profile', nav_achievements: 'Achievements', nav_stats: 'Stats', nav_friends: 'Friends',
+        btn_login: 'Sign In', btn_logout: 'Sign Out',
+        hero_badge: '🕹️ Lightweight Web Game Portal',
+        hero_title: 'Play Directly in Browser, Sync Scores to Cloud.',
+        hero_desc: 'No installs needed. Sign in once to sync your profile, win stats, and friends across all oodienn.play games.',
+        hero_cta_browse: '🎮 Browse All Games (4)', hero_cta_music: '🎼 Play Nocturne of Symphonia', hero_cta_mini: '💎 Try Crystal Rush',
+        welcome_back: 'Welcome back,',
+        dir_title: 'oodienn.play Game Directory',
+        dir_subtitle: 'Filter by category or search your favorite title to jump right in.',
+        search_placeholder: '🔍 Search game title...',
+        cat_all: 'All (4)', cat_rpg: '⚔️ RPG & Story', cat_action: '🥊 3D Arena', cat_music: '🎼 Music & Edu', cat_mini: '💎 Mini-Game',
+        aether_badge: '3D OPEN-WORLD RPG',
+        aether_desc: 'Explore a 3D fantasy world, defeat monsters across 4 biomes, forge legendary swords, and unlock achievements linked to your account.',
+        btn_play_aether: '⚔️ Explore Aetheria',
+        music_badge: 'STORY MUSIC RPG',
+        music_desc: '5-Chapter music theory RPG with cinematic cutscenes! Defeat Lord Malakor by playing sheet music, chords, and scales on a 2-octave grand piano.',
+        btn_play_music: '🎹 Play Symphonia',
+        sb3d_desc: 'Fast-paced 3D arena brawling right in your browser. Defeat rivals, rack up PvP wins, and climb the power rankings.',
+        btn_launch_game: '🚀 Play Now',
+        best_label: 'Best:', score_label: 'Score:',
+        rush_desc: 'Click the crystals as fast as you can in 15 seconds! Your high score automatically syncs to your profile.',
+        rush_ready: 'Ready to test your reflexes?', rush_start: '▶ Start (15s)',
+        rush_done: 'Time\'s up! Score:', rush_new_best: '🎉 New high score saved!',
+        empty_title: 'No games found',
+        empty_desc: 'Try another keyword or reset the category filter.',
+        btn_reset_filter: 'Reset Search',
+        cookie_title: 'We Use Browser Storage & Cookies',
+        cookie_desc: 'This site uses local storage and third-party cookies (Google/Firebase) to keep your login session, language, and high scores synced.',
+        cookie_decline: 'Decline',
+        cookie_accept: 'Accept All'
+      }
+    };
+
+    let currentLang = localStorage.getItem('oodienn_lang') || 'id';
+    function applyLang(lang) {
+      currentLang = translations[lang] ? lang : 'id';
+      localStorage.setItem('oodienn_lang', currentLang);
+      const dict = translations[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        if (dict[k]) el.setAttribute('placeholder', dict[k]);
+      });
+      document.getElementById('lang-id').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'id' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+      document.getElementById('lang-en').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'en' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+    }
+    document.getElementById('lang-id').addEventListener('click', () => applyLang('id'));
+    document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
+    applyLang(currentLang);
+
+    // Category Filter & Search Logic
+    let activeFilter = 'all';
+    let searchText = '';
+
+    function filterGameCards() {
+      const cards = document.querySelectorAll('.game-card');
+      let visibleCount = 0;
+      const q = searchText.toLowerCase().trim();
+
+      cards.forEach(card => {
+        const cats = (card.dataset.category || '').split(' ');
+        const keywords = (card.dataset.search || '').toLowerCase();
+        const matchCat = activeFilter === 'all' || cats.includes(activeFilter);
+        const matchSearch = !q || keywords.includes(q);
+        const show = matchCat && matchSearch;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      });
+
+      document.getElementById('empty-games').classList.toggle('hidden', visibleCount > 0);
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('cat-active'));
+        btn.classList.add('cat-active');
+        filterGameCards();
+      });
+    });
+
+    document.getElementById('game-search').addEventListener('input', (e) => {
+      searchText = e.target.value;
+      filterGameCards();
+    });
+
+    document.getElementById('btn-reset-search').addEventListener('click', () => {
+      activeFilter = 'all';
+      searchText = '';
+      document.getElementById('game-search').value = '';
+      document.querySelectorAll('.filter-btn').forEach((b, idx) => {
+        b.classList.toggle('cat-active', idx === 0);
+      });
+      filterGameCards();
+    });
+
+    // Firebase Init & Sync
+    const firebaseConfig = {
+      apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
+      authDomain: "aetheria-4a824.firebaseapp.com",
+      projectId: "aetheria-4a824",
+      storageBucket: "aetheria-4a824.firebasestorage.app",
+      messagingSenderId: "446418389094",
+      appId: "1:446418389094:web:d167915d258facbbbac5a7"
+    };
+    const appId = 'aetheria-web-portal';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let bestRush = Number(localStorage.getItem('oodienn_best_rush') || 0);
+    let bestMusic = Number(localStorage.getItem('oodienn_best_music') || 0);
+    document.getElementById('rush-best').textContent = bestRush;
+    document.getElementById('music-best').textContent = bestMusic;
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // Auth Actions
+    document.getElementById('btn-auth').addEventListener('click', async () => {
+      if (currentUser && !currentUser.isAnonymous) {
+        window.location.href = './profile/';
+        return;
+      }
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        showToast('❌ Login dibatalkan atau gagal.');
+      }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await signOut(auth);
+      showToast(currentLang === 'id' ? '👋 Berhasil keluar.' : '👋 Signed out.');
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const loggedIn = user && !user.isAnonymous;
+      const btnAuth = document.getElementById('btn-auth');
+      const userStrip = document.getElementById('user-strip');
+
+      if (!loggedIn) {
+        userStrip.classList.add('hidden');
+        btnAuth.textContent = translations[currentLang].btn_login;
+        return;
+      }
+
+      userStrip.classList.remove('hidden');
+      const profileRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
+      const publicRef = doc(db, 'artifacts', appId, 'publicProfiles', user.uid);
+      const snap = await getDoc(profileRef);
+      const existing = snap.exists() ? snap.data() : {};
+
+      const name = existing.name || user.displayName || 'Aether Knight';
+      const cloudBest = Number(existing.bestRush || 0);
+      const cloudMusicBest = Number(existing.bestMusicScore || 0);
+
+      bestRush = Math.max(bestRush, cloudBest);
+      bestMusic = Math.max(bestMusic, cloudMusicBest);
+
+      localStorage.setItem('oodienn_best_rush', String(bestRush));
+      localStorage.setItem('oodienn_best_music', String(bestMusic));
+      document.getElementById('rush-best').textContent = bestRush;
+      document.getElementById('music-best').textContent = bestMusic;
+
+      const basePayload = {
+        uid: user.uid,
+        friendCode: existing.friendCode || user.uid.slice(0, 6).toUpperCase(),
+        name,
+        bestRush,
+        bestMusicScore: bestMusic,
+        updatedAt: Date.now()
+      };
+      await setDoc(profileRef, basePayload, { merge: true });
+      await setDoc(publicRef, basePayload, { merge: true });
+
+      btnAuth.textContent = `👤 ${name.split(' ')[0]}`;
+      document.getElementById('strip-name').textContent = name;
+      if (existing.avatarDataUrl) {
+        const img = document.getElementById('strip-avatar');
+        img.src = existing.avatarDataUrl;
+        img.classList.remove('hidden');
+        document.getElementById('strip-avatar-fb').classList.add('hidden');
+      }
+    });
+
+    // Crystal Rush Mini-Game Logic
+    let rushScore = 0;
+    let rushTime = 15;
+    let rushInterval = null;
+    const arena = document.getElementById('rush-arena');
+    const target = document.getElementById('rush-target');
+    const overlay = document.getElementById('rush-overlay');
+    const statusEl = document.getElementById('rush-status');
+
+    function moveTarget() {
+      const maxX = Math.max(0, arena.clientWidth - 56);
+      const maxY = Math.max(0, arena.clientHeight - 56);
+      target.style.left = `${Math.floor(Math.random() * maxX)}px`;
+      target.style.top = `${Math.floor(Math.random() * maxY)}px`;
+    }
+
+    async function endRush() {
+      clearInterval(rushInterval);
+      target.classList.add('hidden');
+      overlay.classList.remove('hidden');
+      statusEl.textContent = `${translations[currentLang].rush_done} ${rushScore}`;
+
+      if (rushScore > bestRush) {
+        bestRush = rushScore;
+        localStorage.setItem('oodienn_best_rush', String(bestRush));
+        document.getElementById('rush-best').textContent = bestRush;
+        showToast(translations[currentLang].rush_new_best);
+
+        if (currentUser && !currentUser.isAnonymous) {
+          const payload = { bestRush, updatedAt: Date.now() };
+          await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), payload, { merge: true });
+          await setDoc(doc(db, 'artifacts', appId, 'publicProfiles', currentUser.uid), payload, { merge: true });
+        }
+      }
+    }
+
+    document.getElementById('btn-start-rush').addEventListener('click', () => {
+      rushScore = 0;
+      rushTime = 15;
+      document.getElementById('rush-score').textContent = '0';
+      document.getElementById('rush-time').textContent = '15';
+      overlay.classList.add('hidden');
+      target.classList.remove('hidden');
+      moveTarget();
+
+      clearInterval(rushInterval);
+      rushInterval = setInterval(() => {
+        rushTime -= 1;
+        document.getElementById('rush-time').textContent = String(rushTime);
+        if (rushTime <= 0) endRush();
+      }, 1000);
+    });
+
+    target.addEventListener('click', () => {
+      rushScore += 1;
+      document.getElementById('rush-score').textContent = String(rushScore);
+      moveTarget();
+    });
+
+    // Cookie Consent Logic
+    const cookieBanner = document.getElementById('cookie-banner');
+    if (!localStorage.getItem('oodienn_cookie_consent')) {
+      cookieBanner.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-cookie-accept').addEventListener('click', () => {
+      localStorage.setItem('oodienn_cookie_consent', 'accepted');
+      cookieBanner.classList.add('hidden');
+    });
+
+    document.getElementById('btn-cookie-decline').addEventListener('click', () => {
+      localStorage.setItem('oodienn_cookie_consent', 'declined');
+      cookieBanner.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
