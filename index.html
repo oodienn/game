@@ -27,9 +27,10 @@
         <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">oodienn<span class="text-[#FF5E5B]">.play</span></span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 font-bold text-sm text-zinc-800">
+      <nav class="hidden md:flex items-center gap-6 font-bold text-sm text-zinc-800">
         <a href="./" class="text-[#FF5E5B] underline decoration-2 underline-offset-4" data-i18n="nav_home">Beranda</a>
         <a href="./profile/" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
+        <a href="./profile/achievements/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_achievements">Achievement</a>
         <a href="./stats/" class="hover:text-[#10B981] transition" data-i18n="nav_stats">Statistik</a>
         <a href="./friends/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_friends">Teman</a>
       </nav>
@@ -47,9 +48,10 @@
     </div>
 
     <!-- Mobile Nav -->
-    <div class="md:hidden border-t-2 border-zinc-900 bg-white px-4 py-2 flex items-center justify-around text-xs font-bold">
+    <div class="md:hidden border-t-2 border-zinc-900 bg-white px-3 py-2 flex items-center justify-around text-xs font-bold">
       <a href="./" class="text-[#FF5E5B]" data-i18n="nav_home">Beranda</a>
       <a href="./profile/" class="text-zinc-700" data-i18n="nav_profile">Profil</a>
+      <a href="./profile/achievements/" class="text-zinc-700" data-i18n="nav_achievements">Achievement</a>
       <a href="./stats/" class="text-zinc-700" data-i18n="nav_stats">Statistik</a>
       <a href="./friends/" class="text-zinc-700" data-i18n="nav_friends">Teman</a>
     </div>
@@ -60,7 +62,7 @@
 
       <!-- Hero Section -->
       <section class="flat-card rounded-3xl p-6 sm:p-10 bg-[#FEF3C7] relative overflow-hidden">
-        <div class="max-w-2xl space-y-4">
+        <div class="max-w-3xl space-y-4">
           <span class="inline-block px-3 py-1 rounded-xl bg-white border-2 border-zinc-900 font-display font-bold text-xs uppercase tracking-wide" data-i18n="hero_badge">
             🕹️ Portal Game Web Ringan
           </span>
@@ -71,10 +73,13 @@
             Tanpa instalasi. Login sekali untuk menyinkronkan profil, statistik kemenangan, dan daftar teman di seluruh game oodienn.play.
           </p>
           <div class="flex flex-wrap items-center gap-3 pt-2">
-            <a href="./sb3d/games.html" class="flat-btn bg-[#FF5E5B] text-white font-display font-bold text-sm px-6 py-3.5 rounded-2xl no-underline" data-i18n="hero_cta_play">
+            <a href="./aether/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-sm px-5 py-3.5 rounded-2xl no-underline" data-i18n="hero_cta_aether">
+              ⚔️ Main Aetheria RPG
+            </a>
+            <a href="./sb3d/games.html" class="flat-btn bg-[#FF5E5B] text-white font-display font-bold text-sm px-5 py-3.5 rounded-2xl no-underline" data-i18n="hero_cta_play">
               🥊 Main Street Brawl 3D
             </a>
-            <a href="#crystal-rush" class="flat-btn bg-white text-zinc-900 font-display font-bold text-sm px-6 py-3.5 rounded-2xl no-underline" data-i18n="hero_cta_mini">
+            <a href="#crystal-rush" class="flat-btn bg-white text-zinc-900 font-display font-bold text-sm px-5 py-3.5 rounded-2xl no-underline" data-i18n="hero_cta_mini">
               💎 Coba Crystal Rush
             </a>
           </div>
@@ -94,19 +99,40 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <a href="./profile/" class="flat-btn bg-[#E0F2FE] text-zinc-900 font-display font-bold text-xs px-4 py-2 rounded-xl no-underline" data-i18n="nav_profile">Profil</a>
-          <a href="./stats/" class="flat-btn bg-[#DCFCE7] text-zinc-900 font-display font-bold text-xs px-4 py-2 rounded-xl no-underline" data-i18n="nav_stats">Statistik</a>
-          <a href="./friends/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-4 py-2 rounded-xl no-underline" data-i18n="nav_friends">Teman</a>
-          <button id="btn-logout" type="button" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-4 py-2 rounded-xl cursor-pointer" data-i18n="btn_logout">Keluar</button>
+          <a href="./profile/" class="flat-btn bg-[#E0F2FE] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_profile">Profil</a>
+          <a href="./profile/achievements/" class="flat-btn bg-[#FEF3C7] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_achievements">Achievement</a>
+          <a href="./stats/" class="flat-btn bg-[#DCFCE7] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_stats">Statistik</a>
+          <a href="./friends/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_friends">Teman</a>
+          <button id="btn-logout" type="button" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="btn_logout">Keluar</button>
         </div>
       </section>
 
-      <!-- Games Grid -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Games Grid (3 Games) -->
+      <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-        <!-- Featured Game: Street Brawl 3D -->
-        <article class="flat-card rounded-3xl p-6 sm:p-8 bg-white flex flex-col justify-between gap-6">
-          <div class="space-y-4">
+        <!-- Game 1: Aetheria Open-World RPG (/aether) -->
+        <article class="flat-card rounded-3xl p-6 bg-white flex flex-col justify-between gap-5">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-xl bg-[#FEF3C7] border-2 border-zinc-900 font-display font-bold text-xs" data-i18n="aether_badge">3D OPEN-WORLD RPG</span>
+              <span class="text-xs font-bold text-[#10B981]">CLOUD SYNC</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Aetheria</h2>
+            <p class="text-sm text-zinc-600 font-medium leading-relaxed" data-i18n="aether_desc">
+              Jelajahi dunia fantasi 3D, kalahkan monster di 4 bioma, tempa pedang legendaris, dan buka achievement yang terhubung langsung ke akunmu.
+            </p>
+            <div class="h-44 rounded-2xl border-[3px] border-zinc-900 bg-gradient-to-br from-[#FDE047] via-[#F59E0B] to-[#EA580C] flex items-center justify-center text-6xl shadow-[4px_4px_0px_#18181B]">
+              ⚔️
+            </div>
+          </div>
+          <a href="./aether/" class="flat-btn w-full text-center bg-[#FFD166] text-zinc-900 font-display font-bold text-sm py-3.5 rounded-2xl no-underline" data-i18n="btn_play_aether">
+            ⚔️ Jelajahi Aetheria
+          </a>
+        </article>
+
+        <!-- Game 2: Street Brawl 3D (/sb3d/games.html) -->
+        <article class="flat-card rounded-3xl p-6 bg-white flex flex-col justify-between gap-5">
+          <div class="space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <span class="px-3 py-1 rounded-xl bg-[#E0F2FE] border-2 border-zinc-900 font-display font-bold text-xs">3D ARENA PVP</span>
               <span class="text-xs font-bold text-zinc-500">v1.0</span>
@@ -124,8 +150,8 @@
           </a>
         </article>
 
-        <!-- Interactive Mini-Game: Crystal Rush -->
-        <article id="crystal-rush" class="flat-card rounded-3xl p-6 sm:p-8 bg-white flex flex-col justify-between gap-5">
+        <!-- Game 3: Crystal Rush Mini-Game -->
+        <article id="crystal-rush" class="flat-card rounded-3xl p-6 bg-white flex flex-col justify-between gap-5 md:col-span-2 lg:col-span-1">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="px-3 py-1 rounded-xl bg-[#DCFCE7] border-2 border-zinc-900 font-display font-bold text-xs">MINI-GAME • 15S</span>
@@ -205,13 +231,16 @@
 
     const translations = {
       id: {
-        nav_home: 'Beranda', nav_profile: 'Profil', nav_stats: 'Statistik', nav_friends: 'Teman',
+        nav_home: 'Beranda', nav_profile: 'Profil', nav_achievements: 'Achievement', nav_stats: 'Statistik', nav_friends: 'Teman',
         btn_login: 'Masuk Google', btn_logout: 'Keluar',
         hero_badge: '🕹️ Portal Game Web Ringan',
         hero_title: 'Main Langsung di Browser, Simpan Skor di Cloud.',
         hero_desc: 'Tanpa instalasi. Login sekali untuk menyinkronkan profil, statistik kemenangan, dan daftar teman di seluruh game oodienn.play.',
-        hero_cta_play: '🥊 Main Street Brawl 3D', hero_cta_mini: '💎 Coba Crystal Rush',
+        hero_cta_aether: '⚔️ Main Aetheria RPG', hero_cta_play: '🥊 Main Street Brawl 3D', hero_cta_mini: '💎 Coba Crystal Rush',
         welcome_back: 'Selamat datang kembali,',
+        aether_badge: '3D OPEN-WORLD RPG',
+        aether_desc: 'Jelajahi dunia fantasi 3D, kalahkan monster di 4 bioma, tempa pedang legendaris, dan buka achievement yang terhubung langsung ke akunmu.',
+        btn_play_aether: '⚔️ Jelajahi Aetheria',
         sb3d_desc: 'Pertarungan arena 3D cepat langsung di browser. Kalahkan lawan, kumpulkan kemenangan PvP, dan naikkan peringkat kekuatanmu di papan statistik.',
         btn_launch_game: '🚀 Mainkan Sekarang',
         best_label: 'Rekor:', score_label: 'Skor:',
@@ -224,13 +253,16 @@
         cookie_accept: 'Terima Semua'
       },
       en: {
-        nav_home: 'Home', nav_profile: 'Profile', nav_stats: 'Stats', nav_friends: 'Friends',
+        nav_home: 'Home', nav_profile: 'Profile', nav_achievements: 'Achievements', nav_stats: 'Stats', nav_friends: 'Friends',
         btn_login: 'Sign In', btn_logout: 'Sign Out',
         hero_badge: '🕹️ Lightweight Web Game Portal',
         hero_title: 'Play Directly in Browser, Sync Scores to Cloud.',
         hero_desc: 'No installs needed. Sign in once to sync your profile, win stats, and friends across all oodienn.play games.',
-        hero_cta_play: '🥊 Play Street Brawl 3D', hero_cta_mini: '💎 Try Crystal Rush',
+        hero_cta_aether: '⚔️ Play Aetheria RPG', hero_cta_play: '🥊 Play Street Brawl 3D', hero_cta_mini: '💎 Try Crystal Rush',
         welcome_back: 'Welcome back,',
+        aether_badge: '3D OPEN-WORLD RPG',
+        aether_desc: 'Explore a 3D fantasy world, defeat monsters across 4 biomes, forge legendary swords, and unlock achievements linked to your account.',
+        btn_play_aether: '⚔️ Explore Aetheria',
         sb3d_desc: 'Fast-paced 3D arena brawling right in your browser. Defeat rivals, rack up PvP wins, and climb the power rankings.',
         btn_launch_game: '🚀 Play Now',
         best_label: 'Best:', score_label: 'Score:',
