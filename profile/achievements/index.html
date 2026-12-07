@@ -71,15 +71,15 @@
       </a>
 
       <nav class="hidden md:flex items-center gap-6 font-bold text-sm text-zinc-800">
-        <a href="../" class="hover:text-[#FF5E5B] transition" data-i18n="nav_home">Beranda</a>
-        <a href="../profile/" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
-        <a href="./" class="text-[#FF5E5B] underline decoration-2 underline-offset-4" data-i18n="nav_achievement">Achievement</a>
-        <a href="../stats/" class="hover:text-[#10B981] transition" data-i18n="nav_stats">Statistik</a>
-        <a href="../friends/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_friends">Teman</a>
+        <a href="/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_home">Beranda</a>
+        <a href="/profile/" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
+        <a href="/" class="text-[#FF5E5B] underline decoration-2 underline-offset-4" data-i18n="nav_achievement">Achievement</a>
+        <a href="/stats/" class="hover:text-[#10B981] transition" data-i18n="nav_stats">Statistik</a>
+        <a href="/friends/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_friends">Teman</a>
       </nav>
 
       <div class="flex items-center gap-2">
-        <a href="../aether/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3 py-2 rounded-xl no-underline flex items-center gap-1.5">
+        <a href="/aether/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3 py-2 rounded-xl no-underline flex items-center gap-1.5">
           <span>⚔️</span>
           <span class="hidden sm:inline" data-i18n="nav_play_aether">Main Aetheria</span>
           <span class="sm:hidden">Aether</span>
@@ -90,7 +90,7 @@
           <button id="lang-en" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer text-zinc-700">EN</button>
         </div>
 
-        <a href="../profile/" class="md:hidden flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-2.5 py-2 rounded-xl no-underline" title="Profil">👤</a>
+        <a href="/profile/" class="md:hidden flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-2.5 py-2 rounded-xl no-underline" title="Profil">👤</a>
       </div>
     </div>
   </header>
@@ -106,9 +106,9 @@
           <span data-i18n="visitor_label">Kamu sedang melihat koleksi achievement teman</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <a id="btn-visitor-profile" href="../profile/" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_view_profile">👤 Profil Teman</a>
-          <a id="btn-visitor-stats" href="../stats/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_view_stats">📊 Lihat Stats</a>
-          <a href="./" class="flat-btn bg-[#10B981] text-white font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_my_achievements">🏆 Achievement Saya</a>
+          <a id="btn-visitor-profile" href="/profile/" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_view_profile">👤 Profil Teman</a>
+          <a id="btn-visitor-stats" href="/stats/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_view_stats">📊 Lihat Stats</a>
+          <a href="/" class="flat-btn bg-[#10B981] text-white font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_my_achievements">🏆 Achievement Saya</a>
         </div>
       </div>
 
@@ -121,7 +121,7 @@
             <p class="text-xs sm:text-sm text-zinc-700 font-medium mt-1" data-i18n="guest_desc">Masuk di Beranda agar progres dari Aetheria (/aether) dan game lainnya otomatis membuka lencana akunmu.</p>
           </div>
         </div>
-        <a href="../" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-2xl no-underline shrink-0" data-i18n="guest_btn">Ke Beranda & Login</a>
+        <a href="/" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-2xl no-underline shrink-0" data-i18n="guest_btn">Ke Beranda & Login</a>
       </div>
 
       <!-- ==================== ACCOUNT SUMMARY HEADER CARD ==================== -->
@@ -325,12 +325,12 @@
         filter_all: 'Semua (12)',
         filter_unlocked: '✅ Terbuka',
         filter_locked: '🔒 Terkunci',
-        sync_hint: 'Terhubung otomatis dengan /aether & /profile',
+        sync_hint: 'Terhubung otomatis dengan database',
         friend_search_title: '🔍 Cari & Tambah Teman',
         friend_search_desc: 'Masukkan Kode Teman 6-digit (contoh: #A1B2C3) atau nama pemain untuk melihat achievement mereka.',
         btn_find: 'Cari',
         manage_friends_hint: 'Kelola daftar pertemanan lengkap:',
-        link_friends_page: 'Buka /friends →',
+        link_friends_page: 'Kelola Teman →',
         my_friends_title: '🤝 Teman Saya',
         no_friends_yet: 'Belum ada teman tersimpan. Cari kode teman di atas atau klik pemain di papan peringkat!',
         leaderboard_title: '🏅 Papan Achievement Pemain',
@@ -363,12 +363,12 @@
         filter_all: 'All (12)',
         filter_unlocked: '✅ Unlocked',
         filter_locked: '🔒 Locked',
-        sync_hint: 'Auto-connected with /aether & /profile',
+        sync_hint: 'Auto-connected with database',
         friend_search_title: '🔍 Find & Add Friend',
         friend_search_desc: 'Enter a 6-digit Friend Code (e.g. #A1B2C3) or player name to view and compare their achievements.',
         btn_find: 'Search',
         manage_friends_hint: 'Manage full friend list:',
-        link_friends_page: 'Open /friends →',
+        link_friends_page: 'Open Friends →',
         my_friends_title: '🤝 My Friends',
         no_friends_yet: 'No friends saved yet. Search a friend code above or pick a player on the board!',
         leaderboard_title: '🏅 Player Achievement Board',
