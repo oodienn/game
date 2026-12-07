@@ -6,6 +6,9 @@
   <title>oodienn.play — Portal Game Web</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4462140977998542"
+       crossorigin="anonymous"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background-color: #FFFDF7; color: #18181B; font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -41,9 +44,45 @@
           <button id="lang-en" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer text-zinc-700">EN</button>
         </div>
 
-        <button id="btn-auth" type="button" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer">
-          <span data-i18n="btn_login">Masuk Google</span>
-        </button>
+        <!-- Account Shortcut & Dropdown Wrapper -->
+        <div id="account-menu-wrap" class="relative">
+          <button id="btn-auth" type="button" aria-expanded="false" aria-haspopup="true" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
+            <span id="btn-auth-label" data-i18n="btn_login">Masuk Google</span>
+            <span id="btn-auth-caret" class="hidden text-[10px] transition-transform duration-150">▼</span>
+          </button>
+
+          <!-- Dropdown Menu (Aktif saat sudah login) -->
+          <div id="account-dropdown" class="hidden absolute right-0 mt-2.5 w-60 rounded-2xl bg-white border-[3px] border-zinc-900 shadow-[6px_6px_0px_#18181B] overflow-hidden z-50">
+            <!-- Item 1: Nama Akun -> Menuju ke Profil -->
+            <a href="./profile/" class="block px-4 py-3 bg-[#FEF3C7] hover:bg-[#FDE68A] border-b-[3px] border-zinc-900 no-underline transition">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl border-2 border-zinc-900 bg-[#E0F2FE] flex items-center justify-center text-base overflow-hidden shrink-0">
+                  <img id="dd-avatar" class="hidden w-full h-full object-cover" alt="Avatar" />
+                  <span id="dd-avatar-fb">🕹️</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div id="dd-account-name" class="font-display font-bold text-sm text-zinc-900 truncate">Aether Knight</div>
+                  <div class="text-[11px] font-bold text-zinc-600" data-i18n="dd_view_profile">Buka Profil →</div>
+                </div>
+              </div>
+            </a>
+
+            <!-- Item 2 & 3: Pengaturan Akun & Logout -->
+            <div class="p-1.5 space-y-1">
+              <a href="./profile/settings/" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-display font-bold text-xs sm:text-sm text-zinc-800 hover:bg-[#E0F2FE] no-underline transition">
+                <span>⚙️</span>
+                <span data-i18n="dd_settings">Pengaturan Akun</span>
+              </a>
+
+              <div class="border-t-2 border-zinc-200 my-1"></div>
+
+              <button id="btn-dropdown-logout" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-display font-bold text-xs sm:text-sm text-[#DC2626] hover:bg-[#FEE2E2] text-left cursor-pointer transition">
+                <span>🚪</span>
+                <span data-i18n="btn_logout">Keluar</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -51,9 +90,9 @@
     <div class="md:hidden border-t-2 border-zinc-900 bg-white px-3 py-2 flex items-center justify-around text-xs font-bold">
       <a href="./" class="text-[#FF5E5B]" data-i18n="nav_home">Beranda</a>
       <a href="./profile/" class="text-zinc-700" data-i18n="nav_profile">Profil</a>
-      <a href="/profile/achievements/" class="text-zinc-700" data-i18n="nav_achievements">Achievement</a>
-      <a href="/stats" class="text-zinc-700" data-i18n="nav_stats">Statistik</a>
-      <a href="/friends" class="text-zinc-700" data-i18n="nav_friends">Teman</a>
+      <a href="./profile/achievements/" class="text-zinc-700" data-i18n="nav_achievements">Achievement</a>
+      <a href="./stats/" class="text-zinc-700" data-i18n="nav_stats">Statistik</a>
+      <a href="./friends/" class="text-zinc-700" data-i18n="nav_friends">Teman</a>
     </div>
   </header>
 
@@ -86,7 +125,7 @@
         </div>
       </section>
 
-      <!-- User Status Strip (shown when logged in) -->
+      <!-- User Status Strip (Tombol logout dihapus, dipindah ke dropdown kanan atas) -->
       <section id="user-strip" class="hidden flat-card rounded-2xl p-4 bg-white flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl border-[3px] border-zinc-900 bg-[#E0F2FE] flex items-center justify-center text-xl overflow-hidden">
@@ -103,11 +142,10 @@
           <a href="./profile/achievements/" class="flat-btn bg-[#FEF3C7] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_achievements">Achievement</a>
           <a href="./stats/" class="flat-btn bg-[#DCFCE7] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_stats">Statistik</a>
           <a href="./friends/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl no-underline" data-i18n="nav_friends">Teman</a>
-          <button id="btn-logout" type="button" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="btn_logout">Keluar</button>
         </div>
       </section>
 
-      <!-- Games Grid (3 Games) -->
+      <!-- Games Grid -->
       <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
         <!-- Game 1: Aetheria Open-World RPG (/aether) -->
@@ -130,7 +168,7 @@
           </a>
         </article>
 
-        <!-- Game 2: Street Brawl 3D (/sb3d/games.html) -->
+        <!-- Game 2: Street Brawl 3D -->
         <article class="flat-card rounded-3xl p-6 bg-white flex flex-col justify-between gap-5">
           <div class="space-y-3.5">
             <div class="flex items-center justify-between gap-2">
@@ -186,11 +224,28 @@
 
       </section>
 
+      <!-- AdSense Slot: Body Bottom Sebelum Footer -->
+      <section aria-label="Advertisement" class="pt-2">
+        <div class="flat-card rounded-2xl p-3 sm:p-4 bg-white overflow-x-auto flex flex-col items-center justify-center">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1.5">Advertisement</span>
+          <div class="min-w-[728px] flex justify-center">
+            <!-- Body Footer 1 -->
+            <ins class="adsbygoogle"
+                 style="display:inline-block;width:728px;height:90px"
+                 data-ad-client="ca-pub-4462140977998542"
+                 data-ad-slot="3180318091"></ins>
+            <script>
+                 (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+          </div>
+        </div>
+      </section>
+
     </div>
   </main>
 
   <footer class="border-t-[3px] border-zinc-900 bg-white py-6 px-4 text-center text-xs font-bold text-zinc-600">
-    © 2026 oodienn.play — Love you.
+    © 2026 oodienn.play — Built for fast browser fun.
   </footer>
 
   <!-- Toast Notification -->
@@ -233,6 +288,7 @@
       id: {
         nav_home: 'Beranda', nav_profile: 'Profil', nav_achievements: 'Achievement', nav_stats: 'Statistik', nav_friends: 'Teman',
         btn_login: 'Masuk Google', btn_logout: 'Keluar',
+        dd_view_profile: 'Buka Profil →', dd_settings: 'Pengaturan Akun',
         hero_badge: '🕹️ Portal Game Web Ringan',
         hero_title: 'Main Langsung di Browser, Simpan Skor di Cloud.',
         hero_desc: 'Tanpa instalasi. Login sekali untuk menyinkronkan profil, statistik kemenangan, dan daftar teman di seluruh game oodienn.play.',
@@ -255,6 +311,7 @@
       en: {
         nav_home: 'Home', nav_profile: 'Profile', nav_achievements: 'Achievements', nav_stats: 'Stats', nav_friends: 'Friends',
         btn_login: 'Sign In', btn_logout: 'Sign Out',
+        dd_view_profile: 'Open Profile →', dd_settings: 'Account Settings',
         hero_badge: '🕹️ Lightweight Web Game Portal',
         hero_title: 'Play Directly in Browser, Sync Scores to Cloud.',
         hero_desc: 'No installs needed. Sign in once to sync your profile, win stats, and friends across all oodienn.play games.',
@@ -319,10 +376,24 @@
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    // Auth Actions
-    document.getElementById('btn-auth').addEventListener('click', async () => {
+    // Account Dropdown Controls
+    const accountWrap = document.getElementById('account-menu-wrap');
+    const btnAuth = document.getElementById('btn-auth');
+    const btnAuthLabel = document.getElementById('btn-auth-label');
+    const btnAuthCaret = document.getElementById('btn-auth-caret');
+    const accountDropdown = document.getElementById('account-dropdown');
+
+    function setDropdownOpen(open) {
+      accountDropdown.classList.toggle('hidden', !open);
+      btnAuth.setAttribute('aria-expanded', String(open));
+      btnAuthCaret.classList.toggle('rotate-180', open);
+    }
+
+    btnAuth.addEventListener('click', async (e) => {
+      e.stopPropagation();
       if (currentUser && !currentUser.isAnonymous) {
-        window.location.href = './profile/';
+        const isClosed = accountDropdown.classList.contains('hidden');
+        setDropdownOpen(isClosed);
         return;
       }
       try {
@@ -332,7 +403,18 @@
       }
     });
 
-    document.getElementById('btn-logout').addEventListener('click', async () => {
+    document.addEventListener('click', (e) => {
+      if (!accountWrap.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setDropdownOpen(false);
+    });
+
+    document.getElementById('btn-dropdown-logout').addEventListener('click', async () => {
+      setDropdownOpen(false);
       await signOut(auth);
       showToast(currentLang === 'id' ? '👋 Berhasil keluar.' : '👋 Signed out.');
     });
@@ -340,12 +422,13 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       const loggedIn = user && !user.isAnonymous;
-      const btnAuth = document.getElementById('btn-auth');
       const userStrip = document.getElementById('user-strip');
 
       if (!loggedIn) {
         userStrip.classList.add('hidden');
-        btnAuth.textContent = translations[currentLang].btn_login;
+        setDropdownOpen(false);
+        btnAuthCaret.classList.add('hidden');
+        btnAuthLabel.textContent = translations[currentLang].btn_login;
         return;
       }
 
@@ -372,13 +455,26 @@
       await setDoc(profileRef, basePayload, { merge: true });
       await setDoc(publicRef, basePayload, { merge: true });
 
-      btnAuth.textContent = `👤 ${name.split(' ')[0]}`;
+      btnAuthLabel.textContent = `👤 ${name.split(' ')[0]}`;
+      btnAuthCaret.classList.remove('hidden');
+      document.getElementById('dd-account-name').textContent = name;
       document.getElementById('strip-name').textContent = name;
+
       if (existing.avatarDataUrl) {
         const img = document.getElementById('strip-avatar');
         img.src = existing.avatarDataUrl;
         img.classList.remove('hidden');
         document.getElementById('strip-avatar-fb').classList.add('hidden');
+
+        const ddImg = document.getElementById('dd-avatar');
+        ddImg.src = existing.avatarDataUrl;
+        ddImg.classList.remove('hidden');
+        document.getElementById('dd-avatar-fb').classList.add('hidden');
+      } else {
+        document.getElementById('strip-avatar').classList.add('hidden');
+        document.getElementById('strip-avatar-fb').classList.remove('hidden');
+        document.getElementById('dd-avatar').classList.add('hidden');
+        document.getElementById('dd-avatar-fb').classList.remove('hidden');
       }
     });
 
