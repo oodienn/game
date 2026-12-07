@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Achievement & Pencapaian — oodienn.play</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: #FFFDF7;
+      color: #18181B;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .flat-card {
+      background-color: #FFFFFF;
+      border: 3px solid #18181B;
+      box-shadow: 6px 6px 0px #18181B;
+    }
+    .flat-card-sm {
+      background-color: #FFFFFF;
+      border: 3px solid #18181B;
+      box-shadow: 4px 4px 0px #18181B;
+    }
+    .flat-btn {
+      border: 3px solid #18181B;
+      box-shadow: 4px 4px 0px #18181B;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .flat-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #18181B;
+    }
+    .flat-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #18181B;
+    }
+    .bg-dot-grid {
+      background-image: radial-gradient(#18181B 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+    .ach-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ach-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px #18181B;
+    }
+    .ach-locked {
+      background-color: #F4F4F5;
+      opacity: 0.82;
+    }
+    .ach-locked .ach-emoji {
+      filter: grayscale(100%);
+      opacity: 0.65;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300">
+
+  <!-- ==================== NAVBAR (SYNCED WITH /profile, /aether, /stats, /friends) ==================== -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b-[3px] border-zinc-900">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <a href="../" class="flex items-center gap-2.5 no-underline shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl">A</div>
+        <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">oodienn<span class="text-[#FF5E5B]">.play</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 font-bold text-sm text-zinc-800">
+        <a href="../" class="hover:text-[#FF5E5B] transition" data-i18n="nav_home">Beranda</a>
+        <a href="../profile/" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
+        <a href="./" class="text-[#FF5E5B] underline decoration-2 underline-offset-4" data-i18n="nav_achievement">Achievement</a>
+        <a href="../stats/" class="hover:text-[#10B981] transition" data-i18n="nav_stats">Statistik</a>
+        <a href="../friends/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_friends">Teman</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="../aether/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3 py-2 rounded-xl no-underline flex items-center gap-1.5">
+          <span>⚔️</span>
+          <span class="hidden sm:inline" data-i18n="nav_play_aether">Main Aetheria</span>
+          <span class="sm:hidden">Aether</span>
+        </a>
+
+        <div class="flex items-center bg-zinc-100 border-[3px] border-zinc-900 rounded-xl p-0.5 shadow-[3px_3px_0px_#18181B]">
+          <button id="lang-id" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer bg-zinc-900 text-white">ID</button>
+          <button id="lang-en" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer text-zinc-700">EN</button>
+        </div>
+
+        <a href="../profile/" class="md:hidden flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-2.5 py-2 rounded-xl no-underline" title="Profil">👤</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 bg-dot-grid py-8 sm:py-10 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto space-y-6">
+
+      <!-- VISITOR MODE BANNER (Active when URL has ?uid=...) -->
+      <div id="visitor-banner" class="hidden flat-card rounded-2xl p-4 bg-[#E0F2FE] flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm font-bold text-zinc-900 flex items-center gap-2">
+          <span>👀</span>
+          <span data-i18n="visitor_label">Kamu sedang melihat koleksi achievement teman</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="btn-visitor-profile" href="../profile/" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_view_profile">👤 Profil Teman</a>
+          <a id="btn-visitor-stats" href="../stats/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_view_stats">📊 Lihat Stats</a>
+          <a href="./" class="flat-btn bg-[#10B981] text-white font-display font-bold text-xs px-3.5 py-1.5 rounded-xl no-underline" data-i18n="btn_my_achievements">🏆 Achievement Saya</a>
+        </div>
+      </div>
+
+      <!-- GUEST WARNING BANNER (When viewing own achievements while logged out) -->
+      <div id="guest-banner" class="hidden flat-card rounded-3xl p-6 bg-[#FEF3C7] flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
+          <div class="w-14 h-14 rounded-2xl bg-white border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center text-3xl shrink-0">🔒</div>
+          <div>
+            <h2 class="font-display text-xl font-bold text-zinc-900" data-i18n="guest_title">Login untuk Menyimpan & Sinkronisasi Achievement</h2>
+            <p class="text-xs sm:text-sm text-zinc-700 font-medium mt-1" data-i18n="guest_desc">Masuk di Beranda agar progres dari Aetheria (/aether) dan game lainnya otomatis membuka lencana akunmu.</p>
+          </div>
+        </div>
+        <a href="../" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-2xl no-underline shrink-0" data-i18n="guest_btn">Ke Beranda & Login</a>
+      </div>
+
+      <!-- ==================== ACCOUNT SUMMARY HEADER CARD ==================== -->
+      <section class="flat-card rounded-3xl p-6 sm:p-7 bg-white">
+        <div class="flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
+          <!-- Left: Player Identity -->
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left flex-1 min-w-0">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl border-[3px] border-zinc-900 bg-[#E0F2FE] flex items-center justify-center text-4xl overflow-hidden shadow-[4px_4px_0px_#18181B] shrink-0">
+              <img id="avatar-preview" class="hidden w-full h-full object-cover" alt="Avatar" />
+              <span id="avatar-fallback">🕹️</span>
+            </div>
+
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <h1 id="display-name" class="font-display text-2xl sm:text-3xl font-bold text-zinc-900 truncate">Aether Knight</h1>
+                <button id="btn-copy-code" type="button" title="Salin Kode Teman" class="px-2.5 py-1 rounded-xl bg-zinc-900 text-white font-display font-bold text-xs cursor-pointer hover:bg-zinc-700 transition">
+                  <span id="display-code">#------</span> 📋
+                </button>
+              </div>
+
+              <p id="display-bio" class="text-xs sm:text-sm text-zinc-600 font-medium line-clamp-2">
+                Petualang dunia Aetheria & arena oodienn.play.
+              </p>
+
+              <!-- Quick Badges -->
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1.5">
+                <span class="px-3 py-1 rounded-xl bg-[#FEF3C7] border-2 border-zinc-900 font-display font-bold text-xs">
+                  ⭐ Lv.<span id="stat-level">1</span>
+                </span>
+                <span class="px-3 py-1 rounded-xl bg-[#E0F2FE] border-2 border-zinc-900 font-display font-bold text-xs">
+                  ⚔️ <span id="stat-kills">0</span> Kills
+                </span>
+                <span class="px-3 py-1 rounded-xl bg-[#DCFCE7] border-2 border-zinc-900 font-display font-bold text-xs">
+                  🪙 <span id="stat-gold">50</span> Gold
+                </span>
+                <span class="px-3 py-1 rounded-xl bg-[#FCE7F3] border-2 border-zinc-900 font-display font-bold text-xs">
+                  🏆 <span id="stat-pvp">0</span> PvP
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Achievement Completion Meter -->
+          <div class="w-full md:w-72 flat-card-sm rounded-2xl p-4 bg-[#FFFDF7] space-y-2.5 shrink-0">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase text-zinc-600" data-i18n="progress_label">Total Pencapaian</span>
+              <span id="ach-points-badge" class="px-2.5 py-0.5 rounded-lg bg-[#FFD166] border-2 border-zinc-900 font-display font-bold text-xs">
+                0 PTS
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <div class="font-display text-3xl font-bold text-zinc-900">
+                <span id="ach-unlocked-count">0</span><span class="text-lg text-zinc-500"> / 12</span>
+              </div>
+              <span id="ach-percent-text" class="font-display font-bold text-sm text-[#10B981]">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-zinc-200 rounded-full border-2 border-zinc-900 overflow-hidden">
+              <div id="ach-progress-bar" class="h-full bg-[#10B981] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div id="comparison-pill" class="hidden pt-1 text-[11px] font-bold text-[#0077B6]">
+              🤝 <span id="comparison-text">0 achievement sama denganmu</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MAIN TABS (ACHIEVEMENTS VS FRIENDS) ==================== -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex p-1.5 rounded-2xl bg-white border-[3px] border-zinc-900 shadow-[4px_4px_0px_#18181B] gap-1.5">
+          <button id="tab-btn-achievements" type="button" class="px-4 sm:px-5 py-2 rounded-xl bg-zinc-900 text-white font-display font-bold text-xs sm:text-sm cursor-pointer transition">
+            🏆 <span data-i18n="tab_achievements">Daftar Achievement</span>
+          </button>
+          <button id="tab-btn-friends" type="button" class="px-4 sm:px-5 py-2 rounded-xl text-zinc-800 hover:bg-zinc-100 font-display font-bold text-xs sm:text-sm cursor-pointer transition">
+            👥 <span data-i18n="tab_friends">Achievement Teman</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-sync-now" type="button" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
+            🔄 <span data-i18n="btn_sync">Sinkronkan</span>
+          </button>
+          <a href="../profile/" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-4 py-2.5 rounded-xl no-underline">
+            ✏️ <span data-i18n="btn_edit_profile">Edit Profil</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 1: ACHIEVEMENTS GRID ==================== -->
+      <section id="view-achievements" class="space-y-4">
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-filter="all" class="filter-btn flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-3.5 py-1.5 rounded-xl cursor-pointer" data-i18n="filter_all">
+              Semua (12)
+            </button>
+            <button type="button" data-filter="unlocked" class="filter-btn flat-btn bg-[#DCFCE7] text-zinc-900 font-display font-bold text-xs px-3.5 py-1.5 rounded-xl cursor-pointer" data-i18n="filter_unlocked">
+              ✅ Terbuka
+            </button>
+            <button type="button" data-filter="locked" class="filter-btn flat-btn bg-white text-zinc-700 font-display font-bold text-xs px-3.5 py-1.5 rounded-xl cursor-pointer" data-i18n="filter_locked">
+              🔒 Terkunci
+            </button>
+          </div>
+          <span class="text-xs font-bold text-zinc-600" data-i18n="sync_hint">Terhubung otomatis dengan /aether & /profile</span>
+        </div>
+
+        <!-- Cards Grid -->
+        <div id="achievements-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: FRIENDS & COMMUNITY ACHIEVEMENTS ==================== -->
+      <section id="view-friends" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Search / Add Friend by Code -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flat-card rounded-3xl p-5 bg-white space-y-3">
+              <h3 class="font-display text-lg font-bold text-zinc-900" data-i18n="friend_search_title">🔍 Cari & Tambah Teman</h3>
+              <p class="text-xs text-zinc-600 font-medium" data-i18n="friend_search_desc">
+                Masukkan <strong>Kode Teman 6-digit</strong> (contoh: <code class="bg-zinc-100 px-1.5 py-0.5 rounded border border-zinc-300 font-bold">#A1B2C3</code>) atau nama pemain untuk melihat & membandingkan achievement mereka.
+              </p>
+              <form id="search-friend-form" class="flex gap-2">
+                <input id="friend-query-input" type="text" required placeholder="#KODE atau Nama..." class="flex-1 px-3.5 py-2.5 rounded-xl border-[3px] border-zinc-900 font-bold text-xs sm:text-sm focus:outline-none focus:bg-[#FEF3C7]/40" />
+                <button type="submit" class="flat-btn bg-[#10B981] text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer shrink-0" data-i18n="btn_find">
+                  Cari
+                </button>
+              </form>
+              <div class="pt-1 flex items-center justify-between text-xs">
+                <span class="text-zinc-500 font-semibold" data-i18n="manage_friends_hint">Kelola daftar pertemanan lengkap:</span>
+                <a href="../friends/" class="font-display font-bold text-[#FF5E5B] hover:underline" data-i18n="link_friends_page">Buka /friends →</a>
+              </div>
+            </div>
+
+            <!-- My Friends List -->
+            <div class="flat-card rounded-3xl p-5 bg-[#E0F2FE] space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-zinc-900" data-i18n="my_friends_title">🤝 Teman Saya</h3>
+                <span id="friends-count-pill" class="px-2.5 py-0.5 rounded-lg bg-zinc-900 text-white font-display font-bold text-xs">0</span>
+              </div>
+              <div id="my-friends-list" class="space-y-2.5">
+                <div class="text-xs text-zinc-600 font-medium bg-white/80 border-2 border-zinc-900 rounded-2xl p-4 text-center" data-i18n="no_friends_yet">
+                  Belum ada teman tersimpan. Cari kode teman di atas atau klik pemain di papan peringkat!
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: All Players / Hall of Achievement Leaderboard -->
+          <div class="lg:col-span-7">
+            <div class="flat-card rounded-3xl p-5 sm:p-6 bg-white space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-zinc-900 pb-3">
+                <div>
+                  <h3 class="font-display text-xl font-bold text-zinc-900" data-i18n="leaderboard_title">🏅 Papan Achievement Pemain</h3>
+                  <p class="text-xs text-zinc-600 font-medium" data-i18n="leaderboard_desc">Klik pemain mana saja untuk mengintip koleksi achievement mereka.</p>
+                </div>
+              </div>
+
+              <div id="players-directory-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+                <div class="text-xs text-zinc-500 font-bold py-6 text-center">Memuat daftar pemain...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-zinc-900 text-white border-[3px] border-[#FFD166] shadow-[5px_5px_0px_#18181B] font-bold text-xs sm:text-sm text-center max-w-[90vw]"></div>
+
+  <!-- ==================== FIREBASE & ACHIEVEMENT ENGINE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, limit, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ------------------------------------------------------------------------
+    // BILINGUAL DICTIONARY (ID / EN — MATCHING profil.html)
+    // ------------------------------------------------------------------------
+    const translations = {
+      id: {
+        nav_home: 'Beranda',
+        nav_profile: 'Profil',
+        nav_achievement: 'Achievement',
+        nav_stats: 'Statistik',
+        nav_friends: 'Teman',
+        nav_play_aether: 'Main Aetheria',
+        visitor_label: 'Kamu sedang melihat koleksi achievement teman',
+        btn_view_profile: '👤 Profil Teman',
+        btn_view_stats: '📊 Lihat Stats',
+        btn_my_achievements: '🏆 Achievement Saya',
+        guest_title: 'Login untuk Menyimpan & Sinkronisasi Achievement',
+        guest_desc: 'Masuk di Beranda agar progres dari Aetheria (/aether) dan game lainnya otomatis membuka lencana akunmu.',
+        guest_btn: 'Ke Beranda & Login',
+        progress_label: 'Total Pencapaian',
+        tab_achievements: 'Daftar Achievement',
+        tab_friends: 'Achievement Teman',
+        btn_sync: 'Sinkronkan',
+        btn_edit_profile: 'Edit Profil',
+        filter_all: 'Semua (12)',
+        filter_unlocked: '✅ Terbuka',
+        filter_locked: '🔒 Terkunci',
+        sync_hint: 'Terhubung otomatis dengan /aether & /profile',
+        friend_search_title: '🔍 Cari & Tambah Teman',
+        friend_search_desc: 'Masukkan Kode Teman 6-digit (contoh: #A1B2C3) atau nama pemain untuk melihat achievement mereka.',
+        btn_find: 'Cari',
+        manage_friends_hint: 'Kelola daftar pertemanan lengkap:',
+        link_friends_page: 'Buka /friends →',
+        my_friends_title: '🤝 Teman Saya',
+        no_friends_yet: 'Belum ada teman tersimpan. Cari kode teman di atas atau klik pemain di papan peringkat!',
+        leaderboard_title: '🏅 Papan Achievement Pemain',
+        leaderboard_desc: 'Klik pemain mana saja untuk mengintip koleksi achievement mereka.',
+        status_unlocked: '✅ Terbuka',
+        status_locked: '🔒 Terkunci',
+        btn_inspect: '🏆 Lihat Achievement',
+        btn_add_friend: '+ Teman',
+        badge_friend: '✓ Teman'
+      },
+      en: {
+        nav_home: 'Home',
+        nav_profile: 'Profile',
+        nav_achievement: 'Achievements',
+        nav_stats: 'Stats',
+        nav_friends: 'Friends',
+        nav_play_aether: 'Play Aetheria',
+        visitor_label: 'You are viewing a friend\'s achievement showcase',
+        btn_view_profile: '👤 Friend Profile',
+        btn_view_stats: '📊 View Stats',
+        btn_my_achievements: '🏆 My Achievements',
+        guest_title: 'Sign In to Save & Sync Achievements',
+        guest_desc: 'Sign in on the Home page so progress from Aetheria (/aether) and other games unlocks badges on your account.',
+        guest_btn: 'Go to Home & Sign In',
+        progress_label: 'Total Completion',
+        tab_achievements: 'Achievements',
+        tab_friends: 'Friends\' Achievements',
+        btn_sync: 'Sync Now',
+        btn_edit_profile: 'Edit Profile',
+        filter_all: 'All (12)',
+        filter_unlocked: '✅ Unlocked',
+        filter_locked: '🔒 Locked',
+        sync_hint: 'Auto-connected with /aether & /profile',
+        friend_search_title: '🔍 Find & Add Friend',
+        friend_search_desc: 'Enter a 6-digit Friend Code (e.g. #A1B2C3) or player name to view and compare their achievements.',
+        btn_find: 'Search',
+        manage_friends_hint: 'Manage full friend list:',
+        link_friends_page: 'Open /friends →',
+        my_friends_title: '🤝 My Friends',
+        no_friends_yet: 'No friends saved yet. Search a friend code above or pick a player on the board!',
+        leaderboard_title: '🏅 Player Achievement Board',
+        leaderboard_desc: 'Click any player to inspect their unlocked achievements.',
+        status_unlocked: '✅ Unlocked',
+        status_locked: '🔒 Locked',
+        btn_inspect: '🏆 View Achievements',
+        btn_add_friend: '+ Friend',
+        badge_friend: '✓ Friend'
+      }
+    };
+
+    let currentLang = localStorage.getItem('oodienn_lang') || 'id';
+    function applyLang(lang) {
+      currentLang = translations[lang] ? lang : 'id';
+      localStorage.setItem('oodienn_lang', currentLang);
+      const dict = translations[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById('lang-id').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'id' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+      document.getElementById('lang-en').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'en' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+      renderAchievements();
+      renderFriendsAndPlayers();
+    }
+    document.getElementById('lang-id').addEventListener('click', () => applyLang('id'));
+    document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
+
+    // ------------------------------------------------------------------------
+    // FIREBASE CONFIGURATION (IDENTICAL TO profil.html)
+    // ------------------------------------------------------------------------
+    const firebaseConfig = {
+      apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
+      authDomain: "aetheria-4a824.firebaseapp.com",
+      projectId: "aetheria-4a824",
+      storageBucket: "aetheria-4a824.firebasestorage.app",
+      messagingSenderId: "446418389094",
+      appId: "1:446418389094:web:d167915d258facbbbac5a7"
+    };
+    const appId = 'aetheria-web-portal';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ------------------------------------------------------------------------
+    // 12 ACCOUNT-LINKED ACHIEVEMENTS (AETHERIA RPG + PORTAL)
+    // ------------------------------------------------------------------------
+    const ACHIEVEMENTS = [
+      {
+        id: 'account_linked',
+        emoji: '🧭',
+        tier: 'Bronze',
+        points: 10,
+        target: 1,
+        title: { id: 'Petualang Terdaftar', en: 'Registered Adventurer' },
+        desc: { id: 'Membuat akun oodienn.play dan terhubung ke cloud.', en: 'Create an oodienn.play account and sync to cloud.' },
+        getProgress: (s) => (s.isLoggedIn ? 1 : 0)
+      },
+      {
+        id: 'custom_avatar',
+        emoji: '🎭',
+        tier: 'Bronze',
+        points: 15,
+        target: 1,
+        title: { id: 'Wajah Pahlawan 3D', en: '3D Hero Identity' },
+        desc: { id: 'Mengunggah foto profil kustom di /profile.', en: 'Upload a custom profile avatar in /profile.' },
+        getProgress: (s) => (s.avatarDataUrl ? 1 : 0)
+      },
+      {
+        id: 'aether_slayer_5',
+        emoji: '🗡️',
+        tier: 'Bronze',
+        points: 20,
+        target: 5,
+        title: { id: 'Pemburu Slime & Goblin', en: 'Monster Hunter Novice' },
+        desc: { id: 'Mengalahkan 5 monster di Aetheria (/aether).', en: 'Defeat 5 monsters in Aetheria (/aether).' },
+        getProgress: (s) => Math.min(5, s.totalKills || 0)
+      },
+      {
+        id: 'aether_slayer_25',
+        emoji: '⚔️',
+        tier: 'Silver',
+        points: 40,
+        target: 25,
+        title: { id: 'Penjaga Realm Aetheria', en: 'Aetheria Realm Guardian' },
+        desc: { id: 'Mengalahkan 25 monster di berbagai bioma Aetheria.', en: 'Defeat 25 monsters across Aetheria biomes.' },
+        getProgress: (s) => Math.min(25, s.totalKills || 0)
+      },
+      {
+        id: 'aether_boss_bane',
+        emoji: '🐉',
+        tier: 'Gold',
+        points: 75,
+        target: 60,
+        title: { id: 'Penakluk Frostwind & Ember', en: 'Frostwind & Ember Conqueror' },
+        desc: { id: 'Mengalahkan total 60 monster termasuk Boss bioma.', en: 'Defeat 60 total monsters including biome bosses.' },
+        getProgress: (s) => Math.min(60, s.totalKills || 0)
+      },
+      {
+        id: 'aether_level_3',
+        emoji: '⭐',
+        tier: 'Bronze',
+        points: 25,
+        target: 3,
+        title: { id: 'Ksatria Aether Terlatih', en: 'Trained Aether Knight' },
+        desc: { id: 'Mencapai Level 3 pada karakter Aetheria.', en: 'Reach Level 3 on your Aetheria character.' },
+        getProgress: (s) => Math.min(3, s.level || 1)
+      },
+      {
+        id: 'aether_level_7',
+        emoji: '👑',
+        tier: 'Gold',
+        points: 80,
+        target: 7,
+        title: { id: 'Legenda Sanctuary', en: 'Sanctuary Legend' },
+        desc: { id: 'Mencapai Level 7 dan menguasai kekuatan Aether.', en: 'Reach Level 7 and master the power of Aether.' },
+        getProgress: (s) => Math.min(7, s.level || 1)
+      },
+      {
+        id: 'gold_collector_150',
+        emoji: '🪙',
+        tier: 'Silver',
+        points: 30,
+        target: 150,
+        title: { id: 'Kolektor Koin Emas', en: 'Gold Coin Collector' },
+        desc: { id: 'Mengumpulkan 150 Gold dari peti & pertempuran.', en: 'Accumulate 150 Gold from chests and battles.' },
+        getProgress: (s) => Math.min(150, s.gold || 0)
+      },
+      {
+        id: 'gold_tycoon_500',
+        emoji: '💰',
+        tier: 'Gold',
+        points: 65,
+        target: 500,
+        title: { id: 'Sultan Aetheria', en: 'Aetheria Treasury Master' },
+        desc: { id: 'Memiliki kekayaan 500 Gold di akunmu.', en: 'Hold 500 Gold in your adventurer pouch.' },
+        getProgress: (s) => Math.min(500, s.gold || 0)
+      },
+      {
+        id: 'weapon_tier_2',
+        emoji: '⚒️',
+        tier: 'Silver',
+        points: 35,
+        target: 2,
+        title: { id: 'Tempaan Runic Sapphire', en: 'Runic Sapphire Forged' },
+        desc: { id: 'Upgrade pedang hingga Tier 2 di Pandai Besi.', en: 'Upgrade your sword to Tier 2 at the Blacksmith.' },
+        getProgress: (s) => Math.min(2, s.weaponTier || 1)
+      },
+      {
+        id: 'weapon_tier_4',
+        emoji: '🔱',
+        tier: 'Mythic',
+        points: 100,
+        target: 4,
+        title: { id: 'Pedang Celestial Sovereign', en: 'Celestial Sovereign Blade' },
+        desc: { id: 'Mencapai senjata legendaris tertinggi (Tier 4).', en: 'Forge the ultimate Tier 4 legendary weapon.' },
+        getProgress: (s) => Math.min(4, s.weaponTier || 1)
+      },
+      {
+        id: 'social_friend_1',
+        emoji: '🤝',
+        tier: 'Silver',
+        points: 30,
+        target: 1,
+        title: { id: 'Sahabat Seperjuangan', en: 'Comrade in Arms' },
+        desc: { id: 'Memiliki minimal 1 teman terhubung di akunmu.', en: 'Have at least 1 connected friend on your account.' },
+        getProgress: (s) => Math.min(1, s.friendsCount || 0)
+      }
+    ];
+
+    // ------------------------------------------------------------------------
+    // STATE MANAGEMENT
+    // ------------------------------------------------------------------------
+    const urlUid = new URLSearchParams(window.location.search).get('uid');
+    let currentUser = null;
+    let currentFilter = 'all';
+    let toastTimer;
+
+    let myData = {
+      isLoggedIn: false,
+      uid: '',
+      name: 'Aether Knight',
+      bio: '',
+      friendCode: '------',
+      avatarDataUrl: '',
+      level: 1,
+      xp: 0,
+      gold: 50,
+      weaponTier: 1,
+      totalKills: 0,
+      pvpWins: 0,
+      bestRush: 0,
+      friendsCount: 0,
+      unlockedAchievements: {}
+    };
+
+    let activeViewData = { ...myData };
+    let isVisitorMode = false;
+    let allPublicProfiles = [];
+    let myFriendUids = new Set();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // ------------------------------------------------------------------------
+    // EVALUATE & SYNC ACHIEVEMENTS WITH FIRESTORE
+    // ------------------------------------------------------------------------
+    async function evaluateAndSyncMyAchievements(notify = false) {
+      if (!currentUser || currentUser.isAnonymous) return;
+
+      const now = Date.now();
+      let newlyUnlockedTitles = [];
+
+      ACHIEVEMENTS.forEach(ach => {
+        const prog = ach.getProgress(myData);
+        if (prog >= ach.target && !myData.unlockedAchievements[ach.id]) {
+          myData.unlockedAchievements[ach.id] = now;
+          newlyUnlockedTitles.push(ach.title[currentLang]);
+        }
+      });
+
+      const unlockedCount = Object.keys(myData.unlockedAchievements).length;
+      const totalPoints = ACHIEVEMENTS.reduce((acc, a) => acc + (myData.unlockedAchievements[a.id] ? a.points : 0), 0);
+
+      const syncPayload = {
+        uid: currentUser.uid,
+        friendCode: myData.friendCode,
+        name: myData.name,
+        bio: myData.bio,
+        avatarDataUrl: myData.avatarDataUrl || '',
+        level: myData.level || 1,
+        xp: myData.xp || 0,
+        gold: myData.gold ?? 50,
+        weaponTier: myData.weaponTier || 1,
+        totalKills: myData.totalKills || 0,
+        unlockedAchievements: myData.unlockedAchievements,
+        achievementCount: unlockedCount,
+        achievementPoints: totalPoints,
+        updatedAt: now
+      };
+
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), syncPayload, { merge: true });
+        await setDoc(doc(db, 'artifacts', appId, 'publicProfiles', currentUser.uid), syncPayload, { merge: true });
+      } catch (err) {
+        console.warn('Sync warning:', err.message);
+      }
+
+      if (newlyUnlockedTitles.length > 0 && notify) {
+        showToast(`🏆 Achievement Terbuka: ${newlyUnlockedTitles[0]}!`);
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // LOAD PUBLIC PROFILES & FRIENDS LIST
+    // ------------------------------------------------------------------------
+    async function loadDirectoryAndFriends() {
+      // 1. Load all publicProfiles
+      try {
+        const snap = await getDocs(query(collection(db, 'artifacts', appId, 'publicProfiles'), limit(100)));
+        allPublicProfiles = [];
+        snap.forEach(d => {
+          allPublicProfiles.push({ uid: d.id, ...d.data() });
+        });
+      } catch (err) {
+        console.warn('Public profiles load:', err.message);
+      }
+
+      // 2. Load my friends if logged in
+      myFriendUids.clear();
+      if (currentUser && !currentUser.isAnonymous) {
+        // Check users/{uid}/friends subcollection
+        try {
+          const fSnap = await getDocs(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'friends'));
+          fSnap.forEach(d => {
+            const val = d.data();
+            if (!val.status || val.status === 'accepted') {
+              myFriendUids.add(d.id);
+            }
+          });
+        } catch (_) {}
+
+        // Also check shared friendships collection if used
+        try {
+          const sharedSnap = await getDocs(query(collection(db, 'artifacts', appId, 'public', 'data', 'friendships'), limit(200)));
+          sharedSnap.forEach(d => {
+            const f = d.data();
+            if (f.status === 'accepted') {
+              if (f.fromUid === currentUser.uid) myFriendUids.add(f.toUid);
+              if (f.toUid === currentUser.uid) myFriendUids.add(f.fromUid);
+            }
+          });
+        } catch (_) {}
+
+        myData.friendsCount = myFriendUids.size;
+      }
+
+      renderFriendsAndPlayers();
+    }
+
+    // ------------------------------------------------------------------------
+    // RENDER HEADER & ACHIEVEMENTS GRID
+    // ------------------------------------------------------------------------
+    function renderHeaderAndStats() {
+      const d = activeViewData;
+      document.getElementById('visitor-banner').classList.toggle('hidden', !isVisitorMode);
+      if (isVisitorMode && d.uid) {
+        document.getElementById('btn-visitor-profile').href = `../profile/?uid=${d.uid}`;
+        document.getElementById('btn-visitor-stats').href = `../stats/?uid=${d.uid}`;
+      }
+
+      document.getElementById('display-name').textContent = d.name || 'Aether Knight';
+      const codeStr = `#${(d.friendCode || (d.uid ? d.uid.slice(0, 6) : '------')).toUpperCase()}`;
+      document.getElementById('display-code').textContent = codeStr;
+      document.getElementById('display-bio').textContent = d.bio || (currentLang === 'id' ? 'Petualang dunia Aetheria & arena oodienn.play.' : 'Explorer of Aetheria & oodienn.play.');
+
+      const img = document.getElementById('avatar-preview');
+      const fb = document.getElementById('avatar-fallback');
+      if (d.avatarDataUrl) {
+        img.src = d.avatarDataUrl;
+        img.classList.remove('hidden');
+        fb.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        fb.classList.remove('hidden');
+      }
+
+      document.getElementById('stat-level').textContent = d.level || 1;
+      document.getElementById('stat-kills').textContent = d.totalKills || 0;
+      document.getElementById('stat-gold').textContent = d.gold ?? 50;
+      document.getElementById('stat-pvp').textContent = d.pvpWins || 0;
+
+      // Compute unlocked count (either stored timestamp map OR live progress check)
+      const unlockedMap = { ...(d.unlockedAchievements || {}) };
+      ACHIEVEMENTS.forEach(a => {
+        if (a.getProgress(d) >= a.target && !unlockedMap[a.id]) {
+          unlockedMap[a.id] = Date.now();
+        }
+      });
+
+      const unlockedCount = Object.keys(unlockedMap).length;
+      const pct = Math.round((unlockedCount / ACHIEVEMENTS.length) * 100);
+      const pts = ACHIEVEMENTS.reduce((sum, a) => sum + (unlockedMap[a.id] ? a.points : 0), 0);
+
+      document.getElementById('ach-unlocked-count').textContent = String(unlockedCount);
+      document.getElementById('ach-percent-text').textContent = `${pct}%`;
+      document.getElementById('ach-progress-bar').style.width = `${pct}%`;
+      document.getElementById('ach-points-badge').textContent = `${pts} PTS`;
+
+      // Comparison badge when viewing a friend's achievements
+      const compPill = document.getElementById('comparison-pill');
+      if (isVisitorMode && myData.isLoggedIn) {
+        let shared = 0;
+        ACHIEVEMENTS.forEach(a => {
+          if (unlockedMap[a.id] && myData.unlockedAchievements[a.id]) shared++;
+        });
+        document.getElementById('comparison-text').textContent =
+          currentLang === 'id'
+            ? `${shared} achievement sama denganmu`
+            : `${shared} achievements shared with you`;
+        compPill.classList.remove('hidden');
+      } else {
+        compPill.classList.add('hidden');
+      }
+    }
+
+    function getTierBg(tier) {
+      if (tier === 'Mythic') return 'bg-[#F3E8FF] text-[#7E22CE]';
+      if (tier === 'Gold') return 'bg-[#FEF3C7] text-[#B45309]';
+      if (tier === 'Silver') return 'bg-[#E0F2FE] text-[#0369A1]';
+      return 'bg-[#FFEDD5] text-[#C2410C]';
+    }
+
+    function renderAchievements() {
+      const grid = document.getElementById('achievements-grid');
+      const d = activeViewData;
+      const unlockedMap = { ...(d.unlockedAchievements || {}) };
+
+      ACHIEVEMENTS.forEach(a => {
+        if (a.getProgress(d) >= a.target && !unlockedMap[a.id]) {
+          unlockedMap[a.id] = Date.now();
+        }
+      });
+
+      const list = ACHIEVEMENTS.filter(a => {
+        const isUnl = Boolean(unlockedMap[a.id]);
+        if (currentFilter === 'unlocked') return isUnl;
+        if (currentFilter === 'locked') return !isUnl;
+        return true;
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full flat-card rounded-2xl p-8 text-center font-bold text-sm text-zinc-500">${currentLang === 'id' ? 'Belum ada achievement pada kategori ini.' : 'No achievements in this filter.'}</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(ach => {
+        const ts = unlockedMap[ach.id];
+        const isUnlocked = Boolean(ts);
+        const prog = ach.getProgress(d);
+        const pct = Math.min(100, Math.round((prog / ach.target) * 100));
+        const dateLabel = isUnlocked
+          ? new Date(ts).toLocaleDateString(currentLang === 'id' ? 'id-ID' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+          : '';
+
+        return `
+          <article class="ach-card flat-card rounded-2xl p-4 flex flex-col justify-between gap-3 ${isUnlocked ? 'bg-white' : 'ach-locked'}">
+            <div class="flex items-start gap-3.5">
+              <div class="ach-emoji w-12 h-12 rounded-2xl border-[3px] border-zinc-900 ${isUnlocked ? 'bg-[#FFD166]' : 'bg-zinc-200'} flex items-center justify-center text-2xl shrink-0 shadow-[3px_3px_0px_#18181B]">
+                ${ach.emoji}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-lg border-2 border-zinc-900 font-display font-bold text-[10px] uppercase ${getTierBg(ach.tier)}">
+                    ${ach.tier} • +${ach.points}
+                  </span>
+                  <span class="font-display font-bold text-[11px] ${isUnlocked ? 'text-[#10B981]' : 'text-zinc-500'}">
+                    ${isUnlocked ? translations[currentLang].status_unlocked : translations[currentLang].status_locked}
+                  </span>
+                </div>
+                <h3 class="font-display font-bold text-base text-zinc-900 leading-snug">${ach.title[currentLang]}</h3>
+                <p class="text-xs text-zinc-600 font-medium mt-1 leading-relaxed">${ach.desc[currentLang]}</p>
+              </div>
+            </div>
+
+            <div class="pt-1 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span class="text-zinc-500">${isUnlocked ? dateLabel : (currentLang === 'id' ? 'Progres' : 'Progress')}</span>
+                <span class="text-zinc-900">${prog} / ${ach.target} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-zinc-200 rounded-full border-2 border-zinc-900 overflow-hidden">
+                <div class="h-full ${isUnlocked ? 'bg-[#10B981]' : 'bg-[#00B4D8]'}" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ------------------------------------------------------------------------
+    // RENDER FRIENDS & ALL PLAYERS DIRECTORY
+    // ------------------------------------------------------------------------
+    function renderFriendsAndPlayers() {
+      const dict = translations[currentLang];
+      const myUid = myData.uid;
+
+      // 1. My Friends List
+      const friendsContainer = document.getElementById('my-friends-list');
+      const friendProfiles = allPublicProfiles.filter(p => myFriendUids.has(p.uid));
+      document.getElementById('friends-count-pill').textContent = String(friendProfiles.length);
+
+      if (friendProfiles.length === 0) {
+        friendsContainer.innerHTML = `
+          <div class="text-xs text-zinc-600 font-medium bg-white/80 border-2 border-zinc-900 rounded-2xl p-4 text-center">
+            ${dict.no_friends_yet}
+          </div>
+        `;
+      } else {
+        friendsContainer.innerHTML = friendProfiles.map(fp => {
+          const safeName = String(fp.name || 'Aether Knight').replace(/</g, '&lt;');
+          const code = `#${(fp.friendCode || fp.uid.slice(0, 6)).toUpperCase()}`;
+          const achCount = Object.keys(fp.unlockedAchievements || {}).length;
+          return `
+            <div class="bg-white border-[3px] border-zinc-900 rounded-2xl p-3 shadow-[3px_3px_0px_#18181B] flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl border-2 border-zinc-900 bg-[#FEF3C7] flex items-center justify-center overflow-hidden shrink-0 font-bold">
+                  ${fp.avatarDataUrl ? `<img src="${fp.avatarDataUrl}" class="w-full h-full object-cover" />` : '🕹️'}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-xs sm:text-sm text-zinc-900 truncate">${safeName}</div>
+                  <div class="text-[11px] font-bold text-zinc-500">${code} • 🏆 ${achCount}/12</div>
+                </div>
+              </div>
+              <a href="./?uid=${fp.uid}" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-[11px] px-3 py-1.5 rounded-xl no-underline shrink-0">
+                ${dict.btn_inspect}
+              </a>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. All Public Players Directory (Sorted by achievement count)
+      const dirContainer = document.getElementById('players-directory-list');
+      const sortedPlayers = [...allPublicProfiles]
+        .filter(p => p.uid !== myUid)
+        .sort((a, b) => Object.keys(b.unlockedAchievements || {}).length - Object.keys(a.unlockedAchievements || {}).length);
+
+      if (sortedPlayers.length === 0) {
+        dirContainer.innerHTML = `<div class="text-xs text-zinc-500 font-bold py-6 text-center">${currentLang === 'id' ? 'Belum ada pemain lain yang tercatat.' : 'No other players recorded yet.'}</div>`;
+        return;
+      }
+
+      dirContainer.innerHTML = sortedPlayers.map(player => {
+        const safeName = String(player.name || 'Aether Knight').replace(/</g, '&lt;');
+        const code = `#${(player.friendCode || player.uid.slice(0, 6)).toUpperCase()}`;
+        const achCount = Object.keys(player.unlockedAchievements || {}).length;
+        const isFriend = myFriendUids.has(player.uid);
+
+        return `
+          <div class="bg-[#FFFDF7] border-[3px] border-zinc-900 rounded-2xl p-3.5 shadow-[4px_4px_0px_#18181B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-2xl border-[3px] border-zinc-900 bg-[#E0F2FE] flex items-center justify-center text-xl overflow-hidden shrink-0">
+                ${player.avatarDataUrl ? `<img src="${player.avatarDataUrl}" class="w-full h-full object-cover" />` : '🕹️'}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-bold text-sm sm:text-base text-zinc-900 truncate">${safeName}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-zinc-900 text-white font-display font-bold text-[10px]">${code}</span>
+                </div>
+                <div class="text-xs font-bold text-zinc-600 mt-0.5">
+                  🏆 <span class="text-[#10B981]">${achCount} / 12</span> Achievement • ⭐ Lv.${player.level || 1} • ⚔️ ${player.totalKills || 0} Kills
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="./?uid=${player.uid}" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3 py-1.5 rounded-xl no-underline">
+                ${dict.btn_inspect}
+              </a>
+              ${isFriend
+                ? `<span class="px-2.5 py-1.5 rounded-xl bg-[#DCFCE7] border-2 border-zinc-900 font-display font-bold text-[11px] text-zinc-900">${dict.badge_friend}</span>`
+                : `<button type="button" data-quick-add="${player.uid}" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">${dict.btn_add_friend}</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ------------------------------------------------------------------------
+    // QUICK ADD FRIEND & SEARCH BY CODE / NAME
+    // ------------------------------------------------------------------------
+    async function addFriendByUid(targetUid) {
+      if (!currentUser || currentUser.isAnonymous) {
+        return showToast(currentLang === 'id' ? '🔒 Silakan login di Beranda terlebih dahulu.' : '🔒 Please sign in on Home first.');
+      }
+      if (targetUid === currentUser.uid) return;
+
+      const targetProfile = allPublicProfiles.find(p => p.uid === targetUid);
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'friends', targetUid), {
+          uid: targetUid,
+          name: targetProfile?.name || 'Aether Knight',
+          friendCode: targetProfile?.friendCode || targetUid.slice(0, 6).toUpperCase(),
+          status: 'accepted',
+          addedAt: Date.now()
+        }, { merge: true });
+      } catch (_) {}
+
+      try {
+        const pairId = [currentUser.uid, targetUid].sort().join('_');
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'friendships', pairId), {
+          fromUid: currentUser.uid,
+          toUid: targetUid,
+          status: 'accepted',
+          createdAt: Date.now()
+        }, { merge: true });
+      } catch (_) {}
+
+      myFriendUids.add(targetUid);
+      myData.friendsCount = myFriendUids.size;
+      await evaluateAndSyncMyAchievements(true);
+      renderHeaderAndStats();
+      renderAchievements();
+      renderFriendsAndPlayers();
+      showToast(currentLang === 'id' ? '🤝 Teman ditambahkan! Sekarang kamu bisa melihat achievement-nya.' : '🤝 Friend added!');
+    }
+
+    document.getElementById('search-friend-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('friend-query-input').value.trim();
+      if (!raw) return;
+
+      const cleanCode = raw.replace(/^#/, '').toUpperCase();
+      const cleanName = raw.toLowerCase();
+
+      const found = allPublicProfiles.find(p =>
+        p.uid !== myData.uid && (
+          (p.friendCode && p.friendCode.toUpperCase() === cleanCode) ||
+          p.uid.toUpperCase().startsWith(cleanCode) ||
+          (p.name && p.name.toLowerCase().includes(cleanName))
+        )
+      );
+
+      if (!found) {
+        return showToast(currentLang === 'id' ? '❌ Pemain dengan kode/nama tersebut tidak ditemukan.' : '❌ Player not found.');
+      }
+
+      window.location.href = `./?uid=${found.uid}`;
+    });
+
+    document.addEventListener('click', (e) => {
+      const addBtn = e.target.closest('[data-quick-add]');
+      if (addBtn) {
+        addFriendByUid(addBtn.dataset.quickAdd);
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // TABS, FILTERS & COPY CODE
+    // ------------------------------------------------------------------------
+    const tabAch = document.getElementById('tab-btn-achievements');
+    const tabFr = document.getElementById('tab-btn-friends');
+    const viewAch = document.getElementById('view-achievements');
+    const viewFr = document.getElementById('view-friends');
+
+    tabAch.addEventListener('click', () => {
+      viewAch.classList.remove('hidden');
+      viewFr.classList.add('hidden');
+      tabAch.className = 'px-4 sm:px-5 py-2 rounded-xl bg-zinc-900 text-white font-display font-bold text-xs sm:text-sm cursor-pointer transition';
+      tabFr.className = 'px-4 sm:px-5 py-2 rounded-xl text-zinc-800 hover:bg-zinc-100 font-display font-bold text-xs sm:text-sm cursor-pointer transition';
+    });
+
+    tabFr.addEventListener('click', () => {
+      viewFr.classList.remove('hidden');
+      viewAch.classList.add('hidden');
+      tabFr.className = 'px-4 sm:px-5 py-2 rounded-xl bg-zinc-900 text-white font-display font-bold text-xs sm:text-sm cursor-pointer transition';
+      tabAch.className = 'px-4 sm:px-5 py-2 rounded-xl text-zinc-800 hover:bg-zinc-100 font-display font-bold text-xs sm:text-sm cursor-pointer transition';
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('bg-zinc-900', 'text-white');
+          b.classList.add('bg-white', 'text-zinc-800');
+        });
+        btn.classList.remove('bg-white', 'text-zinc-800');
+        btn.classList.add('bg-zinc-900', 'text-white');
+        renderAchievements();
+      });
+    });
+
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      const code = document.getElementById('display-code').textContent;
+      navigator.clipboard?.writeText(code);
+      showToast(`📋 Kode ${code} disalin!`);
+    });
+
+    document.getElementById('btn-sync-now').addEventListener('click', async () => {
+      if (!currentUser || currentUser.isAnonymous) {
+        return showToast(currentLang === 'id' ? '🔒 Login di Beranda untuk sinkronisasi cloud.' : '🔒 Sign in on Home to sync.');
+      }
+      await loadAccountFlow(currentUser, true);
+      showToast(currentLang === 'id' ? '✅ Progres & achievement berhasil disinkronkan!' : '✅ Progress & achievements synced!');
+    });
+
+    // ------------------------------------------------------------------------
+    // MAIN AUTH & DATA INITIALIZATION FLOW
+    // ------------------------------------------------------------------------
+    async function loadAccountFlow(user, notifyUnlock = false) {
+      const loggedIn = Boolean(user && !user.isAnonymous);
+
+      if (loggedIn) {
+        myData.isLoggedIn = true;
+        myData.uid = user.uid;
+        myData.friendCode = user.uid.slice(0, 6).toUpperCase();
+        myData.name = user.displayName || 'Aether Knight';
+
+        try {
+          const privSnap = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main'));
+          if (privSnap.exists()) {
+            const d = privSnap.data();
+            myData = {
+              ...myData,
+              ...d,
+              isLoggedIn: true,
+              uid: user.uid,
+              friendCode: (d.friendCode || user.uid.slice(0, 6)).toUpperCase(),
+              unlockedAchievements: d.unlockedAchievements || {}
+            };
+          }
+        } catch (err) {
+          console.warn('Read private profile:', err.message);
+        }
+      } else {
+        myData = {
+          isLoggedIn: false,
+          uid: '',
+          name: 'Tamu Petualang',
+          bio: '',
+          friendCode: 'GUEST',
+          avatarDataUrl: '',
+          level: 1,
+          xp: 0,
+          gold: 50,
+          weaponTier: 1,
+          totalKills: 0,
+          pvpWins: 0,
+          bestRush: 0,
+          friendsCount: 0,
+          unlockedAchievements: {}
+        };
+      }
+
+      await loadDirectoryAndFriends();
+
+      if (loggedIn) {
+        await evaluateAndSyncMyAchievements(notifyUnlock);
+      }
+
+      isVisitorMode = Boolean(urlUid && (!loggedIn || urlUid !== user.uid));
+
+      if (isVisitorMode) {
+        document.getElementById('guest-banner').classList.add('hidden');
+        try {
+          const pubSnap = await getDoc(doc(db, 'artifacts', appId, 'publicProfiles', urlUid));
+          if (pubSnap.exists()) {
+            const pData = pubSnap.data();
+            activeViewData = {
+              isLoggedIn: true,
+              uid: urlUid,
+              friendCode: (pData.friendCode || urlUid.slice(0, 6)).toUpperCase(),
+              name: pData.name || 'Aether Knight',
+              bio: pData.bio || '',
+              avatarDataUrl: pData.avatarDataUrl || '',
+              level: pData.level || 1,
+              gold: pData.gold ?? 50,
+              weaponTier: pData.weaponTier || 1,
+              totalKills: pData.totalKills || 0,
+              pvpWins: pData.pvpWins || 0,
+              bestRush: pData.bestRush || 0,
+              friendsCount: 1,
+              unlockedAchievements: pData.unlockedAchievements || {}
+            };
+          } else {
+            showToast(currentLang === 'id' ? '❌ Data achievement teman tidak ditemukan.' : '❌ Friend achievements not found.');
+            activeViewData = { ...myData };
+          }
+        } catch (_) {
+          activeViewData = { ...myData };
+        }
+      } else {
+        document.getElementById('guest-banner').classList.toggle('hidden', loggedIn);
+        activeViewData = { ...myData };
+      }
+
+      renderHeaderAndStats();
+      renderAchievements();
+    }
+
+    applyLang(currentLang);
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      loadAccountFlow(user, false);
+    });
+  </script>
+</body>
+</html>
