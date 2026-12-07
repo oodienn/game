@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengaturan Akun — oodienn.play</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: #FFFDF7;
+      color: #18181B;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .flat-card {
+      background-color: #FFFFFF;
+      border: 3px solid #18181B;
+      box-shadow: 6px 6px 0px #18181B;
+    }
+    .flat-card-sm {
+      background-color: #FFFFFF;
+      border: 3px solid #18181B;
+      box-shadow: 4px 4px 0px #18181B;
+    }
+    .flat-btn {
+      border: 3px solid #18181B;
+      box-shadow: 4px 4px 0px #18181B;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .flat-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #18181B;
+    }
+    .flat-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #18181B;
+    }
+    .bg-dot-grid {
+      background-image: radial-gradient(#18181B 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+    /* Custom Neo-Brutalist Toggle */
+    .nb-toggle {
+      appearance: none;
+      width: 52px;
+      height: 28px;
+      background-color: #E4E4E7;
+      border: 3px solid #18181B;
+      border-radius: 9999px;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      shrink: 0;
+    }
+    .nb-toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      background-color: #18181B;
+      border-radius: 9999px;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .nb-toggle:checked {
+      background-color: #10B981;
+    }
+    .nb-toggle:checked::after {
+      transform: translateX(24px);
+      background-color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300">
+
+  <!-- ==================== NAVBAR (/profile/settings/) ==================== -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF7]/95 backdrop-blur-sm border-b-[3px] border-zinc-900">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <a href="../../" class="flex items-center gap-2.5 no-underline shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-[#FF5E5B] border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center font-display font-bold text-white text-xl">A</div>
+        <span class="font-display font-bold text-lg sm:text-xl text-zinc-900">oodienn<span class="text-[#FF5E5B]">.play</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 font-bold text-sm text-zinc-800">
+        <a href="../../" class="hover:text-[#FF5E5B] transition" data-i18n="nav_home">Beranda</a>
+        <a href="../" class="hover:text-[#00B4D8] transition" data-i18n="nav_profile">Profil</a>
+        <a href="../achievements/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_achievements">Achievement</a>
+        <a href="./" class="text-[#FF5E5B] underline decoration-2 underline-offset-4" data-i18n="nav_settings">Pengaturan</a>
+        <a href="../../stats/" class="hover:text-[#10B981] transition" data-i18n="nav_stats">Statistik</a>
+        <a href="../../friends/" class="hover:text-[#FF5E5B] transition" data-i18n="nav_friends">Teman</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="../../aether/" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3 py-2 rounded-xl no-underline flex items-center gap-1.5">
+          <span>⚔️</span>
+          <span class="hidden sm:inline" data-i18n="nav_aether">Aetheria</span>
+        </a>
+        <div class="flex items-center bg-zinc-100 border-[3px] border-zinc-900 rounded-xl p-0.5 shadow-[3px_3px_0px_#18181B]">
+          <button id="lang-id" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer bg-zinc-900 text-white">ID</button>
+          <button id="lang-en" type="button" class="px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer text-zinc-700">EN</button>
+        </div>
+        <a href="../" class="md:hidden flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-2.5 py-2 rounded-xl no-underline" title="Profil">👤</a>
+      </div>
+    </div>
+
+    <!-- Mobile Sub-Nav -->
+    <div class="md:hidden border-t-2 border-zinc-900 bg-white px-3 py-2 flex items-center justify-around text-xs font-bold">
+      <a href="../../" class="text-zinc-700" data-i18n="nav_home">Beranda</a>
+      <a href="../" class="text-zinc-700" data-i18n="nav_profile">Profil</a>
+      <a href="../achievements/" class="text-zinc-700" data-i18n="nav_achievements">Achievement</a>
+      <a href="./" class="text-[#FF5E5B]" data-i18n="nav_settings">Pengaturan</a>
+      <a href="../../friends/" class="text-zinc-700" data-i18n="nav_friends">Teman</a>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 bg-dot-grid py-8 sm:py-10 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto space-y-6">
+
+      <!-- Breadcrumb & Page Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-bold text-zinc-500 mb-1">
+            <a href="../" class="hover:text-zinc-900 underline" data-i18n="breadcrumb_profile">Profil</a>
+            <span>/</span>
+            <span class="text-zinc-900" data-i18n="breadcrumb_settings">Pengaturan Akun</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900" data-i18n="page_title">⚙️ Pengaturan Akun</h1>
+        </div>
+
+        <a href="../" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-4 py-2.5 rounded-xl no-underline" data-i18n="btn_back_profile">
+          ← Kembali ke Profil
+        </a>
+      </div>
+
+      <!-- GUEST WARNING BANNER (When Logged Out) -->
+      <div id="guest-banner" class="hidden flat-card rounded-3xl p-5 sm:p-6 bg-[#FEF3C7] flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
+          <div class="w-12 h-12 rounded-2xl bg-white border-[3px] border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center text-2xl shrink-0">🔒</div>
+          <div>
+            <h2 class="font-display text-lg font-bold text-zinc-900" data-i18n="guest_title">Kamu Sedang dalam Mode Tamu</h2>
+            <p class="text-xs sm:text-sm text-zinc-700 font-medium mt-0.5" data-i18n="guest_desc">Login dengan Google di Beranda untuk menyimpan pengaturan profil, privasi, dan keamanan ke cloud. Pengaturan lokal tetap dapat diubah di bawah.</p>
+          </div>
+        </div>
+        <a href="../../" class="flat-btn bg-[#22D3EE] text-zinc-900 font-display font-bold text-xs sm:text-sm px-5 py-2.5 rounded-2xl no-underline shrink-0" data-i18n="guest_btn">Ke Beranda & Login</a>
+      </div>
+
+      <!-- ==================== SETTINGS LAYOUT (SIDEBAR + PANELS) ==================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Navigation Menu -->
+        <aside class="lg:col-span-4 flat-card rounded-3xl p-3 sm:p-4 bg-white space-y-1.5">
+          <button type="button" data-tab="general" class="settings-tab w-full text-left px-4 py-3 rounded-2xl bg-zinc-900 text-white font-display font-bold text-xs sm:text-sm flex items-center gap-3 cursor-pointer transition">
+            <span>👤</span>
+            <span data-i18n="tab_general">Profil & Identitas</span>
+          </button>
+          <button type="button" data-tab="privacy" class="settings-tab w-full text-left px-4 py-3 rounded-2xl text-zinc-800 hover:bg-zinc-100 font-display font-bold text-xs sm:text-sm flex items-center gap-3 cursor-pointer transition">
+            <span>🛡️</span>
+            <span data-i18n="tab_privacy">Privasi & Sosial</span>
+          </button>
+          <button type="button" data-tab="preferences" class="settings-tab w-full text-left px-4 py-3 rounded-2xl text-zinc-800 hover:bg-zinc-100 font-display font-bold text-xs sm:text-sm flex items-center gap-3 cursor-pointer transition">
+            <span>🎛️</span>
+            <span data-i18n="tab_preferences">Preferensi & Cookie</span>
+          </button>
+          <button type="button" data-tab="security" class="settings-tab w-full text-left px-4 py-3 rounded-2xl text-zinc-800 hover:bg-zinc-100 font-display font-bold text-xs sm:text-sm flex items-center gap-3 cursor-pointer transition">
+            <span>🔐</span>
+            <span data-i18n="tab_security">Keamanan & Data</span>
+          </button>
+          <div class="border-t-2 border-zinc-200 my-1.5"></div>
+          <button type="button" data-tab="danger" class="settings-tab w-full text-left px-4 py-3 rounded-2xl text-[#DC2626] hover:bg-[#FEE2E2] font-display font-bold text-xs sm:text-sm flex items-center gap-3 cursor-pointer transition">
+            <span>⚠️</span>
+            <span data-i18n="tab_danger">Zona Berbahaya</span>
+          </button>
+        </aside>
+
+        <!-- Right Content Panels -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- ==================== PANEL 1: PROFIL & IDENTITAS ==================== -->
+          <section id="panel-general" class="settings-panel flat-card rounded-3xl p-6 sm:p-7 bg-white space-y-6">
+            <div class="border-b-[3px] border-zinc-900 pb-4">
+              <h2 class="font-display text-xl font-bold text-zinc-900" data-i18n="sec_general_title">👤 Profil & Identitas Publik</h2>
+              <p class="text-xs text-zinc-600 font-medium mt-1" data-i18n="sec_general_desc">Atur bagaimana pemain dan teman lain melihat akunmu di portal oodienn.play.</p>
+            </div>
+
+            <!-- Avatar Control -->
+            <div class="flex flex-col sm:flex-row items-center gap-5 bg-[#FFFDF7] p-4 rounded-2xl border-[3px] border-zinc-900">
+              <div class="w-20 h-20 rounded-2xl border-[3px] border-zinc-900 bg-[#E0F2FE] flex items-center justify-center text-3xl overflow-hidden shadow-[3px_3px_0px_#18181B] shrink-0">
+                <img id="avatar-preview" class="hidden w-full h-full object-cover" alt="Avatar" />
+                <span id="avatar-fallback">🕹️</span>
+              </div>
+              <div class="space-y-2 text-center sm:text-left flex-1">
+                <div class="font-display font-bold text-sm text-zinc-900" data-i18n="avatar_heading">Foto Profil Akun</div>
+                <p class="text-xs text-zinc-600 font-medium" data-i18n="avatar_hint">Format JPG/PNG, otomatis dikompresi ke 200×200px agar ringan.</p>
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                  <label class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
+                    <span data-i18n="btn_upload_avatar">📷 Unggah Foto Baru</span>
+                    <input id="input-avatar" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="btn-remove-avatar" type="button" class="flat-btn bg-white text-zinc-800 font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="btn_remove_avatar">
+                    🗑️ Hapus Foto
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <form id="form-general" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-zinc-600 mb-1.5" data-i18n="label_display_name">Nama Tampilan</label>
+                  <input id="input-name" type="text" maxlength="24" required placeholder="Aether Knight" class="w-full px-4 py-3 rounded-2xl border-[3px] border-zinc-900 font-bold text-sm focus:outline-none focus:bg-[#FEF3C7]/40" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-zinc-600 mb-1.5" data-i18n="label_fav_game">Game Favorit / Gelar</label>
+                  <select id="input-fav-game" class="w-full px-4 py-3 rounded-2xl border-[3px] border-zinc-900 bg-white font-bold text-sm focus:outline-none focus:bg-[#FEF3C7]/40">
+                    <option value="Aetheria RPG">⚔️ Aetheria RPG</option>
+                    <option value="Street Brawl 3D">🥊 Street Brawl 3D</option>
+                    <option value="Crystal Rush">💎 Crystal Rush</option>
+                    <option value="Portal Explorer">🕹️ Portal Explorer</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-bold uppercase text-zinc-600" data-i18n="label_bio">Bio Singkat</label>
+                  <span id="bio-counter" class="text-[11px] font-bold text-zinc-500">0 / 140</span>
+                </div>
+                <textarea id="input-bio" rows="3" maxlength="140" placeholder="Tulis status atau deskripsi singkat..." class="w-full px-4 py-3 rounded-2xl border-[3px] border-zinc-900 font-medium text-sm resize-none focus:outline-none focus:bg-[#FEF3C7]/40"></textarea>
+              </div>
+
+              <!-- Read-only Account IDs -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="p-3 rounded-2xl bg-zinc-100 border-2 border-zinc-900 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[10px] font-extrabold uppercase text-zinc-500" data-i18n="label_friend_code">Kode Teman</div>
+                    <div id="readonly-friend-code" class="font-display font-bold text-sm text-zinc-900">#------</div>
+                  </div>
+                  <button type="button" data-copy-target="readonly-friend-code" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl cursor-pointer">📋</button>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-zinc-100 border-2 border-zinc-900 flex items-center justify-between gap-2 min-w-0">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-extrabold uppercase text-zinc-500">User ID (UID)</div>
+                    <div id="readonly-uid" class="font-display font-bold text-xs text-zinc-700 truncate">-</div>
+                  </div>
+                  <button type="button" data-copy-target="readonly-uid" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl cursor-pointer shrink-0">📋</button>
+                </div>
+              </div>
+
+              <button type="submit" class="flat-btn w-full py-3.5 rounded-2xl bg-[#10B981] text-white font-display font-bold text-sm cursor-pointer" data-i18n="btn_save_general">
+                💾 Simpan Perubahan Profil
+              </button>
+            </form>
+          </section>
+
+          <!-- ==================== PANEL 2: PRIVASI & SOSIAL ==================== -->
+          <section id="panel-privacy" class="settings-panel hidden flat-card rounded-3xl p-6 sm:p-7 bg-white space-y-6">
+            <div class="border-b-[3px] border-zinc-900 pb-4">
+              <h2 class="font-display text-xl font-bold text-zinc-900" data-i18n="sec_privacy_title">🛡️ Privasi & Interaksi Sosial</h2>
+              <p class="text-xs text-zinc-600 font-medium mt-1" data-i18n="sec_privacy_desc">Kontrol siapa saja yang bisa melihat profil, statistik, dan menambahkanmu sebagai teman.</p>
+            </div>
+
+            <form id="form-privacy" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-zinc-600 mb-1.5" data-i18n="label_profile_visibility">Visibilitas Profil Publik</label>
+                <select id="select-visibility" class="w-full px-4 py-3 rounded-2xl border-[3px] border-zinc-900 bg-white font-bold text-sm focus:outline-none">
+                  <option value="public" data-i18n="vis_public">🌍 Publik — Semua pemain dapat mencari & melihat profilku</option>
+                  <option value="friends" data-i18n="vis_friends">👥 Hanya Teman — Hanya teman terhubung yang melihat detail</option>
+                  <option value="private" data-i18n="vis_private">🔒 Privat — Sembunyikan dari papan peringkat publik</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-zinc-600 mb-1.5" data-i18n="label_friend_req">Izin Pertemanan</label>
+                <select id="select-friend-req" class="w-full px-4 py-3 rounded-2xl border-[3px] border-zinc-900 bg-white font-bold text-sm focus:outline-none">
+                  <option value="everyone" data-i18n="freq_all">🤝 Semua Orang (via Nama atau #Kode Teman)</option>
+                  <option value="code_only" data-i18n="freq_code">🔑 Hanya via #Kode Teman 6-Digit</option>
+                  <option value="off" data-i18n="freq_off">🚫 Nonaktifkan Permintaan Teman Baru</option>
+                </select>
+              </div>
+
+              <!-- Toggles -->
+              <div class="space-y-3 pt-1">
+                <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#FFFDF7] border-[3px] border-zinc-900 cursor-pointer">
+                  <div>
+                    <div class="font-display font-bold text-sm text-zinc-900" data-i18n="priv_show_ach_title">Tampilkan Koleksi Achievement</div>
+                    <div class="text-xs text-zinc-600 font-medium" data-i18n="priv_show_ach_desc">Izinkan teman mengintip lencana di /profile/achievements.</div>
+                  </div>
+                  <input id="toggle-show-ach" type="checkbox" checked class="nb-toggle" />
+                </label>
+
+                <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#FFFDF7] border-[3px] border-zinc-900 cursor-pointer">
+                  <div>
+                    <div class="font-display font-bold text-sm text-zinc-900" data-i18n="priv_show_stats_title">Tampilkan Statistik Pertandingan</div>
+                    <div class="text-xs text-zinc-600 font-medium" data-i18n="priv_show_stats_desc">Tampilkan skor PvP, Crystal Rush, dan level Aetheria.</div>
+                  </div>
+                  <input id="toggle-show-stats" type="checkbox" checked class="nb-toggle" />
+                </label>
+
+                <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#FFFDF7] border-[3px] border-zinc-900 cursor-pointer">
+                  <div>
+                    <div class="font-display font-bold text-sm text-zinc-900" data-i18n="priv_show_friends_title">Tampilkan Daftar Teman di Profil</div>
+                    <div class="text-xs text-zinc-600 font-medium" data-i18n="priv_show_friends_desc">Perlihatkan jumlah & daftar teman saat orang lain mengunjungi profilmu.</div>
+                  </div>
+                  <input id="toggle-show-friends" type="checkbox" checked class="nb-toggle" />
+                </label>
+              </div>
+
+              <button type="submit" class="flat-btn w-full py-3.5 rounded-2xl bg-[#22D3EE] text-zinc-900 font-display font-bold text-sm cursor-pointer" data-i18n="btn_save_privacy">
+                🛡️ Simpan Pengaturan Privasi
+              </button>
+            </form>
+          </section>
+
+          <!-- ==================== PANEL 3: PREFERENSI & COOKIE ==================== -->
+          <section id="panel-preferences" class="settings-panel hidden flat-card rounded-3xl p-6 sm:p-7 bg-white space-y-6">
+            <div class="border-b-[3px] border-zinc-900 pb-4">
+              <h2 class="font-display text-xl font-bold text-zinc-900" data-i18n="sec_pref_title">🎛️ Preferensi Portal & Penyimpanan Browser</h2>
+              <p class="text-xs text-zinc-600 font-medium mt-1" data-i18n="sec_pref_desc">Pengaturan tampilan, bahasa, notifikasi, serta izin penyimpanan lokal & cookie.</p>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Language Switcher Card -->
+              <div class="p-4 rounded-2xl bg-[#FFFDF7] border-[3px] border-zinc-900 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="font-display font-bold text-sm text-zinc-900" data-i18n="pref_lang_title">🌐 Bahasa Antarmuka Portal</div>
+                  <div class="text-xs text-zinc-600 font-medium" data-i18n="pref_lang_desc">Berlaku di seluruh halaman oodienn.play.</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="pref-btn-id" class="flat-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs cursor-pointer bg-zinc-900 text-white">🇮🇩 Indonesia</button>
+                  <button type="button" id="pref-btn-en" class="flat-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs cursor-pointer bg-white text-zinc-900">🇺🇸 English</button>
+                </div>
+              </div>
+
+              <!-- Notification Toast Toggle -->
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#FFFDF7] border-[3px] border-zinc-900 cursor-pointer">
+                <div>
+                  <div class="font-display font-bold text-sm text-zinc-900" data-i18n="pref_toast_title">🔔 Notifikasi Pop-up & Achievement</div>
+                  <div class="text-xs text-zinc-600 font-medium" data-i18n="pref_toast_desc">Tampilkan pemberitahuan saat berhasil menyimpan data atau membuka achievement.</div>
+                </div>
+                <input id="toggle-toasts" type="checkbox" checked class="nb-toggle" />
+              </label>
+
+              <!-- Sound Effects Toggle -->
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#FFFDF7] border-[3px] border-zinc-900 cursor-pointer">
+                <div>
+                  <div class="font-display font-bold text-sm text-zinc-900" data-i18n="pref_sfx_title">🔊 Efek Suara Mini-Game & UI</div>
+                  <div class="text-xs text-zinc-600 font-medium" data-i18n="pref_sfx_desc">Aktifkan efek suara bawaan saat bermain di browser.</div>
+                </div>
+                <input id="toggle-sfx" type="checkbox" checked class="nb-toggle" />
+              </label>
+
+              <!-- Cookie Consent Management -->
+              <div class="p-4 rounded-2xl bg-[#FEF3C7] border-[3px] border-zinc-900 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-display font-bold text-sm text-zinc-900" data-i18n="pref_cookie_title">🍪 Status Cookie & Penyimpanan Lokal</div>
+                  <span id="cookie-status-badge" class="px-2.5 py-0.5 rounded-lg bg-white border-2 border-zinc-900 font-display font-bold text-xs">Accepted</span>
+                </div>
+                <p class="text-xs text-zinc-700 font-medium leading-relaxed" data-i18n="pref_cookie_desc">
+                  Digunakan untuk mempertahankan sesi login Google/Firebase, preferensi bahasa, dan rekor skor offline.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btn-cookie-set-accept" type="button" class="flat-btn bg-[#10B981] text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="btn_accept_cookies">
+                    ✅ Terima Semua Cookie
+                  </button>
+                  <button id="btn-cookie-set-decline" type="button" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer" data-i18n="btn_essential_cookies">
+                    Esensial Saja (Tolak)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== PANEL 4: KEAMANAN & DATA ==================== -->
+          <section id="panel-security" class="settings-panel hidden flat-card rounded-3xl p-6 sm:p-7 bg-white space-y-6">
+            <div class="border-b-[3px] border-zinc-900 pb-4">
+              <h2 class="font-display text-xl font-bold text-zinc-900" data-i18n="sec_security_title">🔐 Keamanan Akun & Ekspor Data</h2>
+              <p class="text-xs text-zinc-600 font-medium mt-1" data-i18n="sec_security_desc">Kelola metode login Google yang terhubung dan unduh salinan data akunmu.</p>
+            </div>
+
+            <!-- Connected Google Account Box -->
+            <div class="p-4 rounded-2xl bg-[#E0F2FE] border-[3px] border-zinc-900 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-xl bg-white border-2 border-zinc-900 flex items-center justify-center text-xl font-bold shrink-0">G</div>
+                  <div class="min-w-0">
+                    <div class="font-display font-bold text-sm text-zinc-900" data-i18n="sec_google_provider">Google Sign-In (Firebase Auth)</div>
+                    <div id="sec-user-email" class="text-xs font-bold text-zinc-700 truncate">Belum login</div>
+                  </div>
+                </div>
+                <span id="sec-auth-badge" class="px-2.5 py-1 rounded-xl bg-white border-2 border-zinc-900 font-display font-bold text-xs shrink-0">
+                  Offline
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold text-zinc-700 bg-white/80 p-3 rounded-xl border-2 border-zinc-900">
+                <div><span class="text-zinc-500" data-i18n="sec_created">Dibuat:</span> <span id="sec-created-at">-</span></div>
+                <div><span class="text-zinc-500" data-i18n="sec_last_login">Login Terakhir:</span> <span id="sec-last-signin">-</span></div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button id="btn-reauth-google" type="button" class="flat-btn bg-white text-zinc-900 font-display font-bold text-xs px-4 py-2 rounded-xl cursor-pointer" data-i18n="btn_reauth">
+                  🔄 Verifikasi Ulang Akun Google
+                </button>
+                <button id="btn-signout-all" type="button" class="flat-btn bg-zinc-900 text-white font-display font-bold text-xs px-4 py-2 rounded-xl cursor-pointer" data-i18n="btn_signout">
+                  🚪 Keluar dari Perangkat Ini
+                </button>
+              </div>
+            </div>
+
+            <!-- Export Account JSON -->
+            <div class="p-4 rounded-2xl bg-[#FFFDF7] border-[3px] border-zinc-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="font-display font-bold text-sm text-zinc-900" data-i18n="sec_export_title">📦 Unduh Salinan Data Akun (JSON)</div>
+                <p class="text-xs text-zinc-600 font-medium mt-0.5" data-i18n="sec_export_desc">
+                  Ekspor profil, statistik Aetheria, daftar achievement, dan daftar teman dalam satu berkas JSON.
+                </p>
+              </div>
+              <button id="btn-export-data" type="button" class="flat-btn bg-[#FFD166] text-zinc-900 font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer shrink-0" data-i18n="btn_export">
+                ⬇️ Ekspor JSON
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== PANEL 5: ZONA BERBAHAYA ==================== -->
+          <section id="panel-danger" class="settings-panel hidden flat-card rounded-3xl p-6 sm:p-7 bg-[#FEF2F2] space-y-5">
+            <div class="border-b-[3px] border-zinc-900 pb-4">
+              <h2 class="font-display text-xl font-bold text-[#DC2626]" data-i18n="sec_danger_title">⚠️ Zona Berbahaya</h2>
+              <p class="text-xs text-zinc-700 font-medium mt-1" data-i18n="sec_danger_desc">Tindakan di bawah ini bersifat permanen dan tidak dapat dibatalkan.</p>
+            </div>
+
+            <!-- Reset Mini-game / Local Cache -->
+            <div class="p-4 rounded-2xl bg-white border-[3px] border-zinc-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="font-display font-bold text-sm text-zinc-900" data-i18n="danger_reset_title">🧹 Bersihkan Cache Lokal & Rekor Offline</div>
+                <p class="text-xs text-zinc-600 font-medium mt-0.5" data-i18n="danger_reset_desc">
+                  Menghapus penyimpanan sementara browser (tidak menghapus akun cloud Google-mu).
+                </p>
+              </div>
+              <button id="btn-clear-cache" type="button" class="flat-btn bg-[#FEF3C7] text-zinc-900 font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer shrink-0" data-i18n="btn_clear_cache">
+                Reset Cache Lokal
+              </button>
+            </div>
+
+            <!-- Permanent Delete Account -->
+            <div class="p-4 rounded-2xl bg-white border-[3px] border-[#DC2626] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="font-display font-bold text-sm text-[#DC2626]" data-i18n="danger_delete_title">🗑️ Hapus Akun & Data Cloud Permanen</div>
+                <p class="text-xs text-zinc-600 font-medium mt-0.5" data-i18n="danger_delete_desc">
+                  Menghapus profil publik, progres game, achievement, dan akun autentikasi secara permanen.
+                </p>
+              </div>
+              <button id="btn-open-delete-modal" type="button" class="flat-btn bg-[#EF4444] text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer shrink-0" data-i18n="btn_delete_account">
+                Hapus Akun
+              </button>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==================== DELETE ACCOUNT CONFIRMATION MODAL ==================== -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-zinc-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="flat-card rounded-3xl p-6 bg-white max-w-md w-full space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#FEE2E2] border-[3px] border-zinc-900 flex items-center justify-center text-2xl shrink-0">⚠️</div>
+        <h3 class="font-display text-xl font-bold text-zinc-900" data-i18n="modal_del_title">Konfirmasi Hapus Akun</h3>
+      </div>
+      <p class="text-xs sm:text-sm text-zinc-700 font-medium leading-relaxed" data-i18n="modal_del_desc">
+        Seluruh data profil, level Aetheria, achievement, dan daftar teman akan dihapus permanen. Ketik <strong>HAPUS</strong> di bawah untuk melanjutkan:
+      </p>
+      <input id="input-confirm-delete" type="text" placeholder="Ketik HAPUS..." class="w-full px-4 py-2.5 rounded-xl border-[3px] border-zinc-900 font-display font-bold text-sm uppercase focus:outline-none focus:bg-[#FEE2E2]/40" />
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-cancel-delete" type="button" class="flat-btn bg-zinc-100 text-zinc-900 font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer" data-i18n="btn_cancel">Batal</button>
+        <button id="btn-confirm-delete" type="button" class="flat-btn bg-[#EF4444] text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer" data-i18n="btn_confirm_del">Ya, Hapus Permanen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-zinc-900 text-white border-[3px] border-[#FFD166] shadow-[5px_5px_0px_#18181B] font-bold text-xs sm:text-sm text-center max-w-[90vw]"></div>
+
+  <!-- ==================== FIREBASE & SETTINGS ENGINE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      updateProfile,
+      signOut,
+      deleteUser,
+      GoogleAuthProvider,
+      reauthenticateWithPopup
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ------------------------------------------------------------------------
+    // BILINGUAL DICTIONARY (ID / EN)
+    // ------------------------------------------------------------------------
+    const translations = {
+      id: {
+        nav_home: 'Beranda', nav_profile: 'Profil', nav_achievements: 'Achievement', nav_settings: 'Pengaturan', nav_stats: 'Statistik', nav_friends: 'Teman', nav_aether: 'Aetheria',
+        breadcrumb_profile: 'Profil', breadcrumb_settings: 'Pengaturan Akun',
+        page_title: '⚙️ Pengaturan Akun', btn_back_profile: '← Kembali ke Profil',
+        guest_title: 'Kamu Sedang dalam Mode Tamu',
+        guest_desc: 'Login dengan Google di Beranda untuk menyimpan pengaturan profil, privasi, dan keamanan ke cloud. Pengaturan lokal tetap dapat diubah di bawah.',
+        guest_btn: 'Ke Beranda & Login',
+        tab_general: 'Profil & Identitas', tab_privacy: 'Privasi & Sosial', tab_preferences: 'Preferensi & Cookie', tab_security: 'Keamanan & Data', tab_danger: 'Zona Berbahaya',
+        sec_general_title: '👤 Profil & Identitas Publik',
+        sec_general_desc: 'Atur bagaimana pemain dan teman lain melihat akunmu di portal oodienn.play.',
+        avatar_heading: 'Foto Profil Akun',
+        avatar_hint: 'Format JPG/PNG, otomatis dikompresi ke 200×200px agar ringan.',
+        btn_upload_avatar: '📷 Unggah Foto Baru', btn_remove_avatar: '🗑️ Hapus Foto',
+        label_display_name: 'Nama Tampilan', label_fav_game: 'Game Favorit / Gelar', label_bio: 'Bio Singkat', label_friend_code: 'Kode Teman',
+        btn_save_general: '💾 Simpan Perubahan Profil',
+        sec_privacy_title: '🛡️ Privasi & Interaksi Sosial',
+        sec_privacy_desc: 'Kontrol siapa saja yang bisa melihat profil, statistik, dan menambahkanmu sebagai teman.',
+        label_profile_visibility: 'Visibilitas Profil Publik',
+        vis_public: '🌍 Publik — Semua pemain dapat mencari & melihat profilku',
+        vis_friends: '👥 Hanya Teman — Hanya teman terhubung yang melihat detail',
+        vis_private: '🔒 Privat — Sembunyikan dari papan peringkat publik',
+        label_friend_req: 'Izin Pertemanan',
+        freq_all: '🤝 Semua Orang (via Nama atau #Kode Teman)',
+        freq_code: '🔑 Hanya via #Kode Teman 6-Digit',
+        freq_off: '🚫 Nonaktifkan Permintaan Teman Baru',
+        priv_show_ach_title: 'Tampilkan Koleksi Achievement',
+        priv_show_ach_desc: 'Izinkan teman mengintip lencana di /profile/achievements.',
+        priv_show_stats_title: 'Tampilkan Statistik Pertandingan',
+        priv_show_stats_desc: 'Tampilkan skor PvP, Crystal Rush, dan level Aetheria.',
+        priv_show_friends_title: 'Tampilkan Daftar Teman di Profil',
+        priv_show_friends_desc: 'Perlihatkan jumlah & daftar teman saat orang lain mengunjungi profilmu.',
+        btn_save_privacy: '🛡️ Simpan Pengaturan Privasi',
+        sec_pref_title: '🎛️ Preferensi Portal & Penyimpanan Browser',
+        sec_pref_desc: 'Pengaturan tampilan, bahasa, notifikasi, serta izin penyimpanan lokal & cookie.',
+        pref_lang_title: '🌐 Bahasa Antarmuka Portal', pref_lang_desc: 'Berlaku di seluruh halaman oodienn.play.',
+        pref_toast_title: '🔔 Notifikasi Pop-up & Achievement', pref_toast_desc: 'Tampilkan pemberitahuan saat berhasil menyimpan data atau membuka achievement.',
+        pref_sfx_title: '🔊 Efek Suara Mini-Game & UI', pref_sfx_desc: 'Aktifkan efek suara bawaan saat bermain di browser.',
+        pref_cookie_title: '🍪 Status Cookie & Penyimpanan Lokal',
+        pref_cookie_desc: 'Digunakan untuk mempertahankan sesi login Google/Firebase, preferensi bahasa, dan rekor skor offline.',
+        btn_accept_cookies: '✅ Terima Semua Cookie', btn_essential_cookies: 'Esensial Saja (Tolak)',
+        sec_security_title: '🔐 Keamanan Akun & Ekspor Data',
+        sec_security_desc: 'Kelola metode login Google yang terhubung dan unduh salinan data akunmu.',
+        sec_google_provider: 'Google Sign-In (Firebase Auth)',
+        sec_created: 'Dibuat:', sec_last_login: 'Login Terakhir:',
+        btn_reauth: '🔄 Verifikasi Ulang Akun Google', btn_signout: '🚪 Keluar dari Perangkat Ini',
+        sec_export_title: '📦 Unduh Salinan Data Akun (JSON)',
+        sec_export_desc: 'Ekspor profil, statistik Aetheria, daftar achievement, dan daftar teman dalam satu berkas JSON.',
+        btn_export: '⬇️ Ekspor JSON',
+        sec_danger_title: '⚠️ Zona Berbahaya',
+        sec_danger_desc: 'Tindakan di bawah ini bersifat permanen dan tidak dapat dibatalkan.',
+        danger_reset_title: '🧹 Bersihkan Cache Lokal & Rekor Offline',
+        danger_reset_desc: 'Menghapus penyimpanan sementara browser (tidak menghapus akun cloud Google-mu).',
+        btn_clear_cache: 'Reset Cache Lokal',
+        danger_delete_title: '🗑️ Hapus Akun & Data Cloud Permanen',
+        danger_delete_desc: 'Menghapus profil publik, progres game, achievement, dan akun autentikasi secara permanen.',
+        btn_delete_account: 'Hapus Akun',
+        modal_del_title: 'Konfirmasi Hapus Akun',
+        modal_del_desc: 'Seluruh data profil, level Aetheria, achievement, dan daftar teman akan dihapus permanen. Ketik HAPUS di bawah untuk melanjutkan:',
+        btn_cancel: 'Batal', btn_confirm_del: 'Ya, Hapus Permanen'
+      },
+      en: {
+        nav_home: 'Home', nav_profile: 'Profile', nav_achievements: 'Achievements', nav_settings: 'Settings', nav_stats: 'Stats', nav_friends: 'Friends', nav_aether: 'Aetheria',
+        breadcrumb_profile: 'Profile', breadcrumb_settings: 'Account Settings',
+        page_title: '⚙️ Account Settings', btn_back_profile: '← Back to Profile',
+        guest_title: 'You Are in Guest Mode',
+        guest_desc: 'Sign in with Google on the Home page to save profile, privacy, and security settings to the cloud. Local preferences can still be changed below.',
+        guest_btn: 'Go to Home & Sign In',
+        tab_general: 'Profile & Identity', tab_privacy: 'Privacy & Social', tab_preferences: 'Preferences & Cookies', tab_security: 'Security & Data', tab_danger: 'Danger Zone',
+        sec_general_title: '👤 Public Profile & Identity',
+        sec_general_desc: 'Customize how other players and friends see your account across oodienn.play.',
+        avatar_heading: 'Account Avatar',
+        avatar_hint: 'JPG/PNG format, automatically compressed to 200×200px.',
+        btn_upload_avatar: '📷 Upload New Photo', btn_remove_avatar: '🗑️ Remove Photo',
+        label_display_name: 'Display Name', label_fav_game: 'Favorite Game / Title', label_bio: 'Short Bio', label_friend_code: 'Friend Code',
+        btn_save_general: '💾 Save Profile Changes',
+        sec_privacy_title: '🛡️ Privacy & Social Interactions',
+        sec_privacy_desc: 'Control who can view your profile, stats, and send you friend requests.',
+        label_profile_visibility: 'Public Profile Visibility',
+        vis_public: '🌍 Public — Anyone can search & view my profile',
+        vis_friends: '👥 Friends Only — Only connected friends see details',
+        vis_private: '🔒 Private — Hide from public player directories',
+        label_friend_req: 'Friend Request Permissions',
+        freq_all: '🤝 Everyone (via Name or #Friend Code)',
+        freq_code: '🔑 Only via 6-Digit #Friend Code',
+        freq_off: '🚫 Disable New Friend Requests',
+        priv_show_ach_title: 'Show Achievement Showcase',
+        priv_show_ach_desc: 'Allow friends to inspect badges at /profile/achievements.',
+        priv_show_stats_title: 'Show Match & RPG Stats',
+        priv_show_stats_desc: 'Display PvP wins, Crystal Rush score, and Aetheria level.',
+        priv_show_friends_title: 'Show Friends List on Profile',
+        priv_show_friends_desc: 'Display friend count and list when others visit your profile.',
+        btn_save_privacy: '🛡️ Save Privacy Settings',
+        sec_pref_title: '🎛️ Portal Preferences & Browser Storage',
+        sec_pref_desc: 'Display language, notifications, and local storage / cookie permissions.',
+        pref_lang_title: '🌐 Interface Language', pref_lang_desc: 'Applies across all oodienn.play pages.',
+        pref_toast_title: '🔔 Pop-up & Achievement Toasts', pref_toast_desc: 'Show notifications when saving settings or unlocking achievements.',
+        pref_sfx_title: '🔊 Mini-Game & UI Sound Effects', pref_sfx_desc: 'Enable built-in browser sound effects while playing.',
+        pref_cookie_title: '🍪 Cookie & Local Storage Status',
+        pref_cookie_desc: 'Used to keep your Google/Firebase session, language preference, and offline high scores.',
+        btn_accept_cookies: '✅ Accept All Cookies', btn_essential_cookies: 'Essential Only (Decline)',
+        sec_security_title: '🔐 Account Security & Data Export',
+        sec_security_desc: 'Manage your connected Google login and download a copy of your account data.',
+        sec_google_provider: 'Google Sign-In (Firebase Auth)',
+        sec_created: 'Created:', sec_last_login: 'Last Sign-In:',
+        btn_reauth: '🔄 Re-verify Google Account', btn_signout: '🚪 Sign Out on This Device',
+        sec_export_title: '📦 Download Account Data Copy (JSON)',
+        sec_export_desc: 'Export your profile, Aetheria stats, unlocked achievements, and friends list in a single JSON file.',
+        btn_export: '⬇️ Export JSON',
+        sec_danger_title: '⚠️ Danger Zone',
+        sec_danger_desc: 'Actions below are permanent and cannot be undone.',
+        danger_reset_title: '🧹 Clear Local Cache & Offline Scores',
+        danger_reset_desc: 'Clears temporary browser storage (does not delete your Google cloud account).',
+        btn_clear_cache: 'Reset Local Cache',
+        danger_delete_title: '🗑️ Permanently Delete Account & Cloud Data',
+        danger_delete_desc: 'Permanently deletes your public profile, game progress, achievements, and auth account.',
+        btn_delete_account: 'Delete Account',
+        modal_del_title: 'Confirm Account Deletion',
+        modal_del_desc: 'All profile data, Aetheria levels, achievements, and friends will be permanently deleted. Type HAPUS below to proceed:',
+        btn_cancel: 'Cancel', btn_confirm_del: 'Yes, Delete Permanently'
+      }
+    };
+
+    let currentLang = localStorage.getItem('oodienn_lang') || 'id';
+    function applyLang(lang) {
+      currentLang = translations[lang] ? lang : 'id';
+      localStorage.setItem('oodienn_lang', currentLang);
+      const dict = translations[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById('lang-id').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'id' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+      document.getElementById('lang-en').className = `px-2 py-1 rounded-lg font-display font-bold text-xs cursor-pointer ${currentLang === 'en' ? 'bg-zinc-900 text-white' : 'text-zinc-700'}`;
+      document.getElementById('pref-btn-id').className = `flat-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs cursor-pointer ${currentLang === 'id' ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-900'}`;
+      document.getElementById('pref-btn-en').className = `flat-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs cursor-pointer ${currentLang === 'en' ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-900'}`;
+    }
+
+    document.getElementById('lang-id').addEventListener('click', () => applyLang('id'));
+    document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
+    document.getElementById('pref-btn-id').addEventListener('click', () => { applyLang('id'); showToast('🇮🇩 Bahasa diubah ke Indonesia'); });
+    document.getElementById('pref-btn-en').addEventListener('click', () => { applyLang('en'); showToast('🇺🇸 Language switched to English'); });
+
+    // ------------------------------------------------------------------------
+    // FIREBASE INIT
+    // ------------------------------------------------------------------------
+    const firebaseConfig = {
+      apiKey: "AIzaSyDPsDBvQbRxdkSJvraD3oiU76XBInXZuKU",
+      authDomain: "aetheria-4a824.firebaseapp.com",
+      projectId: "aetheria-4a824",
+      storageBucket: "aetheria-4a824.firebasestorage.app",
+      messagingSenderId: "446418389094",
+      appId: "1:446418389094:web:d167915d258facbbbac5a7"
+    };
+    const appId = 'aetheria-web-portal';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let currentAvatarDataUrl = '';
+    let cachedProfileData = {};
+    let toastTimer;
+
+    function showToast(msg, force = false) {
+      const toastsEnabled = localStorage.getItem('oodienn_toasts') !== 'false';
+      if (!toastsEnabled && !force) return;
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // ------------------------------------------------------------------------
+    // TAB NAVIGATION
+    // ------------------------------------------------------------------------
+    document.querySelectorAll('.settings-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.settings-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`panel-${target}`).classList.remove('hidden');
+
+        document.querySelectorAll('.settings-tab').forEach(b => {
+          const isDanger = b.dataset.tab === 'danger';
+          b.className = isDanger
+            ? 'settings-tab w-full text-left px-4 py-3 rounded-2xl text-[#DC2626] hover:bg-[#FEE2E2] font-display font-bold text-xs sm:text-sm flex items-center gap-3 cursor-pointer transition'
+            : 'settings-tab w-full text-left px-4 py-3 rounded-2xl text-zinc-800 hover:bg-zinc-100 font-display font-bold text-xs sm:text-sm flex items-center gap-3 cursor-pointer transition';
+        });
+
+        btn.className = btn.dataset.tab === 'danger'
+          ? 'settings-tab w-full text-left px-4 py-3 rounded-2xl bg-[#DC2626] text-white font-display font-bold text-xs sm:text-sm flex items-center gap-3 cursor-pointer transition'
+          : 'settings-tab w-full text-left px-4 py-3 rounded-2xl bg-zinc-900 text-white font-display font-bold text-xs sm:text-sm flex items-center gap-3 cursor-pointer transition';
+      });
+    });
+
+    // ------------------------------------------------------------------------
+    // LOCAL PREFERENCES & COOKIE CONTROLS
+    // ------------------------------------------------------------------------
+    const toggleToasts = document.getElementById('toggle-toasts');
+    const toggleSfx = document.getElementById('toggle-sfx');
+    toggleToasts.checked = localStorage.getItem('oodienn_toasts') !== 'false';
+    toggleSfx.checked = localStorage.getItem('oodienn_sfx') !== 'false';
+
+    toggleToasts.addEventListener('change', () => {
+      localStorage.setItem('oodienn_toasts', String(toggleToasts.checked));
+      showToast(toggleToasts.checked ? '🔔 Notifikasi aktif' : '🔕 Notifikasi dimatikan', true);
+    });
+
+    toggleSfx.addEventListener('change', () => {
+      localStorage.setItem('oodienn_sfx', String(toggleSfx.checked));
+      showToast(toggleSfx.checked ? '🔊 Efek suara aktif' : '🔇 Efek suara dimatikan');
+    });
+
+    function refreshCookieBadge() {
+      const status = localStorage.getItem('oodienn_cookie_consent') || 'belum diatur';
+      const badge = document.getElementById('cookie-status-badge');
+      badge.textContent = status === 'accepted' ? '✅ Accepted' : status === 'declined' ? '⚠️ Essential Only' : 'Default';
+    }
+    refreshCookieBadge();
+
+    document.getElementById('btn-cookie-set-accept').addEventListener('click', () => {
+      localStorage.setItem('oodienn_cookie_consent', 'accepted');
+      refreshCookieBadge();
+      showToast('✅ Semua cookie & penyimpanan lokal diterima.');
+    });
+
+    document.getElementById('btn-cookie-set-decline').addEventListener('click', () => {
+      localStorage.setItem('oodienn_cookie_consent', 'declined');
+      refreshCookieBadge();
+      showToast('🍪 Diatur ke penyimpanan esensial saja.');
+    });
+
+    // ------------------------------------------------------------------------
+    // AVATAR UPLOAD / REMOVE & BIO COUNTER
+    // ------------------------------------------------------------------------
+    const inputBio = document.getElementById('input-bio');
+    const bioCounter = document.getElementById('bio-counter');
+    function updateBioCounter() {
+      bioCounter.textContent = `${inputBio.value.length} / 140`;
+    }
+    inputBio.addEventListener('input', updateBioCounter);
+
+    function setAvatarUI(dataUrl) {
+      currentAvatarDataUrl = dataUrl || '';
+      const img = document.getElementById('avatar-preview');
+      const fb = document.getElementById('avatar-fallback');
+      if (currentAvatarDataUrl) {
+        img.src = currentAvatarDataUrl;
+        img.classList.remove('hidden');
+        fb.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        fb.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('input-avatar').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 200;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const min = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
+          setAvatarUI(canvas.toDataURL('image/jpeg', 0.8));
+          showToast('📷 Foto siap! Klik "Simpan Perubahan Profil" untuk mengunggah.');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-remove-avatar').addEventListener('click', () => {
+      setAvatarUI('');
+      showToast('🗑️ Foto profil dikosongkan. Jangan lupa klik Simpan.');
+    });
+
+    // Copy Friend Code / UID
+    document.querySelectorAll('[data-copy-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = document.getElementById(btn.dataset.copyTarget)?.textContent?.trim();
+        if (text && text !== '-') {
+          navigator.clipboard?.writeText(text);
+          showToast(`📋 Disalin: ${text}`);
+        }
+      });
+    });
+
+    // ------------------------------------------------------------------------
+    // SAVE GENERAL PROFILE SETTINGS
+    // ------------------------------------------------------------------------
+    document.getElementById('form-general').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || currentUser.isAnonymous) {
+        return showToast('🔒 Silakan login di Beranda terlebih dahulu.', true);
+      }
+      const name = document.getElementById('input-name').value.trim() || 'Aether Knight';
+      const bio = inputBio.value.trim();
+      const favoriteGame = document.getElementById('input-fav-game').value;
+      const friendCode = (cachedProfileData.friendCode || currentUser.uid.slice(0, 6)).toUpperCase();
+
+      const payload = {
+        uid: currentUser.uid,
+        friendCode,
+        name,
+        bio,
+        favoriteGame,
+        avatarDataUrl: currentAvatarDataUrl,
+        updatedAt: Date.now()
+      };
+
+      try {
+        await updateProfile(currentUser, { displayName: name });
+        await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), payload, { merge: true });
+        await setDoc(doc(db, 'artifacts', appId, 'publicProfiles', currentUser.uid), payload, { merge: true });
+        cachedProfileData = { ...cachedProfileData, ...payload };
+        showToast(currentLang === 'id' ? '✅ Profil & identitas berhasil disimpan!' : '✅ Profile & identity saved!');
+      } catch (err) {
+        showToast('❌ Gagal menyimpan: ' + err.message, true);
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // SAVE PRIVACY SETTINGS
+    // ------------------------------------------------------------------------
+    document.getElementById('form-privacy').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || currentUser.isAnonymous) {
+        return showToast('🔒 Silakan login di Beranda terlebih dahulu.', true);
+      }
+
+      const privacySettings = {
+        visibility: document.getElementById('select-visibility').value,
+        friendRequests: document.getElementById('select-friend-req').value,
+        showAchievements: document.getElementById('toggle-show-ach').checked,
+        showStats: document.getElementById('toggle-show-stats').checked,
+        showFriends: document.getElementById('toggle-show-friends').checked
+      };
+
+      const payload = {
+        privacy: privacySettings,
+        updatedAt: Date.now()
+      };
+
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main'), payload, { merge: true });
+        await setDoc(doc(db, 'artifacts', appId, 'publicProfiles', currentUser.uid), payload, { merge: true });
+        cachedProfileData.privacy = privacySettings;
+        showToast(currentLang === 'id' ? '🛡️ Pengaturan privasi diperbarui!' : '🛡️ Privacy settings updated!');
+      } catch (err) {
+        showToast('❌ Gagal menyimpan privasi: ' + err.message, true);
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // SECURITY, RE-AUTH, SIGN OUT & EXPORT DATA
+    // ------------------------------------------------------------------------
+    document.getElementById('btn-reauth-google').addEventListener('click', async () => {
+      if (!currentUser || currentUser.isAnonymous) {
+        return showToast('🔒 Login di Beranda terlebih dahulu.', true);
+      }
+      try {
+        await reauthenticateWithPopup(currentUser, provider);
+        showToast('✅ Akun Google berhasil diverifikasi ulang!');
+      } catch (err) {
+        showToast('❌ Verifikasi dibatalkan atau gagal.', true);
+      }
+    });
+
+    document.getElementById('btn-signout-all').addEventListener('click', async () => {
+      await signOut(auth);
+      showToast('👋 Berhasil keluar dari akun.');
+      setTimeout(() => { window.location.href = '../../'; }, 900);
+    });
+
+    document.getElementById('btn-export-data').addEventListener('click', async () => {
+      if (!currentUser || currentUser.isAnonymous) {
+        return showToast('🔒 Login untuk mengekspor data cloud akunmu.', true);
+      }
+      try {
+        const friendsSnap = await getDocs(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'friends'));
+        const friends = [];
+        friendsSnap.forEach(d => friends.push({ id: d.id, ...d.data() }));
+
+        const exportBundle = {
+          exportedAt: new Date().toISOString(),
+          portal: 'oodienn.play',
+          auth: {
+            uid: currentUser.uid,
+            email: currentUser.email,
+            displayName: currentUser.displayName
+          },
+          profileAndProgress: cachedProfileData,
+          friends
+        };
+
+        const blob = new Blob([JSON.stringify(exportBundle, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `oodienn-play-backup-${currentUser.uid.slice(0, 6)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('📦 Berkas JSON berhasil diunduh!');
+      } catch (err) {
+        showToast('❌ Gagal mengekspor data: ' + err.message, true);
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // DANGER ZONE: CLEAR CACHE & DELETE ACCOUNT
+    // ------------------------------------------------------------------------
+    document.getElementById('btn-clear-cache').addEventListener('click', () => {
+      const keepLang = localStorage.getItem('oodienn_lang') || 'id';
+      localStorage.clear();
+      localStorage.setItem('oodienn_lang', keepLang);
+      refreshCookieBadge();
+      showToast('🧹 Cache lokal & skor offline berhasil dibersihkan!', true);
+    });
+
+    const deleteModal = document.getElementById('delete-modal');
+    const confirmDeleteInput = document.getElementById('input-confirm-delete');
+
+    document.getElementById('btn-open-delete-modal').addEventListener('click', () => {
+      if (!currentUser || currentUser.isAnonymous) {
+        return showToast('🔒 Tidak ada akun aktif yang sedang login.', true);
+      }
+      confirmDeleteInput.value = '';
+      deleteModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-cancel-delete').addEventListener('click', () => {
+      deleteModal.classList.add('hidden');
+    });
+
+    document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
+      if (!currentUser) return;
+      const val = confirmDeleteInput.value.trim().toUpperCase();
+      if (val !== 'HAPUS' && val !== 'DELETE') {
+        return showToast('⚠️ Ketik kata HAPUS dengan benar untuk konfirmasi.', true);
+      }
+
+      try {
+        const uid = currentUser.uid;
+        await deleteDoc(doc(db, 'artifacts', appId, 'users', uid, 'profile', 'main')).catch(() => {});
+        await deleteDoc(doc(db, 'artifacts', appId, 'publicProfiles', uid)).catch(() => {});
+        await deleteUser(currentUser);
+        localStorage.clear();
+        deleteModal.classList.add('hidden');
+        showToast('🗑️ Akun dan data berhasil dihapus permanen.', true);
+        setTimeout(() => { window.location.href = '../../'; }, 1200);
+      } catch (err) {
+        if (err.code === 'auth/requires-recent-login') {
+          showToast('🔐 Demi keamanan, verifikasi ulang akun Google terlebih dahulu...', true);
+          try {
+            await reauthenticateWithPopup(currentUser, provider);
+            showToast('✅ Terverifikasi! Silakan klik "Ya, Hapus Permanen" sekali lagi.', true);
+          } catch (_) {
+            showToast('❌ Verifikasi dibatalkan.', true);
+          }
+        } else {
+          showToast('❌ Gagal menghapus akun: ' + err.message, true);
+        }
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // AUTH STATE INITIALIZATION
+    // ------------------------------------------------------------------------
+    applyLang(currentLang);
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const loggedIn = Boolean(user && !user.isAnonymous);
+      document.getElementById('guest-banner').classList.toggle('hidden', loggedIn);
+
+      if (!loggedIn) {
+        document.getElementById('sec-user-email').textContent = 'Mode Tamu (Belum login)';
+        document.getElementById('sec-auth-badge').textContent = 'Guest';
+        document.getElementById('readonly-uid').textContent = '-';
+        document.getElementById('readonly-friend-code').textContent = '#GUEST';
+        return;
+      }
+
+      document.getElementById('sec-user-email').textContent = user.email || user.displayName || 'Google User';
+      document.getElementById('sec-auth-badge').textContent = '✅ Connected';
+      document.getElementById('sec-created-at').textContent = user.metadata?.creationTime
+        ? new Date(user.metadata.creationTime).toLocaleDateString('id-ID')
+        : '-';
+      document.getElementById('sec-last-signin').textContent = user.metadata?.lastSignInTime
+        ? new Date(user.metadata.lastSignInTime).toLocaleDateString('id-ID')
+        : '-';
+
+      const snap = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'main'));
+      cachedProfileData = snap.exists() ? snap.data() : {};
+
+      const name = cachedProfileData.name || user.displayName || 'Aether Knight';
+      const bio = cachedProfileData.bio || '';
+      const favGame = cachedProfileData.favoriteGame || 'Aetheria RPG';
+      const code = `#${(cachedProfileData.friendCode || user.uid.slice(0, 6)).toUpperCase()}`;
+
+      document.getElementById('input-name').value = name;
+      inputBio.value = bio;
+      updateBioCounter();
+      document.getElementById('input-fav-game').value = favGame;
+      document.getElementById('readonly-friend-code').textContent = code;
+      document.getElementById('readonly-uid').textContent = user.uid;
+      setAvatarUI(cachedProfileData.avatarDataUrl || '');
+
+      const priv = cachedProfileData.privacy || {};
+      document.getElementById('select-visibility').value = priv.visibility || 'public';
+      document.getElementById('select-friend-req').value = priv.friendRequests || 'everyone';
+      document.getElementById('toggle-show-ach').checked = priv.showAchievements !== false;
+      document.getElementById('toggle-show-stats').checked = priv.showStats !== false;
+      document.getElementById('toggle-show-friends').checked = priv.showFriends !== false;
+    });
+  </script>
+</body>
+</html>
